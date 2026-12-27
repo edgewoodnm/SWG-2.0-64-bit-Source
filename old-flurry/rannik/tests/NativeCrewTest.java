@@ -1,0 +1,438 @@
+package script.old_flurry;
+
+import script.*;
+import static script.World.*;
+import static script.old_flurry.RangeTest.*;
+
+/** Exercise the actual crew actor through radial replies, queued commands and observed engine state. */
+final class NativeCrewTest {
+    private static final int X=3876, Z=-4749;
+    private static obj_id lead,peer,party;
+
+    private static void start(boolean existing) throws Exception {
+        setup("crew");
+        lead=player(51,X,Z);
+        peer=player(52,X+1,Z);
+        party=existing ? group(lead,peer) : null;
+        check(get(a).group==null && get(a).mount==null && invites==0,"crew waits for a player");
+    }
+    private static void open(obj_id p) throws Exception {
+        api.OnObjectMenuSelect(a,p,menu_info_types.ITEM_USE);
+        Page page=pages.get(p);
+        check(page!=null && page.owner==a && page.options.length==3
+            && page.options[0].contains("Invite") && page.options[1].contains("Dismiss")
+            && page.options[2].contains("Status"),"crew actions only");
+    }
+    private static void click(obj_id p,int row) throws Exception {
+        open(p);
+        reply(p,row,true);
+    }
+    // A refused action may suppress its menu before either the request or the reply.
+    private static void tryClick(obj_id p,int row) throws Exception {
+        api.OnObjectMenuSelect(a,p,menu_info_types.ITEM_USE);
+        if (pages.containsKey(p)) reply(p,row,true);
+    }
+    private static void quiet() {
+        check(shots.isEmpty() && entities.values().stream().noneMatch(
+            e->e.template.equals("object/mobile/tcg_target_dummy.iff")),"travel only, no targets or attacks");
+    }
+    private static void joined(boolean existing) throws Exception {
+        start(existing);
+        click(lead,0);
+        tryClick(lead,0);
+        tryClick(peer,0);
+        advance(1.9f);
+        check(invites==1 && joins==0 && get(a).group==null && mounts==0,"one invitation, delayed acceptance");
+        advance(5);
+        if (!existing) party=get(lead).group;
+        check(party!=null && get(party).leader==lead && get(a)!=null && get(a).group==party &&
+            get(lead).group==party && get(peer).group==(existing?party:null),"observed leader, bot and original members");
+        check(invites==1 && joins==1 && leaves==0,"no duplicate invite or join");
+        check(base_class.getGroupSize(party)==(existing?3:2) &&
+            base_class.getPCGroupSize(party)==(existing?2:1),"one extra NPC, same human count");
+        check(!base_class.isPlayer(a) && base_class.getObjectInSlot(a,"inventory")==null
+            && base_class.getObjectInSlot(a,"mission_bag")==null && base_class.getNumItemsIn(a)==17,
+            "native membership leaves Rannik without bags");
+        check(api.OnAboutToReceiveItem(a,lead,lead,peer)==base_class.SCRIPT_OVERRIDE,"refuse item in group");
+        check(api.inspect("status").contains("Crew"),"staff sees crew status");
+        quiet();
+    }
+    private static void cleaned() throws Exception {
+        advance(6);
+        check(get(a)==null && api.inspect("status").equals("Offline"),"crew retired");
+        check(get(lead)!=null && get(peer)!=null && shots.isEmpty(),"preserve both people");
+        quiet();
+    }
+    private static void humansIntact() {
+        check(get(lead).group==party && get(peer).group==party && get(party).leader==lead &&
+            base_class.getGroupSize(party)==2,"original human party unchanged");
+    }
+    private static void passenger(obj_id v,obj_id driver) throws Exception {
+        check(get(a)!=null && get(a).mount==v && get(a).container==v && "rider1".equals(get(a).slot),
+            "reserved passenger slot confirmed");
+        check(get(v).driver==driver && get(driver).mount==v && get(a).group!=null
+            && get(a).group==get(driver).group,"same party driver remains in control");
+        check(api.inspect("status").contains("Passenger"),"staff can locate mounted bot");
+        quiet();
+    }
+
+    private static void rides() throws Exception {
+        joined(false);
+        move(lead,X+10,Z);
+        advance(4);
+        check(get(a).pos.x>X+5 && get(a).group==party,"follow leader on foot");
+        obj_id v=vehicle(lead,X+10,Z);
+        advance(3);
+        passenger(v,lead);
+        check(mounts==1,"no repeated board while seated");
+        driverExit(v);
+        advance(2);
+        check(get(a)!=null && get(a).mount==null && get(a).group==party,"dismount without leaving party");
+        click(lead,1);
+        advance(4);
+        check(api.inspect("status").contains("Crew ready"),"available after confirmed release");
+        check(leaves==1 && get(lead).group==null && get(peer).group==null,"solo dismissal returns solo");
+        api.inspect("off");
+        cleaned();
+
+        joined(true);
+        tryClick(peer,1);
+        obj_id alt=vehicle(peer,X+1,Z);
+        advance(2);
+        check(get(a).mount==null && mounts==0 && leaves==0,"nonleader cannot dismiss or start trip");
+        v=vehicle(lead,X,Z);
+        advance(3);
+        passenger(v,lead);
+        check(mounts==1 && get(alt).driver==peer,"prefer leader even when second vehicle came first");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(dismounts==1 && leaves==1 && get(lead).mount==v && get(peer).mount==alt,
+            "staff stop removes only Rannik from the ride and roster");
+
+        joined(true);
+        v=vehicle(lead,X,Z);
+        alt=vehicle(peer,X+1,Z);
+        get(v).room=false;
+        advance(3);
+        passenger(alt,peer);
+        check(mounts==1 && !get(v).room,"full leader car stays full");
+        api.inspect("pause");
+        cleaned();
+        humansIntact();
+        check(get(v).driver==lead && get(alt).driver==peer,"pause only stops the bot");
+
+        joined(true);
+        v=vehicle(lead,X,Z);
+        get(v).passengerSeats=2;
+        get(peer).container=get(peer).mount=v;
+        get(peer).slot="rider1";
+        advance(3);
+        check(get(a).mount==v && base_class.getObjectInSlot(v,"rider2")==a
+            && base_class.getObjectInSlot(v,"rider1")==peer,"use next free passenger slot");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(get(v).driver==lead && base_class.getObjectInSlot(v,"rider1")==peer
+            && base_class.getObjectInSlot(v,"rider2")==null,"existing passenger left untouched");
+        System.out.println("PASS native crew | consenting invite, delayed join, roster, follow, leader and alternate passenger, safe leave");
+    }
+
+    private static void permission() throws Exception {
+        start(true);
+        tryClick(peer,0);
+        open(lead);
+        reply(lead,0,false);
+        click(lead,2);
+        open(lead);
+        move(lead,X+9,Z);
+        reply(lead,0,true);
+        move(lead,X,Z);
+        open(lead);
+        get(peer).combat=true;
+        reply(lead,0,true);
+        get(peer).combat=false;
+        open(lead);
+        get(lead).faction=1;
+        reply(lead,0,true);
+        get(lead).faction=0;
+        open(lead);
+        get(party).leader=peer;
+        reply(lead,0,true);
+        get(party).leader=lead;
+        advance(5);
+        check(invites==0 && joins==0 && leaves==0 && mounts==0,"eligibility rechecked when menu replies arrive");
+        humansIntact();
+        api.inspect("off");
+        cleaned();
+
+        start(true);
+        click(lead,0);
+        advance(1);
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(invites==1 && joins==0 && mounts==0,"pending acceptance cancelled on staff stop");
+
+        start(true);
+        dropJoin=true;
+        click(lead,0);
+        advance(18);
+        cleaned();
+        humansIntact();
+        check(invites==1 && joins==1 && mounts==0,"queued join without membership times out safely");
+
+        start(true);
+        rejectJoin=true;
+        click(lead,0);
+        advance(15);
+        cleaned();
+        humansIntact();
+        check(invites==1 && joins==1 && mounts==0,"failed join is not membership");
+
+        start(true);
+        partyLimit=2;
+        click(lead,0);
+        advance(18);
+        check(get(a)==null || get(a).group==null,"full party never admits the bot");
+        humansIntact();
+        check(invites<=1 && joins<=1 && mounts==0,"no retries or seat on full party");
+        api.inspect("off");
+        cleaned();
+    }
+    private static void guards() throws Exception {
+        joined(false);
+        obj_id skiff=vehicle(lead,X,Z);
+        get(lead).inWorld=false;
+        get(lead).container=skiff;
+        get(skiff).room=false;
+        advance(20);
+        check(api.inspect("status").contains("no passenger space") && get(lead).messages.stream()
+            .filter(m->m.contains("still on foot")).count()==1,"stable refusal reported once");
+        get(skiff).room=true;
+        advance(1);
+        passenger(skiff,lead);
+        check(get(lead).messages.stream().filter(m->m.contains("boarded passenger seat 1")).count()==1,
+            "transient seat refusal clears on next tick with a contained driver");
+        get(lead).inWorld=true;
+        driverExit(skiff);
+        advance(2);
+        check(api.inspect("status").contains("Following on foot"),"clear previous status on exit");
+        api.inspect("off");
+        cleaned();
+
+        joined(true);
+        obj_id v=vehicle(lead,X,Z);
+        get(v).room=false;
+        advance(3);
+        check(get(a).mount==null && get(a).group==party && mounts==0,"no available seat");
+        get(v).room=true;
+        get(v).disabled=true;
+        advance(2);
+        check(get(a).mount==null && mounts==0,"disabled vehicle");
+        get(v).disabled=false;
+        get(a).riderSlots=false;
+        advance(2);
+        check(get(a).mount==null && mounts==0,"incompatible NPC slot arrangement blocks mount call");
+        get(a).riderSlots=true;
+        rejectMount=true;
+        advance(2);
+        check(get(a).mount==null && mounts>=1 && get(v).driver==lead,"rejected mount remains on foot");
+        int before=mounts;
+        rejectMount=false;
+        get(peer).combat=true;
+        advance(22);
+        check(get(a).group==party && get(a).mount==null && mounts==before && leaves==0 &&
+            get(a).destination==null && api.inspect("status").contains("Waiting for combat"),
+            "a fighting peer pauses boarding and clears stall timers without releasing the reservation");
+        get(peer).combat=false;
+        advance(3);
+        passenger(v,lead);
+        get(lead).combat=true;
+        advance(6);
+        passenger(v,lead);
+        check(mounts==before+1 && dismounts==0,"keep previously validated seat while driver fights");
+        driverExit(v);
+        advance(3);
+        check(get(a).group==party && get(a).mount==null && get(a).destination==null,
+            "driver exit during combat preserves the group on foot");
+        get(lead).combat=false;
+        move(lead,X+11,Z);
+        advance(5);
+        check(get(a).pos.x>X+5 && leaves==0,"resume foot follow after combat");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+
+        joined(false);
+        get(lead).combat=true;
+        move(lead,X+12,Z);
+        advance(24);
+        check(get(a).group==party && get(a).destination==null && joins==1 && leaves==0 &&
+            get(a).pos.x==X && shots.isEmpty(),"solo inviter can fight PvE without losing Rannik");
+        get(a).combat=true;
+        get(lead).combat=false;
+        advance(6);
+        check(get(a).group==party && get(a).destination==null && shots.isEmpty() && mounts==0,
+            "a lingering combat flag on Rannik holds travel without any attack");
+        get(a).combat=false;
+        advance(5);
+        check(get(a).pos.x>X+5 && get(a).group==party,"solo leader follow resumes on same reservation");
+        get(lead).combat=true;
+        get(lead).faction=1;
+        cleaned();
+        check(mounts==0 && leaves==1,"combat pause never overrides PvP protection");
+
+        joined(true);
+        get(lead).connected=false;
+        cleaned();
+        humansIntact();
+        joined(true);
+        get(peer).faction=1;
+        cleaned();
+        humansIntact();
+        joined(true);
+        get(a).group=null;
+        advance(3);
+        check(api.inspect("status").contains("Crew ready"),"kick releases crew reservation");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(leaves==0 && invites==1,"no rejoin on kick");
+        joined(true);
+        move(lead,X+95,Z);
+        cleaned();
+        humansIntact();
+        System.out.println("PASS crew guards | invitation authority, full group, lost join, full seat, combat, PvP, logout, kick and leash");
+    }
+    private static void races() throws Exception {
+        start(true);
+        click(lead,0);
+        advance(3);
+        check(joins==1 && get(a).group==null,"join already queued and server has yet to confirm");
+        api.inspect("off");
+        advance(10);
+        cleaned();
+        humansIntact();
+        check(joins==1 && mounts==0 && leaves==1,"late join after stop reconciled by leaving exactly once");
+
+        // A stale invitation without an acknowledgment cannot authorize a later group's join.
+        start(true);
+        dropCallbacks=true;
+        obj_id stranger=player(54,X,Z);
+        obj_id foreignCar=vehicle(stranger,X,Z);
+        check(World.invite(stranger,a),"pending third-party invitation");
+        advance(0.4f);
+        check(get(a).pendingInviter==stranger,"competing invitation reached server");
+        dropCallbacks=false;
+        tryClick(lead,0);
+        advance(16);
+        check(joins==0 && mounts==0 && get(stranger).group==null && get(stranger).mount==foreignCar
+            && (get(a)==null || get(a).group==null),"no stranger escort, seat, or lingering membership");
+        humansIntact();
+        api.inspect("off");
+        cleaned();
+
+        joined(true);
+        obj_id substitute=player(53,X,Z);
+        get(peer).group=null;
+        get(substitute).group=party;
+        check(base_class.getGroupSize(party)==3,"same-size roster change");
+        cleaned();
+        check(leaves==1 && get(substitute).group==party && get(lead).group==party && get(peer).group==null,
+            "member identity checked without moving either human");
+
+        // Native leave as the group leader could disband the party. Hold for a human removal instead.
+        joined(true);
+        obj_id v=vehicle(lead,X,Z);
+        advance(2);
+        passenger(v,lead);
+        get(party).leader=a;
+        advance(4);
+        api.inspect("off");
+        advance(6);
+        check(get(a)!=null && get(a).mount==null && get(a).destination==null && get(a).group==party
+            && get(party).leader==a && get(lead).mount==v && leaves==0,"never disband or destroy a grouped leader");
+        get(party).leader=lead;
+        get(a).group=null;
+        cleaned();
+        humansIntact();
+        check(leaves==0,"manual removal completes safety hold");
+        System.out.println("PASS crew races | late join after stop, mismatched inviter, roster substitution and accidental leadership");
+    }
+    private static void exclusive() throws Exception {
+        start(true);
+        obj_id other=player(61,X,Z+1), mate=player(62,X,Z+2);
+        obj_id second=group(other,mate);
+        // A targeted /invite, without opening Rannik's radial menu.
+        check(World.invite(lead,a) && World.invite(other,a),"two real invite requests in flight");
+        advance(1);
+        check(get(a).group==null && ref("leader")==lead,"first eligible invitation reserved");
+        click(other,0);
+        advance(2);
+        check(joins==1 && get(a).group==null,"one pending join");
+        check(World.invite(other,a),"competing request while native join outstanding");
+        advance(4);
+        check(get(a).group==party && ref("leader")==lead && joins==1
+            && base_class.getGroupSize(second)==2,"first party has exclusive membership");
+        obj_id firstRide=vehicle(lead,X,Z);
+        obj_id secondRide=vehicle(other,X,Z+1);
+        advance(3);
+        passenger(firstRide,lead);
+        click(other,1);
+        click(other,0);
+        World.invite(other,a);
+        advance(3);
+        check(get(a).group==party && get(a).mount==firstRide && leaves==0 && joins==1,
+            "busy actor refuses another party, seat and dismissal");
+        driverExit(firstRide);
+        advance(2);
+        leaveDelay=4f;
+        click(lead,1);
+        advance(2);
+        click(other,0);
+        World.invite(other,a);
+        advance(1);
+        check(leaves==1 && joins==1 && get(a).group==party && get(a).mount==null,
+            "still reserved during delayed leave");
+        advance(4);
+        check(get(a).group==null && ref("leader")==null && ref("group")==null
+            && api.inspect("status").contains("Crew ready"),"released only after observed exit");
+        humansIntact();
+        driverExit(secondRide);
+        check(World.invite(other,a),"second party sends fresh invite");
+        advance(6);
+        check(joins==2 && get(a).group==second && ref("leader")==other,"same Rannik now available to another party");
+        humansIntact();
+        secondRide=vehicle(other,X,Z+1);
+        advance(2);
+        passenger(secondRide,other);
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(get(other).group==second && get(mate).group==second && get(second).leader==other &&
+            base_class.getGroupSize(second)==2 && get(other).mount==secondRide,"second party preserved");
+
+        start(true);
+        dropLeave=true;
+        click(lead,0);
+        advance(6);
+        click(lead,1);
+        advance(10);
+        check(get(a).group==party && leaves==1 && api.inspect("status").contains("blocked"),
+            "no retry storm or reuse on missing leave response");
+        get(a).group=null;
+        advance(2);
+        check(api.inspect("status").contains("Crew ready"),"manual removal confirms exit");
+        api.inspect("off");
+        cleaned();
+        System.out.println("PASS one group per actor | simultaneous targeted invites, late leave, second party, both human rosters intact");
+    }
+    static void run() throws Exception {
+        rides();
+        permission();
+        guards();
+        races();
+        exclusive();
+    }
+}

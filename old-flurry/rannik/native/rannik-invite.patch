@@ -1,0 +1,83 @@
+--- a/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
++++ b/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
+@@ -10029,6 +10029,14 @@
+ 				}
+ 			}
+ 
++			if (success && std::string(getObjectTemplateName()) == "object/creature/npc/base/of_rannik.iff" &&
++			    (getInviterForPendingGroup().isValid() || getGroup() || isPlayerControlled() ||
++			     !getScriptObject() || !getScriptObject()->hasScript("old_flurry.qa_commando")))
++			{
++			    responseSid = GroupStringId::SID_GROUP_ALREADY_GROUPED;
++			    success = false;
++			}
++
+ 			if (success)
+ 			{
+ 				NetworkId const & oldInviter = getGroupInviterId();
+@@ -10073,6 +10081,22 @@
+ 				Chat::sendSystemMessage(*this, pp);
+ 
+ 				setGroupInviter(actor, actorName, actorShip);
++
++				if (!isPlayerControlled() && std::string(getObjectTemplateName()) == "object/creature/npc/base/of_rannik.iff" &&
++				    getScriptObject() && getScriptObject()->hasScript("old_flurry.qa_commando"))
++				{
++				    ScriptParams invite;
++				    invite.addParam(actor, "leader");
++				    invite.addParam(group, "party");
++				    ScriptDictionaryPtr dictionary;
++				    GameScriptObject::makeScriptDictionary(invite, dictionary);
++				    if (dictionary.get() != nullptr)
++				    {
++				        dictionary->serialize();
++				        MessageToQueue::getInstance().sendMessageToJava(getNetworkId(), "ofCrewInvited",
++				            dictionary->getSerializedData(), 0, false);
++				    }
++				}
+ 
+ 				responseSid = GroupStringId::SID_GROUP_INVITE_LEADER;
+ 			}
+@@ -10344,6 +10368,14 @@
+ 					success = false;
+ 					Chat::sendSystemMessageSimple(*this, GroupStringId::SID_GROUP_JOIN_FULL, nullptr);
+ 				}
++			}
++
++			if (success && std::string(getObjectTemplateName()) == "object/creature/npc/base/of_rannik.iff" &&
++			    (isPlayerControlled() || getGroup() || !getScriptObject() ||
++			     !getScriptObject()->hasScript("old_flurry.qa_commando") ||
++			     !inviterId.isValid() || getInviterForPendingGroup() != inviterId))
++			{
++			    success = false;
+ 			}
+ 
+ 			if (success)
+--- a/src/engine/server/library/serverGame/src/shared/command/CommandCppFuncs.cpp
++++ b/src/engine/server/library/serverGame/src/shared/command/CommandCppFuncs.cpp
+@@ -4015,7 +4015,7 @@
+ 
+ // ----------------------------------------------------------------------
+ 
+-static void commandFuncGroupJoin(Command const &, NetworkId const &actor, NetworkId const &, Unicode::String const &)
++static void commandFuncGroupJoin(Command const &, NetworkId const &actor, NetworkId const &target, Unicode::String const &)
+ {
+ 	CreatureObject *actorObj = dynamic_cast<CreatureObject*>(ServerWorld::findObjectByNetworkId(actor));
+ 	if (!actorObj)
+@@ -4036,6 +4036,16 @@
+ 	{
+ 		sendProseMessage(*actorObj, 0, GroupStringId::SID_GROUP_JOIN_IN_COMBAT);
+ 		return;
++	}
++
++	if (std::string(actorObj->getObjectTemplateName()) == "object/creature/npc/base/of_rannik.iff")
++	{
++	    if (actorObj->isPlayerControlled() || actorObj->getGroup() ||
++	        !actorObj->getScriptObject() || !actorObj->getScriptObject()->hasScript("old_flurry.qa_commando") ||
++	        actorObj->getInviterForPendingGroup().isValid() ||
++	        !target.isValid() || target != inviterId)
++	        return;
++	    actorObj->setInviterForPendingGroup(inviterId);
+ 	}
+ 
+ 	// send a messageTo to the inviter requesting the inviter's

@@ -1,0 +1,6 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "goth_furniture" "dresser"
+detailedDescription = "goth_furniture" "dresser_desc"
+appearanceFilename = "appearance/goth_furniture_dresser.apt"

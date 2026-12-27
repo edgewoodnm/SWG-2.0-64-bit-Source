@@ -1,0 +1,19 @@
+{
+  "server": [
+    "object/tangible/deed/vehicle_deed/imperial_star_fighter_itv_deed.iff",
+    "object/tangible/deed/vehicle_deed/old_flurry_itv_deed.iff",
+    "object/tangible/terminal/imperial_star_fighter_itv.iff",
+    "object/tangible/terminal/old_flurry_itv.iff",
+    "script/player/old_flurry_itv_call.class",
+    "script/terminal/old_flurry_itv.class"
+  ],
+  "shared": [
+    "object/tangible/deed/vehicle_deed/shared_instant_travel_terminal_snowspeeder.iff",
+    "object/tangible/terminal/shared_imperial_star_fighter_itv.iff",
+    "object/tangible/terminal/shared_old_flurry_itv.iff"
+  ],
+  "client": [
+    "appearance/jedifighter_body.apt",
+    "appearance/star_destroyer_model.apt"
+  ]
+}

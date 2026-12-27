@@ -1,0 +1,8 @@
+@base object/weapon/ranged/rifle/shared_rifle_e11.iff
+
+@class weapon_object_template 4
+@class tangible_object_template 3
+@class object_template 3
+objectName = "old_flurry_ar15" "name"
+detailedDescription = "old_flurry_ar15" "detail"
+lookAtText = "old_flurry_ar15" "detail"

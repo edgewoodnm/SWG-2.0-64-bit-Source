@@ -1,0 +1,33 @@
+{
+  "server": [
+    "object/building/player/city/cantina_old_flurry.iff",
+    "object/building/player/player_guildhall_imperial_style_01.iff",
+    "object/building/player/player_house_gothic_manor.iff",
+    "object/building/player/player_house_imperial_mansion.iff",
+    "object/building/player/player_house_of_warehouse.iff",
+    "object/tangible/deed/city_deed/cantina_old_flurry_deed.iff",
+    "object/tangible/deed/guild_deed/imperial_guild_hall_deed.iff",
+    "object/tangible/deed/player_house_deed/gothic_manor_deed.iff",
+    "object/tangible/deed/player_house_deed/imperial_mansion_deed.iff",
+    "object/tangible/deed/player_house_deed/of_warehouse_deed.iff"
+  ],
+  "client": [
+    "appearance/gothic_manor.pob",
+    "appearance/imperial_guild_hall.pob",
+    "appearance/imperial_mansion.pob",
+    "appearance/of_city_cantina.pob",
+    "appearance/of_warehouse.pob"
+  ],
+  "shared": [
+    "object/building/player/city/shared_cantina_old_flurry.iff",
+    "object/building/player/shared_player_guildhall_imperial_style_01.iff",
+    "object/building/player/shared_player_house_gothic_manor.iff",
+    "object/building/player/shared_player_house_imperial_mansion.iff",
+    "object/building/player/shared_player_house_of_warehouse.iff",
+    "object/tangible/deed/city_deed/shared_cantina_old_flurry_deed.iff",
+    "object/tangible/deed/guild_deed/shared_imperial_guild_hall_deed.iff",
+    "object/tangible/deed/player_house_deed/shared_gothic_manor_deed.iff",
+    "object/tangible/deed/player_house_deed/shared_imperial_mansion_deed.iff",
+    "object/tangible/deed/player_house_deed/shared_of_warehouse_deed.iff"
+  ]
+}

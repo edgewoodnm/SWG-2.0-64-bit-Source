@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 10
+@class object_template 10
+objectName = "frn_n" "frn_command_console"
+detailedDescription = "frn_d" "frn_command_console"
+appearanceFilename = "appearance/old_flurry_officer_console.apt"
+portalLayoutFilename = ""

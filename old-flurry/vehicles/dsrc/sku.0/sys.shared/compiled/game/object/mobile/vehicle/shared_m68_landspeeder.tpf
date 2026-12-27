@@ -1,0 +1,23 @@
+@base object/mobile/vehicle/shared_landspeeder_base.iff
+@class creature_object_template 12
+species = SP_dewback
+acceleration[MT_walk] = 6
+acceleration[MT_run] = 20
+turnRate[MT_walk] = 154
+turnRate[MT_run] = 77
+speed[MT_walk] = 18.0
+speed[MT_run] = 34.0
+animationMapFilename = ""
+stepHeight = 0.5
+collisionRadius = 1.053
+collisionOffsetX = 0.0
+collisionOffsetZ = 0.0
+collisionLength = 6.12
+slopeModAngle = 26
+slopeModPercent = 0.4
+warpTolerance=20
+@class tangible_object_template 7
+@class object_template 8
+objectName = "m68" "name"
+detailedDescription = "m68" "description"
+appearanceFilename = "appearance/pv_m68_landspeeder.sat"

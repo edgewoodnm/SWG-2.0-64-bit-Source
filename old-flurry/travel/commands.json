@@ -1,0 +1,19 @@
+{
+  "donor": "callforsnowspeeder",
+  "changes": [
+    {
+      "commandName": "callforoldflurryitv",
+      "scriptHook": "callForOldFlurryItvPickup",
+      "characterAbility": "callforoldflurryitv",
+      "tempScript": "",
+      "validWeapon": 536870912
+    },
+    {
+      "commandName": "callforimperialstarfighteritv",
+      "scriptHook": "callForImperialStarFighterItvPickup",
+      "characterAbility": "callforimperialstarfighteritv",
+      "tempScript": "",
+      "validWeapon": 536870912
+    }
+  ]
+}

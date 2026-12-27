@@ -1,0 +1,8 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 10
+@class object_template 10
+objectName = "old_flurry_hub_banner" "starport_marquee_name"
+detailedDescription = "old_flurry_hub_banner" "starport_marquee_description"
+appearanceFilename = "appearance/old_flurry_hub_banner.apt"
+portalLayoutFilename = ""
+snapToTerrain = false

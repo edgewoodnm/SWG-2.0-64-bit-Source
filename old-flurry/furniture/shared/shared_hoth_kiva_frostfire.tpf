@@ -1,0 +1,8 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "hoth_kiva" "hoth_kiva_frostfire"
+detailedDescription = "hoth_kiva" "hoth_kiva_frostfire_d"
+appearanceFilename = "appearance/mesh/hoth_custom/hoth_kiva_frostfire.msh"
+clientDataFile = "clientdata/item/hoth_kiva_frostfire.cdf"
+portalLayoutFilename = ""

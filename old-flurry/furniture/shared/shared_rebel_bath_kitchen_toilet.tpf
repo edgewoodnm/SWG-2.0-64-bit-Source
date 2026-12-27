@@ -1,0 +1,6 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 7
+objectName = "rebel_furniture" "rebel_bath_kitchen_toilet"
+detailedDescription = "rebel_furniture" "rebel_bath_kitchen_toilet_desc"
+appearanceFilename = "appearance/rebel_bath_kitchen_toilet.apt"

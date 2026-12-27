@@ -1,0 +1,243 @@
+[
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_bicep_l.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_bicep_l.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_bicep_r.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_bicep_r.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_boots.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_boots.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_bracer_l.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_bracer_l.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_bracer_r.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_bracer_r.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_chest_plate.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_chest_plate.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_gloves.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_gloves.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_helmet.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_helmet.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/wearables/armor/old_flurry/armor_old_flurry_composite_leggings.iff",
+    "shared": "object/tangible/wearables/armor/old_flurry/shared_armor_old_flurry_composite_leggings.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/component/weapon/lightsaber/hoth_ice_crystal.iff",
+    "shared": "object/tangible/component/weapon/lightsaber/shared_hoth_ice_crystal.iff",
+    "kind": "source",
+    "server_source": "server/hoth_ice_crystal.tpf",
+    "shared_source": "shared/shared_hoth_ice_crystal.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/imperial_frostspire_tree.iff",
+    "shared": "object/tangible/event_perk/shared_imperial_frostspire_tree.iff",
+    "kind": "source",
+    "server_source": "server/imperial_frostspire_tree.tpf",
+    "shared_source": "shared/shared_imperial_frostspire_tree.tpf"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_composite_armor_case.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_composite_armor_case.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_composite_armor_case.tpf",
+    "shared_source": "shared/shared_old_flurry_composite_armor_case.tpf"
+  },
+  {
+    "object": "object/installation/generators/old_flurry_fusion_generator.iff",
+    "shared": "object/installation/generators/shared_old_flurry_fusion_generator.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/deed/generator_deed/old_flurry_fusion_generator_deed.iff",
+    "shared": "object/tangible/deed/generator_deed/shared_old_flurry_fusion_generator_deed.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_jedi_training_holocron.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_jedi_training_holocron.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_jedi_training_holocron.tpf",
+    "shared_source": "shared/shared_old_flurry_jedi_training_holocron.tpf"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_jewelry_box.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_jewelry_box.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_jewelry_box.tpf",
+    "shared_source": "shared/shared_old_flurry_jewelry_box.tpf"
+  },
+  {
+    "object": "object/intangible/pet/old_flurry_krayt_familiar.iff",
+    "shared": "object/intangible/pet/shared_old_flurry_krayt_familiar.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_krayt_familiar_deed.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_krayt_familiar_deed.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_krayt_familiar_deed.tpf",
+    "shared_source": "shared/shared_old_flurry_krayt_familiar_deed.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_level_90_holocron.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_level_90_holocron.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_level_90_holocron.tpf",
+    "shared_source": "shared/shared_old_flurry_level_90_holocron.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_mission_token.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_mission_token.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_mission_token.tpf",
+    "shared_source": "shared/shared_old_flurry_mission_token.tpf"
+  },
+  {
+    "object": "object/intangible/pet/old_flurry_mustafar_mining_droid.iff",
+    "shared": "object/intangible/pet/shared_old_flurry_mustafar_mining_droid.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_mustafar_mining_droid_deed.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_mustafar_mining_droid_deed.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_mustafar_mining_droid_deed.tpf",
+    "shared_source": "shared/shared_old_flurry_mustafar_mining_droid_deed.tpf"
+  },
+  {
+    "object": "object/intangible/pet/old_flurry_r2_familiar.iff",
+    "shared": "object/intangible/pet/shared_old_flurry_r2_familiar.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_r2_familiar_deed.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_r2_familiar_deed.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_r2_familiar_deed.tpf",
+    "shared_source": "shared/shared_old_flurry_r2_familiar_deed.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_axkva_min.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_axkva_min.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_axkva_min.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_axkva_min.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_decrepit_droid_factory.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_decrepit_droid_factory.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_decrepit_droid_factory.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_decrepit_droid_factory.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_exar_kun.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_exar_kun.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_exar_kun.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_exar_kun.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_ig88.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_ig88.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_ig88.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_ig88.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_imperial_star_destroyer.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_imperial_star_destroyer.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_imperial_star_destroyer.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_imperial_star_destroyer.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_old_republic_facility.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_old_republic_facility.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_old_republic_facility.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_old_republic_facility.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_trials_of_obi_wan.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_trials_of_obi_wan.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_trials_of_obi_wan.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_trials_of_obi_wan.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_tusken_king.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_tusken_king.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_tusken_king.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_tusken_king.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_uplink_cave.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_uplink_cave.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_uplink_cave.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_uplink_cave.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_scroll_working_droid_factory.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_scroll_working_droid_factory.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_scroll_working_droid_factory.tpf",
+    "shared_source": "shared/shared_old_flurry_scroll_working_droid_factory.tpf"
+  },
+  {
+    "object": "object/tangible/loot/misc/old_flurry_token_box.iff",
+    "shared": "object/tangible/loot/misc/shared_old_flurry_token_box.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_token_box.tpf",
+    "shared_source": "shared/shared_old_flurry_token_box.tpf"
+  },
+  {
+    "object": "object/intangible/pet/old_flurry_wampa_familiar.iff",
+    "shared": "object/intangible/pet/shared_old_flurry_wampa_familiar.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_wampa_familiar_deed.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_wampa_familiar_deed.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_wampa_familiar_deed.tpf",
+    "shared_source": "shared/shared_old_flurry_wampa_familiar_deed.tpf"
+  },
+  {
+    "object": "object/intangible/pet/old_flurry_watto_familiar.iff",
+    "shared": "object/intangible/pet/shared_old_flurry_watto_familiar.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/veteran_reward/old_flurry_watto_familiar_deed.iff",
+    "shared": "object/tangible/veteran_reward/shared_old_flurry_watto_familiar_deed.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_watto_familiar_deed.tpf",
+    "shared_source": "shared/shared_old_flurry_watto_familiar_deed.tpf"
+  }
+]

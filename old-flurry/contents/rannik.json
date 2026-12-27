@@ -1,0 +1,9 @@
+{
+  "server": [
+    "object/creature/npc/base/of_rannik.iff"
+  ],
+  "client": [],
+  "shared": [
+    "object/creature/player/shared_human_male.iff"
+  ]
+}

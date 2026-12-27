@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "ids_tables" "ids_imperial_dark_throne"
+detailedDescription = "ids_tables" "ids_imperial_dark_throne_desc"
+appearanceFilename = "appearance/ids_imperial_dark_throne.apt"
+portalLayoutFilename = ""

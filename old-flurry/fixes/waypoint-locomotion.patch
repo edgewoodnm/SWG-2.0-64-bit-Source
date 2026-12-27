@@ -1,0 +1,20 @@
+--- a/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
++++ b/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
+@@ -14245,6 +14245,17 @@
+ bool CreatureObject::doesLocomotionInvalidateCommand(Command const &cmd) const
+ {
+ 	Locomotions::Enumerator locomotion = getLocomotion();
++	if (locomotion < 0 || locomotion >= Locomotions::NumberOfLocomotions)
++	{
++		// Pilots without ground locomotion can still create a typed waypoint.
++		static uint32 const waypointServer = Crc::normalizeAndCalculate("waypointServer");
++		static uint32 const waypoint = Crc::normalizeAndCalculate("waypoint");
++		static uint32 const wp = Crc::normalizeAndCalculate("wp");
++		bool const typedWaypoint = cmd.m_commandHash == waypointServer
++			|| cmd.m_commandHash == waypoint || cmd.m_commandHash == wp;
++		bool const piloting = getState(States::PilotingShip) || getState(States::PilotingPobShip);
++		return !(locomotion == Locomotions::Invalid && typedWaypoint && piloting);
++	}
+ 	if((locomotion != Locomotions::Running) || cmd.m_locomotionPermissions[locomotion])
+ 		return !cmd.m_locomotionPermissions[locomotion];
+ 	if(!isPlayerControlled())

@@ -1,0 +1,5 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "imperial_mansion" "seat_name"
+appearanceFilename = "appearance/imperial_mansion_seat.apt"

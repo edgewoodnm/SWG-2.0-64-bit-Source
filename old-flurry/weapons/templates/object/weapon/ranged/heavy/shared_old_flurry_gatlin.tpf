@@ -1,0 +1,8 @@
+@base object/weapon/ranged/heavy/shared_heavy_rocket_launcher_generic.iff
+
+@class weapon_object_template 4
+@class tangible_object_template 3
+@class object_template 3
+objectName = "static_item_n" "weapon_old_flurry_gatlin_05_01"
+detailedDescription = "static_item_d" "weapon_old_flurry_gatlin_05_01"
+lookAtText = "static_item_d" "weapon_old_flurry_gatlin_05_01"

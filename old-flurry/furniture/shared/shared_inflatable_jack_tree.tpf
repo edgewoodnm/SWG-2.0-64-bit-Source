@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 9
+@class object_template 10
+appearanceFilename = "appearance/lifeday_jack_tree_base.apt"
+objectName = "lifeday_inflatables" "jack_tree_name"
+detailedDescription = "lifeday_inflatables" "jack_tree_desc"
+clientDataFile = "clientdata/lifeday_inflatables/jack_tree.cdf"

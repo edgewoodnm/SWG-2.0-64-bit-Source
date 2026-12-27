@@ -1,0 +1,28 @@
+[
+  {
+    "object": "object/tangible/terminal/imperial_star_fighter_itv.iff",
+    "shared": "object/tangible/terminal/shared_imperial_star_fighter_itv.iff",
+    "kind": "source",
+    "server_source": "server/imperial_star_fighter_itv.tpf",
+    "shared_source": "shared/shared_imperial_star_fighter_itv.tpf"
+  },
+  {
+    "object": "object/tangible/deed/vehicle_deed/imperial_star_fighter_itv_deed.iff",
+    "shared": "object/tangible/deed/vehicle_deed/shared_instant_travel_terminal_snowspeeder.iff",
+    "kind": "source",
+    "server_source": "server/imperial_star_fighter_itv_deed.tpf"
+  },
+  {
+    "object": "object/tangible/terminal/old_flurry_itv.iff",
+    "shared": "object/tangible/terminal/shared_old_flurry_itv.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_itv.tpf",
+    "shared_source": "shared/shared_old_flurry_itv.tpf"
+  },
+  {
+    "object": "object/tangible/deed/vehicle_deed/old_flurry_itv_deed.iff",
+    "shared": "object/tangible/deed/vehicle_deed/shared_instant_travel_terminal_snowspeeder.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_itv_deed.tpf"
+  }
+]

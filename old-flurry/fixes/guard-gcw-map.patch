@@ -1,0 +1,25 @@
+--- a/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiGalacticCivilWar.cpp
++++ b/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiGalacticCivilWar.cpp
+@@ -298,11 +298,17 @@
+ 			std::string planetButton = "button" + planet;
+ 			std::string gcwButton = "gcw" + planet;
+ 
+-			UIButton * planetBtn = static_cast<UIButton *>(m_galaxyMap->GetChild(planetButton.c_str()));
+-			UIButton * gcwBtn = static_cast<UIButton *>(m_galaxyMap->GetChild(gcwButton.c_str()));
+-			
+-			NOT_NULL(planetBtn);
+-			NOT_NULL(gcwBtn);
++			// Travel scenes can have a width without a matching GCW map entry.
++			UIBaseObject * const planetWidget = m_galaxyMap->GetChild(planetButton.c_str());
++			UIBaseObject * const gcwWidget = m_galaxyMap->GetChild(gcwButton.c_str());
++			if (!planetWidget || !gcwWidget || !planetWidget->IsA(TUIButton) || !gcwWidget->IsA(TUIButton))
++			{
++				DEBUG_WARNING(true, ("SwgCuiGalacticCivilWar - Ignoring missing or invalid map controls for [%s]", planet.c_str()));
++				continue;
++			}
++
++			UIButton * const planetBtn = static_cast<UIButton *>(planetWidget);
++			UIButton * const gcwBtn = static_cast<UIButton *>(gcwWidget);
+ 
+ 			if( planet.find("kashyyyk")!= std::string::npos || planet.find("mustafar") != std::string::npos)
+ 			{

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "weapon_stormtrooper_deluxe_90_01",
+    "template_name": "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+    "type": 1,
+    "unique": 0,
+    "required_level": 90,
+    "required_skill": "",
+    "creation_objvars": "",
+    "charges": 0,
+    "tier": 4,
+    "value": 0,
+    "scripts": "",
+    "version": 1,
+    "can_reverse_engineer": 0
+  },
+  {
+    "name": "weapon_old_flurry_ar15_90_01",
+    "template_name": "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+    "type": 1,
+    "unique": 0,
+    "required_level": 90,
+    "required_skill": "",
+    "creation_objvars": "",
+    "charges": 0,
+    "tier": 4,
+    "value": 0,
+    "scripts": "",
+    "version": 1,
+    "can_reverse_engineer": 0
+  },
+  {
+    "name": "weapon_old_flurry_gatlin_05_01",
+    "template_name": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+    "type": 1,
+    "unique": 0,
+    "required_level": 88,
+    "required_skill": "commando",
+    "creation_objvars": "",
+    "charges": 0,
+    "tier": 5,
+    "value": 7000,
+    "scripts": "item.armor.biolink_item_non_faction",
+    "version": 1,
+    "can_reverse_engineer": 0
+  },
+  {
+    "name": "item_old_flurry_gatlin_deed_05_01",
+    "template_name": "object/tangible/loot/generic_deed/vehicle_generic.iff",
+    "type": 3,
+    "unique": 0,
+    "required_level": 0,
+    "required_skill": "",
+    "creation_objvars": "",
+    "charges": 0,
+    "tier": 5,
+    "value": 0,
+    "scripts": "old_flurry.gatlin_deed",
+    "version": 1,
+    "can_reverse_engineer": 0
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "static_item_n": {
+    "weapon_stormtrooper_deluxe_90_01": "Stormtrooper's Deluxe Blaster Rifle",
+    "weapon_old_flurry_ar15_90_01": "O-F AR-15 Rifle",
+    "weapon_old_flurry_gatlin_05_01": "Storm Trooper Heavy Gatlin gun",
+    "item_old_flurry_gatlin_deed_05_01": "Storm Trooper Heavy Gatlin gun Deed"
+  },
+  "static_item_d": {
+    "weapon_stormtrooper_deluxe_90_01": "A level-90 Imperial trophy rifle. Can be deconstructed into a single-use Weaponsmith schematic.",
+    "weapon_old_flurry_ar15_90_01": "A level-90 Old Flurry trophy rifle. Unequip and deconstruct it for a single-use Weaponsmith schematic.",
+    "weapon_old_flurry_gatlin_05_01": "An Old Flurry heavy weapon. Unequip the original weapon and deconstruct it for a single-use Weaponsmith schematic.",
+    "item_old_flurry_gatlin_deed_05_01": "Use this deed to receive one Storm Trooper Heavy Gatlin gun. The weapon requires a level 88 Commando and bio-links on equip."
+  },
+  "old_flurry_rifle": {
+    "deluxe_name": "Stormtrooper's Deluxe Blaster Rifle",
+    "deluxe_detail": "A polished Imperial rifle. Deconstruct while unequipped to obtain a single-use Weaponsmith schematic.",
+    "deluxe_schematic": "Stormtrooper's Deluxe Blaster Rifle Schematic",
+    "deluxe_schematic_detail": "A single-use appearance schematic for the Weapon, Droid and General Item crafting tool. Requires a rifle barrel, ranged weapon core and resources."
+  },
+  "old_flurry_ar15": {
+    "name": "O-F AR-15 Rifle",
+    "detail": "An Old Flurry trophy rifle recovered from a heroic encounter.",
+    "schematic": "O-F AR-15 Rifle Schematic",
+    "schematic_detail": "A single-use Weaponsmith schematic for the O-F AR-15 Rifle."
+  },
+  "old_flurry_gatlin": {
+    "redeem_deed": "Redeem deed",
+    "schematic": "Storm Trooper Heavy Gatlin gun Schematic",
+    "schematic_detail": "A Weaponsmith can craft one Storm Trooper Heavy Gatlin gun using this schematic."
+  }
+}

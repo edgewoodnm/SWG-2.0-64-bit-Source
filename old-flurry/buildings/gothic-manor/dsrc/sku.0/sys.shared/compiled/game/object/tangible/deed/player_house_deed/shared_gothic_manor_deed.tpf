@@ -1,0 +1,6 @@
+@base object/tangible/deed/base/shared_deed_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "gothic_manor" "deed_name"
+detailedDescription = "gothic_manor" "deed_description"
+appearanceFilename = "appearance/eqp_tool_datapad.apt"

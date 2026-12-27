@@ -1,0 +1,8 @@
+@base object/draft_schematic/weapon/appearance/shared_weapon_appearance_heavy_rocket_launcher.iff
+
+@class draft_schematic_object_template 2
+craftedSharedTemplate = "object/weapon/ranged/heavy/shared_old_flurry_gatlin.iff"
+@class intangible_object_template 0
+@class object_template 9
+objectName = "old_flurry_gatlin" "schematic"
+detailedDescription = "old_flurry_gatlin" "schematic_detail"

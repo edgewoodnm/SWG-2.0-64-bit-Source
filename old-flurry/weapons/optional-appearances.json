@@ -1,0 +1,5 @@
+{
+  "object/weapon/ranged/rifle/shared_old_flurry_deluxe.iff": "appearance/old_flurry_deluxe_rifle.apt",
+  "object/weapon/ranged/rifle/shared_old_flurry_ar15.iff": "appearance/wp_rifle_old_flurry_ar15.apt",
+  "object/weapon/ranged/heavy/shared_old_flurry_gatlin.iff": "appearance/wp_hvy_of_gatlin.apt"
+}

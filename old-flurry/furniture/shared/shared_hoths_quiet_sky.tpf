@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "hoth_custom_rewards" "hoths_quiet_sky"
+detailedDescription = "hoth_custom_rewards" "hoths_quiet_sky_d"
+appearanceFilename = "appearance/mesh/hoth_custom/hoths_quiet_sky.msh"
+portalLayoutFilename = ""

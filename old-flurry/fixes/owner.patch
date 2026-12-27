@@ -1,0 +1,21 @@
+--- a/dsrc/sku.0/sys.server/compiled/game/script/item/buff_worn_item.java
++++ b/dsrc/sku.0/sys.server/compiled/game/script/item/buff_worn_item.java
+@@ -83,11 +83,14 @@
+     public int OnDestroy(obj_id self) throws InterruptedException
+     {
+         obj_id player = utils.getContainingPlayer(self);
+-        static_item.removeWornBuffs(self, player);
+-        static_item.checkForRemoveSetBonus(self, player);
+-        if (getContainedBy(self) == player)
++        if (isIdValid(player) && isPlayer(player))
+         {
+-            armor.recalculatePseudoArmorForPlayer(player, self, false);
++            static_item.removeWornBuffs(self, player);
++            static_item.checkForRemoveSetBonus(self, player);
++            if (getContainedBy(self) == player)
++            {
++                armor.recalculatePseudoArmorForPlayer(player, self, false);
++            }
+         }
+         return SCRIPT_CONTINUE;
+     }

@@ -1,0 +1,41 @@
+diff --git a/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiButtonBar.cpp b/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiButtonBar.cpp
+index 9d7228034..25f66303a 100644
+--- a/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiButtonBar.cpp
++++ b/src/game/client/library/swgClientUserInterface/src/shared/page/SwgCuiButtonBar.cpp
+@@ -607,7 +607,6 @@ void SwgCuiButtonBar::toggleMenu()
+ 
+ 		if(RoadmapManager::playerIsNewCharacter())
+ 		{
+-			m_expertiseButton->GetParentWidget()->SetVisible(false);
+ 			m_roadmapButton->GetParentWidget()->SetVisible(false);
+ 		}
+ 		else
+@@ -624,17 +623,18 @@ void SwgCuiButtonBar::toggleMenu()
+ 					m_roadmapButton->GetParentWidget()->SetVisible(false);
+ 				}
+ 			}
+-			if(m_expertiseButton)
++		}
++
++		if(m_expertiseButton)
++		{
++			if (ClientExpertiseManager::hasExpertiseTrees())
+ 			{
+-				if (ClientExpertiseManager::hasExpertiseTrees() && ClientExpertiseManager::getExpertisePointsTotalForPlayer() > 0)
+-				{
+-					m_expertiseButton->GetParentWidget()->SetVisible(true);
+-					++m_numberButtons;
+-				}
+-				else
+-				{
+-					m_expertiseButton->GetParentWidget()->SetVisible(false);
+-				}
++				m_expertiseButton->GetParentWidget()->SetVisible(true);
++				++m_numberButtons;
++			}
++			else
++			{
++				m_expertiseButton->GetParentWidget()->SetVisible(false);
+ 			}
+ 		}
+ 

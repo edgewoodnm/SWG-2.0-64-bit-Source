@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "ids_tables" "ids_table_a_imperial_command"
+detailedDescription = "ids_tables" "ids_table_a_imperial_command_desc"
+appearanceFilename = "appearance/ids_table_a_imperial_command.apt"
+portalLayoutFilename = ""

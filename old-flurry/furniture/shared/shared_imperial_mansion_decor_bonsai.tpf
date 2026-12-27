@@ -1,0 +1,6 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 7
+objectName = "imperial_mansion_decor" "imperial_mansion_decor_bonsai"
+detailedDescription = "imperial_mansion_decor" "imperial_mansion_decor_bonsai_desc"
+appearanceFilename = "appearance/imperial_mansion_decor_bonsai.apt"

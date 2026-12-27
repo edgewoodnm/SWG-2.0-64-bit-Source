@@ -1,0 +1,17 @@
+[
+  {
+    "name": "item_itv_deed_imperial_star_fighter",
+    "template_name": "object/tangible/deed/vehicle_deed/imperial_star_fighter_itv_deed.iff",
+    "type": 3,
+    "unique": 0,
+    "required_level": 0,
+    "required_skill": "",
+    "creation_objvars": "",
+    "charges": 0,
+    "tier": 4,
+    "value": 0,
+    "scripts": "terminal.old_flurry_itv",
+    "version": 1,
+    "can_reverse_engineer": 0
+  }
+]

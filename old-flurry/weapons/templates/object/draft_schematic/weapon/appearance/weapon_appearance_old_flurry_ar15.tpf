@@ -1,0 +1,8 @@
+@base object/draft_schematic/weapon/appearance/weapon_appearance_rifle_blaster_e11.iff
+
+@class draft_schematic_object_template 7
+craftedObjectTemplate = "object/weapon/ranged/rifle/old_flurry_ar15.iff"
+manufactureScripts = ["old_flurry.craft_ar15"]
+@class intangible_object_template 1
+@class object_template 8
+sharedTemplate = "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_ar15.iff"

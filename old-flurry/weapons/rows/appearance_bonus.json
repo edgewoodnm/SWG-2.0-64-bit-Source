@@ -1,0 +1,17 @@
+[
+  {
+    "schematic_name": "weapon_appearance_old_flurry_deluxe",
+    "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+    "ele_bonus": 0
+  },
+  {
+    "schematic_name": "weapon_appearance_old_flurry_ar15",
+    "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+    "ele_bonus": 0
+  },
+  {
+    "schematic_name": "weapon_appearance_old_flurry_gatlin",
+    "crafted_object_template": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+    "ele_bonus": 0
+  }
+]

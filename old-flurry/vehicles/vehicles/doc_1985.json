@@ -1,0 +1,209 @@
+{
+  "hardpoints": {
+    "engine_0": [
+      1.0,
+      0.25,
+      1.35
+    ],
+    "engine_1": [
+      -1.0,
+      0.25,
+      1.35
+    ],
+    "engine_2": [
+      1.0,
+      0.25,
+      -1.38
+    ],
+    "engine_3": [
+      -1.0,
+      0.25,
+      -1.38
+    ],
+    "engine_sound_0": [
+      0.0,
+      0.75,
+      1.4
+    ],
+    "ground_effect_0": [
+      0.0,
+      0.03,
+      0.0
+    ],
+    "passenger_1": [
+      -0.4,
+      0.91,
+      -0.2
+    ],
+    "player": [
+      0.4,
+      0.91,
+      -0.2
+    ]
+  },
+  "labels": {
+    "sally_doc:doc_1985_desc": "A two-seat repulsorlift vehicle.",
+    "sally_doc:doc_1985_name": "Doc-1985",
+    "sally_doc:doc_deed_name": "Doc-1985 Vehicle Deed"
+  },
+  "lods": [
+    {
+      "triangles": 17552,
+      "vertices": 16417
+    },
+    {
+      "triangles": 9126,
+      "vertices": 10323
+    },
+    {
+      "triangles": 3860,
+      "vertices": 5526
+    }
+  ],
+  "meshStem": "oldflurry_doc_1985_body",
+  "movementReference": "AV-21",
+  "tables": {
+    "logical_saddle_name_map": {
+      "columns": [
+        "sat_name",
+        "logical_saddle_name"
+      ],
+      "rows": [
+        [
+          "appearance/pv_doc_1985.sat",
+          "lookup/doc_1985"
+        ]
+      ]
+    },
+    "rider_pose_map": {
+      "columns": [
+        "saddle_appearance_name",
+        "seat_index",
+        "rider_pose"
+      ],
+      "rows": [
+        [
+          "appearance/doc_1985.apt",
+          1,
+          "vehicle_landspeeder"
+        ],
+        [
+          "appearance/doc_1985.apt",
+          2,
+          "vehicle_landspeeder_passenger"
+        ]
+      ]
+    },
+    "saddle_appearance_map": {
+      "columns": [
+        "logical_saddle_name",
+        "saddle_capacity",
+        "saddle_appearance_name",
+        "client_data_filename"
+      ],
+      "rows": [
+        [
+          "lookup/doc_1985",
+          2,
+          "appearance/doc_1985.apt",
+          "clientdata/vehicle/doc_1985.iff"
+        ]
+      ]
+    },
+    "valid_scale_range": {
+      "columns": [
+        "appearance_name",
+        "saddle_capacity",
+        "valid_scale_min",
+        "valid_scale_max"
+      ],
+      "rows": [
+        [
+          "appearance/pv_doc_1985.sat",
+          1,
+          0.5,
+          2.5
+        ]
+      ]
+    },
+    "vehicle_stats": {
+      "columns": [
+        "vehicle",
+        "min_speed",
+        "speed",
+        "strafe",
+        "turn_rate",
+        "turn_rate_max",
+        "accel_min",
+        "accel_max",
+        "decel",
+        "damping_roll",
+        "damping_pitch",
+        "damping_height",
+        "glide",
+        "banking_angle",
+        "hover_height",
+        "auto_level",
+        "player_buff",
+        "vehicle_buff",
+        "buff_client_effect"
+      ],
+      "rows": [
+        [
+          "object/mobile/vehicle/doc_1985.iff",
+          0.0,
+          35.0,
+          1,
+          154.0,
+          77.0,
+          5.800000190734863,
+          19.799999237060547,
+          7.0,
+          2.0,
+          3.0,
+          4.0,
+          2.5,
+          45.0,
+          0.5,
+          0.25,
+          "",
+          "vehicle_2",
+          ""
+        ]
+      ]
+    },
+    "vehicle_template": {
+      "columns": [
+        "OBJECT_REFERENCE",
+        "PCD_TEMPLATE",
+        "OBJECT_TEMPLATE",
+        "GARAGE_DISPLAY_TEMPLATE",
+        "DECAY_RATE",
+        "REPAIR_RATE",
+        "CAN_REPAIR_DISABLED"
+      ],
+      "rows": [
+        [
+          "doc_1985",
+          "object/intangible/vehicle/doc_1985_pcd.iff",
+          "object/mobile/vehicle/doc_1985.iff",
+          "object/tangible/tcg/series7/garage_display_vehicles/doc_1985.iff",
+          "15.0",
+          "4.0",
+          "0"
+        ]
+      ]
+    }
+  },
+  "templates": [
+    "dsrc/sku.0/sys.server/compiled/game/object/intangible/vehicle/doc_1985_pcd.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/mobile/vehicle/doc_1985.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/tangible/deed/vehicle_deed/doc_1985_deed.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/tangible/tcg/series7/garage_display_vehicles/doc_1985.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/intangible/vehicle/shared_doc_1985_pcd.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/mobile/vehicle/shared_doc_1985.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/tangible/deed/vehicle_deed/shared_doc_1985_deed.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/tangible/tcg/series7/garage_display_vehicles/shared_doc_1985.tpf"
+  ],
+  "title": "Doc 1985"
+}

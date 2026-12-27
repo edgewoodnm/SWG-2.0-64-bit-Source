@@ -1,0 +1,62 @@
+[
+  {
+    "template": "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+    "base": "object/weapon/ranged/rifle/rifle_e11.iff",
+    "crc": -890536200
+  },
+  {
+    "template": "object/weapon/ranged/rifle/shared_old_flurry_deluxe.iff",
+    "base": "object/weapon/ranged/rifle/shared_rifle_e11.iff",
+    "crc": -471191538
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_deluxe.iff",
+    "base": "object/draft_schematic/weapon/appearance/weapon_appearance_rifle_blaster_e11.iff",
+    "crc": 1731343217
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_deluxe.iff",
+    "base": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_rifle_blaster_e11.iff",
+    "crc": 1560120037
+  },
+  {
+    "template": "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+    "base": "object/weapon/ranged/rifle/rifle_e11.iff",
+    "crc": 459607152
+  },
+  {
+    "template": "object/weapon/ranged/rifle/shared_old_flurry_ar15.iff",
+    "base": "object/weapon/ranged/rifle/shared_rifle_e11.iff",
+    "crc": 652959092
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_ar15.iff",
+    "base": "object/draft_schematic/weapon/appearance/weapon_appearance_rifle_blaster_e11.iff",
+    "crc": 503352820
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_ar15.iff",
+    "base": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_rifle_blaster_e11.iff",
+    "crc": 676338568
+  },
+  {
+    "template": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+    "base": "object/weapon/ranged/heavy/heavy_rocket_launcher_generic.iff",
+    "crc": -1802499045
+  },
+  {
+    "template": "object/weapon/ranged/heavy/shared_old_flurry_gatlin.iff",
+    "base": "object/weapon/ranged/heavy/shared_heavy_rocket_launcher_generic.iff",
+    "crc": 1666633895
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_gatlin.iff",
+    "base": "object/draft_schematic/weapon/appearance/weapon_appearance_heavy_rocket_launcher.iff",
+    "crc": -1277380802
+  },
+  {
+    "template": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_gatlin.iff",
+    "base": "object/draft_schematic/weapon/appearance/shared_weapon_appearance_heavy_rocket_launcher.iff",
+    "crc": -2012016982
+  }
+]

@@ -1,0 +1,5 @@
+@base object/tangible/terminal/base/base_terminal.iff
+@class tangible_object_template 0
+@class object_template 2
+sharedTemplate = "object/tangible/terminal/shared_imperial_star_fighter_itv.iff"
+scripts = +["terminal.old_flurry_itv"]

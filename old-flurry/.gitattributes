@@ -1,0 +1,7 @@
+* -text
+*.patch -whitespace
+*.iff binary
+*.msh binary
+*.glb binary
+*.apt binary
+*.lod binary

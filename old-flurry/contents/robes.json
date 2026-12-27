@@ -1,0 +1,30 @@
+{
+  "server": [
+    "object/tangible/wearables/robe/aurilia/old_flurry_cultist_robe.iff",
+    "object/tangible/wearables/robe/aurilia/old_flurry_cultist_robe_f.iff",
+    "object/tangible/wearables/robe/elder_legacy/dark_mantle.iff",
+    "object/tangible/wearables/robe/elder_legacy/light_mantle.iff",
+    "object/tangible/wearables/robe/hoth_frostguard.iff",
+    "object/tangible/wearables/robe/jedi_cloak_of_hoth.iff",
+    "object/tangible/wearables/robe/stic/darth_maul_robe.iff",
+    "object/tangible/wearables/robe/twin_legacy/dark_mantle.iff",
+    "object/tangible/wearables/robe/twin_legacy/light_mantle.iff",
+    "script/old_flurry/robe_trade.class"
+  ],
+  "client": [
+    "string/en/aurilia_old_flurry_robe.stf",
+    "string/en/elder_legacy.stf",
+    "string/en/twin_legacy.stf"
+  ],
+  "shared": [
+    "object/tangible/wearables/robe/aurilia/shared_old_flurry_cultist_robe.iff",
+    "object/tangible/wearables/robe/aurilia/shared_old_flurry_cultist_robe_f.iff",
+    "object/tangible/wearables/robe/elder_legacy/shared_dark_mantle.iff",
+    "object/tangible/wearables/robe/elder_legacy/shared_light_mantle.iff",
+    "object/tangible/wearables/robe/shared_hoth_frostguard.iff",
+    "object/tangible/wearables/robe/shared_jedi_cloak_of_hoth.iff",
+    "object/tangible/wearables/robe/stic/shared_darth_maul_robe.iff",
+    "object/tangible/wearables/robe/twin_legacy/shared_dark_mantle.iff",
+    "object/tangible/wearables/robe/twin_legacy/shared_light_mantle.iff"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "weapon_appearance": [
+    {
+      "source": "object/weapon/ranged/rifle/rifle_e11.iff",
+      "schematic": "weapon_appearance_rifle_blaster_e11",
+      "slots": 7,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_deluxe",
+        "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+        "crafted_object_template_hash": -890536200
+      }
+    },
+    {
+      "source": "object/weapon/ranged/rifle/rifle_e11.iff",
+      "schematic": "weapon_appearance_rifle_blaster_e11",
+      "slots": 7,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_ar15",
+        "crafting_script": "old_flurry.craft_ar15",
+        "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+        "crafted_object_template_hash": 459607152,
+        "elemental_type": 64
+      }
+    },
+    {
+      "source": "object/weapon/ranged/heavy/heavy_rocket_launcher.iff",
+      "schematic": "weapon_appearance_heavy_rocket_launcher",
+      "slots": 8,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_gatlin",
+        "crafted_object_template": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+        "crafted_object_template_hash": -1802499045
+      }
+    }
+  ],
+  "weapon_schematics": [
+    {
+      "source": "object/weapon/ranged/rifle/rifle_e11.iff",
+      "schematic": "rifle_blaster_e11",
+      "slots": 5,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_deluxe",
+        "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+        "crafted_object_template_hash": -890536200,
+        "max_range_distance": 64,
+        "crc_schematic_name": -1620932110
+      }
+    },
+    {
+      "source": "object/weapon/ranged/rifle/rifle_e11.iff",
+      "schematic": "rifle_blaster_e11",
+      "slots": 5,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_ar15",
+        "crafting_script": "old_flurry.craft_ar15",
+        "crafted_object_template": "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+        "crafted_object_template_hash": 459607152,
+        "elemental_type": 64,
+        "elemental_value_low": 51,
+        "elemental_value_high": 102,
+        "max_range_distance": 64,
+        "crc_schematic_name": 154250995
+      }
+    },
+    {
+      "source": "object/weapon/ranged/heavy/heavy_rocket_launcher.iff",
+      "schematic": "heavy_rocket_launcher",
+      "slots": 7,
+      "set": {
+        "schematic_name": "weapon_appearance_old_flurry_gatlin",
+        "crafted_object_template": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+        "crafted_object_template_hash": -1802499045,
+        "crc_schematic_name": 1736718641
+      }
+    }
+  ]
+}

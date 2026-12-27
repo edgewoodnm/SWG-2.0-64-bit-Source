@@ -1,0 +1,8 @@
+@base object/draft_schematic/weapon/appearance/shared_weapon_appearance_rifle_blaster_e11.iff
+
+@class draft_schematic_object_template 2
+craftedSharedTemplate = "object/weapon/ranged/rifle/shared_old_flurry_deluxe.iff"
+@class intangible_object_template 0
+@class object_template 9
+objectName = "old_flurry_rifle" "deluxe_schematic"
+detailedDescription = "old_flurry_rifle" "deluxe_schematic_detail"

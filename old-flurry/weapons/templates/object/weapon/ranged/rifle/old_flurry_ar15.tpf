@@ -1,0 +1,6 @@
+@base object/weapon/ranged/rifle/rifle_e11.iff
+
+@class weapon_object_template 11
+@class tangible_object_template 3
+@class object_template 10
+sharedTemplate = "object/weapon/ranged/rifle/shared_old_flurry_ar15.iff"

@@ -1,0 +1,1223 @@
+[
+  {
+    "object": "object/tangible/furniture/city/aurora_spire_tree.iff",
+    "shared": "object/tangible/furniture/city/shared_aurora_spire_tree.iff",
+    "kind": "source",
+    "server_source": "server/aurora_spire_tree.tpf",
+    "shared_source": "shared/shared_aurora_spire_tree.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/slave1/frn_slave1_bed.iff",
+    "shared": "object/tangible/furniture/slave1/shared_frn_slave1_bed.iff",
+    "kind": "source",
+    "server_source": "server/frn_slave1_bed.tpf",
+    "shared_source": "shared/shared_frn_slave1_bed.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/slave1/frn_slave1_cabinet.iff",
+    "shared": "object/tangible/furniture/slave1/shared_frn_slave1_cabinet.iff",
+    "kind": "source",
+    "server_source": "server/frn_slave1_cabinet.tpf",
+    "shared_source": "shared/shared_frn_slave1_cabinet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/slave1/frn_slave1_chair.iff",
+    "shared": "object/tangible/furniture/slave1/shared_frn_slave1_chair.iff",
+    "kind": "source",
+    "server_source": "server/frn_slave1_chair.tpf",
+    "shared_source": "shared/shared_frn_slave1_chair.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/slave1/frn_slave1_monitor.iff",
+    "shared": "object/tangible/furniture/slave1/shared_frn_slave1_monitor.iff",
+    "kind": "source",
+    "server_source": "server/frn_slave1_monitor.tpf",
+    "shared_source": "shared/shared_frn_slave1_monitor.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/slave1/frn_slave1_table.iff",
+    "shared": "object/tangible/furniture/slave1/shared_frn_slave1_table.iff",
+    "kind": "source",
+    "server_source": "server/frn_slave1_table.tpf",
+    "shared_source": "shared/shared_frn_slave1_table.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/city/galactic_beacon_tree.iff",
+    "shared": "object/tangible/furniture/city/shared_galactic_beacon_tree.iff",
+    "kind": "source",
+    "server_source": "server/galactic_beacon_tree.tpf",
+    "shared_source": "shared/shared_galactic_beacon_tree.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/hoth_custom/glacier_song.iff",
+    "shared": "object/tangible/furniture/hoth_custom/shared_glacier_song.iff",
+    "kind": "source",
+    "server_source": "server/glacier_song.tpf",
+    "shared_source": "shared/shared_glacier_song.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_backbar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_backbar.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_backbar.tpf",
+    "shared_source": "shared/shared_goth_furniture_backbar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_bar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_bar.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_bar.tpf",
+    "shared_source": "shared/shared_goth_furniture_bar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_bat_couch.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_bat_couch.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_bat_couch.tpf",
+    "shared_source": "shared/shared_goth_furniture_bat_couch.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_bed.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_bed.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_bed.tpf",
+    "shared_source": "shared/shared_goth_furniture_bed.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_candlesticks.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_candlesticks.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_candlesticks.tpf",
+    "shared_source": "shared/shared_goth_furniture_candlesticks.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_chandelier.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_chandelier.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_chandelier.tpf",
+    "shared_source": "shared/shared_goth_furniture_chandelier.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_chest.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_chest.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_chest.tpf",
+    "shared_source": "shared/shared_goth_furniture_chest.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_coffee_table.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_coffee_table.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_coffee_table.tpf",
+    "shared_source": "shared/shared_goth_furniture_coffee_table.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_curtains.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_curtains.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_curtains.tpf",
+    "shared_source": "shared/shared_goth_furniture_curtains.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_desk.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_desk.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_desk.tpf",
+    "shared_source": "shared/shared_goth_furniture_desk.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_dining_chair.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_dining_chair.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_dining_chair.tpf",
+    "shared_source": "shared/shared_goth_furniture_dining_chair.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_dining_table.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_dining_table.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_dining_table.tpf",
+    "shared_source": "shared/shared_goth_furniture_dining_table.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_dresser.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_dresser.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_dresser.tpf",
+    "shared_source": "shared/shared_goth_furniture_dresser.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_elephant_ear.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_elephant_ear.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_elephant_ear.tpf",
+    "shared_source": "shared/shared_goth_furniture_elephant_ear.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_fern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_fern.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_fern.tpf",
+    "shared_source": "shared/shared_goth_furniture_fern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_led_sphere.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_led_sphere.iff",
+    "kind": "adapted",
+    "server_source": "server/goth_furniture_led_sphere.tpf",
+    "shared_source": "shared/shared_goth_furniture_led_sphere.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_nightstand.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_nightstand.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_nightstand.tpf",
+    "shared_source": "shared/shared_goth_furniture_nightstand.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_pipe_organ.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_pipe_organ.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_pipe_organ.tpf",
+    "shared_source": "shared/shared_goth_furniture_pipe_organ.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_redstem_fern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_redstem_fern.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_redstem_fern.tpf",
+    "shared_source": "shared/shared_goth_furniture_redstem_fern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_rug.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_rug.tpf",
+    "shared_source": "shared/shared_goth_furniture_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_sofa.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_sofa.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_sofa.tpf",
+    "shared_source": "shared/shared_goth_furniture_sofa.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/goth_furniture_wingback.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_goth_furniture_wingback.iff",
+    "kind": "source",
+    "server_source": "server/goth_furniture_wingback.tpf",
+    "shared_source": "shared/shared_goth_furniture_wingback.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/hoth_custom/hoth_kiva_frostfire.iff",
+    "shared": "object/tangible/furniture/hoth_custom/shared_hoth_kiva_frostfire.iff",
+    "kind": "source",
+    "server_source": "server/hoth_kiva_frostfire.tpf",
+    "shared_source": "shared/shared_hoth_kiva_frostfire.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/hoth_custom/hoths_quiet_sky.iff",
+    "shared": "object/tangible/furniture/hoth_custom/shared_hoths_quiet_sky.iff",
+    "kind": "source",
+    "server_source": "server/hoths_quiet_sky.tpf",
+    "shared_source": "shared/shared_hoths_quiet_sky.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_dark_side/ids_imperial_dark_throne.iff",
+    "shared": "object/tangible/furniture/imperial_dark_side/shared_ids_imperial_dark_throne.iff",
+    "kind": "source",
+    "server_source": "server/ids_imperial_dark_throne.tpf",
+    "shared_source": "shared/shared_ids_imperial_dark_throne.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_dark_side/ids_table_a_imperial_command.iff",
+    "shared": "object/tangible/furniture/imperial_dark_side/shared_ids_table_a_imperial_command.iff",
+    "kind": "source",
+    "server_source": "server/ids_table_a_imperial_command.tpf",
+    "shared_source": "shared/shared_ids_table_a_imperial_command.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_dark_side/ids_table_b_dark_council.iff",
+    "shared": "object/tangible/furniture/imperial_dark_side/shared_ids_table_b_dark_council.iff",
+    "kind": "source",
+    "server_source": "server/ids_table_b_dark_council.tpf",
+    "shared_source": "shared/shared_ids_table_b_dark_council.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_dark_side/ids_table_c_sith_war_room.iff",
+    "shared": "object/tangible/furniture/imperial_dark_side/shared_ids_table_c_sith_war_room.iff",
+    "kind": "source",
+    "server_source": "server/ids_table_c_sith_war_room.tpf",
+    "shared_source": "shared/shared_ids_table_c_sith_war_room.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_dark_side/ids_table_d_imperial_tactical.iff",
+    "shared": "object/tangible/furniture/imperial_dark_side/shared_ids_table_d_imperial_tactical.iff",
+    "kind": "source",
+    "server_source": "server/ids_table_d_imperial_tactical.tpf",
+    "shared_source": "shared/shared_ids_table_d_imperial_tactical.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_binary_sunset.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_binary_sunset.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_binary_sunset.tpf",
+    "shared_source": "shared/shared_imperial_additions_binary_sunset.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_blackjack_console.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_blackjack_console.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_blackjack_console.tpf",
+    "shared_source": "shared/shared_imperial_additions_blackjack_console.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_burgundy_runner.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_burgundy_runner.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_burgundy_runner.tpf",
+    "shared_source": "shared/shared_imperial_additions_burgundy_runner.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_cloud_city.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_cloud_city.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_cloud_city.tpf",
+    "shared_source": "shared/shared_imperial_additions_cloud_city.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_desert_diamond.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_desert_diamond.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_desert_diamond.tpf",
+    "shared_source": "shared/shared_imperial_additions_desert_diamond.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_floor_lantern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_floor_lantern.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_floor_lantern.tpf",
+    "shared_source": "shared/shared_imperial_additions_floor_lantern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_graphite_border.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_graphite_border.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_graphite_border.tpf",
+    "shared_source": "shared/shared_imperial_additions_graphite_border.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_ivory_bath_mat.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_ivory_bath_mat.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_ivory_bath_mat.tpf",
+    "shared_source": "shared/shared_imperial_additions_ivory_bath_mat.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_jukebox.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_jukebox.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_jukebox.tpf",
+    "shared_source": "shared/shared_imperial_additions_jukebox.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_morning_endor.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_morning_endor.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_morning_endor.tpf",
+    "shared_source": "shared/shared_imperial_additions_morning_endor.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_olive_octagon.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_olive_octagon.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_olive_octagon.tpf",
+    "shared_source": "shared/shared_imperial_additions_olive_octagon.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_star_map.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_star_map.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_star_map.tpf",
+    "shared_source": "shared/shared_imperial_additions_star_map.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_table_dome.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_table_dome.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_table_dome.tpf",
+    "shared_source": "shared/shared_imperial_additions_table_dome.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_additions_wall_sconce.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_additions_wall_sconce.iff",
+    "kind": "source",
+    "server_source": "server/imperial_additions_wall_sconce.tpf",
+    "shared_source": "shared/shared_imperial_additions_wall_sconce.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_drawer_counter.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_drawer_counter.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_drawer_counter.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_drawer_counter.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_hood.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_hood.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_hood.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_hood.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_island.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_island.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_island.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_island.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_linen_cabinet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_linen_cabinet.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_linen_cabinet.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_linen_cabinet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_mirror.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_mirror.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_mirror.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_mirror.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_range.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_range.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_range.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_range.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_refrigerator.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_refrigerator.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_refrigerator.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_refrigerator.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_shower.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_shower.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_shower.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_shower.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_sink_counter.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_sink_counter.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_sink_counter.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_sink_counter.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_stool.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_stool.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_stool.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_stool.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_toilet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_toilet.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_toilet.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_toilet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_towel_rail.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_towel_rail.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_towel_rail.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_towel_rail.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_tub.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_tub.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_tub.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_tub.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_vanity.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_vanity.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_vanity.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_vanity.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_bath_kitchen_wall_cabinet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_bath_kitchen_wall_cabinet.iff",
+    "kind": "source",
+    "server_source": "server/imperial_bath_kitchen_wall_cabinet.tpf",
+    "shared_source": "shared/shared_imperial_bath_kitchen_wall_cabinet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_crawl_tv.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_crawl_tv.iff",
+    "kind": "source",
+    "server_source": "server/imperial_crawl_tv.tpf",
+    "shared_source": "shared/shared_imperial_crawl_tv.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_crawl_tv_duel.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_crawl_tv_duel.iff",
+    "kind": "source",
+    "server_source": "server/imperial_crawl_tv_duel.tpf",
+    "shared_source": "shared/shared_imperial_crawl_tv_duel.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_crawl_tv_play.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_crawl_tv_play.iff",
+    "kind": "source",
+    "server_source": "server/imperial_crawl_tv_play.tpf",
+    "shared_source": "shared/shared_imperial_crawl_tv_play.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_chair.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_chair.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_chair.tpf",
+    "shared_source": "shared/shared_imperial_lounge_chair.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_couch.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_couch.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_couch.tpf",
+    "shared_source": "shared/shared_imperial_lounge_couch.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_rug.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_rug.tpf",
+    "shared_source": "shared/shared_imperial_lounge_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_seat_anchor.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_seat_anchor.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_seat_anchor.tpf",
+    "shared_source": "shared/shared_imperial_lounge_seat_anchor.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_sideboard.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_sideboard.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_sideboard.tpf",
+    "shared_source": "shared/shared_imperial_lounge_sideboard.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_lounge_table.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_lounge_table.iff",
+    "kind": "source",
+    "server_source": "server/imperial_lounge_table.tpf",
+    "shared_source": "shared/shared_imperial_lounge_table.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_backbar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_backbar.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_backbar.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_backbar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_bar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_bar.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_bar.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_bar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_bed.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_bed.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_bed.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_bed.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_bedroom_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_bedroom_rug.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_bedroom_rug.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_bedroom_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_bonsai.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_bonsai.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_bonsai.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_bonsai.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_ceiling_fan.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_ceiling_fan.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_ceiling_fan.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_ceiling_fan.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_chest.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_chest.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_chest.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_chest.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_desk.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_desk.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_desk.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_desk.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_dresser.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_dresser.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_dresser.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_dresser.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_fern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_fern.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_fern.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_fern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_fleet_art.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_fleet_art.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_fleet_art.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_fleet_art.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_floor_lamp.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_floor_lamp.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_floor_lamp.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_floor_lamp.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_nightstand.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_nightstand.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_nightstand.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_nightstand.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_palm.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_palm.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_palm.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_palm.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_scarlet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_scarlet.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_scarlet.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_scarlet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_shelves.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_shelves.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_shelves.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_shelves.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_spaceport_art.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_spaceport_art.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_spaceport_art.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_spaceport_art.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_stool.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_stool.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_stool.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_stool.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_table_lamp.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_table_lamp.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_table_lamp.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_table_lamp.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/imperial_mansion_decor_vine.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_imperial_mansion_decor_vine.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_decor_vine.tpf",
+    "shared_source": "shared/shared_imperial_mansion_decor_vine.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/imperial_mansion_seat.iff",
+    "shared": "object/tangible/furniture/shared_imperial_mansion_seat.iff",
+    "kind": "source",
+    "server_source": "server/imperial_mansion_seat.tpf",
+    "shared_source": "shared/shared_imperial_mansion_seat.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_astromech.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_astromech.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_astromech.tpf",
+    "shared_source": "shared/shared_inflatable_astromech.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_dark_lord.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_dark_lord.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_dark_lord.tpf",
+    "shared_source": "shared/shared_inflatable_dark_lord.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_jack_tree.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_jack_tree.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_jack_tree.tpf",
+    "shared_source": "shared/shared_inflatable_jack_tree.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_protocol.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_protocol.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_protocol.tpf",
+    "shared_source": "shared/shared_inflatable_protocol.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_sally_stitched_wishes.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_sally_stitched_wishes.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_sally_stitched_wishes.tpf",
+    "shared_source": "shared/shared_inflatable_sally_stitched_wishes.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_santa_jack.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_santa_jack.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_santa_jack.tpf",
+    "shared_source": "shared/shared_inflatable_santa_jack.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_sentinel.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_sentinel.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_sentinel.tpf",
+    "shared_source": "shared/shared_inflatable_sentinel.tpf"
+  },
+  {
+    "object": "object/tangible/event_perk/inflatable_wise_master.iff",
+    "shared": "object/tangible/event_perk/shared_inflatable_wise_master.iff",
+    "kind": "source",
+    "server_source": "server/inflatable_wise_master.tpf",
+    "shared_source": "shared/shared_inflatable_wise_master.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/city/kindness_galaxy_billboard.iff",
+    "shared": "object/tangible/furniture/city/shared_kindness_galaxy_billboard.iff",
+    "kind": "source",
+    "server_source": "server/kindness_galaxy_billboard.tpf",
+    "shared_source": "shared/shared_kindness_galaxy_billboard.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/hoth_custom/last_light_of_hoth.iff",
+    "shared": "object/tangible/furniture/hoth_custom/shared_last_light_of_hoth.iff",
+    "kind": "source",
+    "server_source": "server/last_light_of_hoth.tpf",
+    "shared_source": "shared/shared_last_light_of_hoth.tpf"
+  },
+  {
+    "object": "object/tangible/item/moonlit_mischief_snow_globe.iff",
+    "shared": "object/tangible/item/shared_moonlit_mischief_snow_globe.iff",
+    "kind": "source",
+    "server_source": "server/moonlit_mischief_snow_globe.tpf",
+    "shared_source": "shared/shared_moonlit_mischief_snow_globe.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/old_flurry_christmas_2026.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_old_flurry_christmas_2026.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_christmas_2026.tpf",
+    "shared_source": "shared/shared_old_flurry_christmas_2026.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/city/old_flurry_city_flag.iff",
+    "shared": "object/tangible/furniture/city/shared_old_flurry_city_flag.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_city_flag.tpf",
+    "shared_source": "shared/shared_old_flurry_city_flag.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/old_flurry_courtyard_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_old_flurry_courtyard_rug.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_courtyard_rug.tpf",
+    "shared_source": "shared/shared_old_flurry_courtyard_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/decorative/old_flurry_hub_banner.iff",
+    "shared": "object/tangible/furniture/decorative/shared_old_flurry_hub_banner.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_hub_banner.tpf",
+    "shared_source": "shared/shared_old_flurry_hub_banner.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/decorative/old_flurry_led_cantina_wall.iff",
+    "shared": "object/tangible/furniture/decorative/shared_old_flurry_led_cantina_wall.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_led_cantina_wall.tpf",
+    "shared_source": "shared/shared_old_flurry_led_cantina_wall.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/city/old_flurry_led_city.iff",
+    "shared": "object/tangible/furniture/city/shared_old_flurry_led_city.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_led_city.tpf",
+    "shared_source": "shared/shared_old_flurry_led_city.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/decorative/old_flurry_led_starport_marquee.iff",
+    "shared": "object/tangible/furniture/decorative/shared_old_flurry_led_starport_marquee.iff",
+    "kind": "source",
+    "server_source": "server/old_flurry_led_starport_marquee.tpf",
+    "shared_source": "shared/shared_old_flurry_led_starport_marquee.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/all/old_flurry_medic_buff_station.iff",
+    "shared": "object/tangible/furniture/all/shared_old_flurry_medic_buff_station.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_medic_buff_station.tpf",
+    "shared_source": "shared/shared_old_flurry_medic_buff_station.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/all/old_flurry_officer_supply_console.iff",
+    "shared": "object/tangible/furniture/all/shared_old_flurry_officer_supply_console.iff",
+    "kind": "adapted",
+    "server_source": "server/old_flurry_officer_supply_console.tpf",
+    "shared_source": "shared/shared_old_flurry_officer_supply_console.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_binary_sunset.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_binary_sunset.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_binary_sunset.tpf",
+    "shared_source": "shared/shared_rebel_additions_binary_sunset.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_blackjack_console.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_blackjack_console.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_blackjack_console.tpf",
+    "shared_source": "shared/shared_rebel_additions_blackjack_console.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_burgundy_runner.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_burgundy_runner.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_burgundy_runner.tpf",
+    "shared_source": "shared/shared_rebel_additions_burgundy_runner.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_cloud_city.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_cloud_city.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_cloud_city.tpf",
+    "shared_source": "shared/shared_rebel_additions_cloud_city.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_desert_diamond.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_desert_diamond.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_desert_diamond.tpf",
+    "shared_source": "shared/shared_rebel_additions_desert_diamond.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_floor_lantern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_floor_lantern.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_floor_lantern.tpf",
+    "shared_source": "shared/shared_rebel_additions_floor_lantern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_graphite_border.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_graphite_border.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_graphite_border.tpf",
+    "shared_source": "shared/shared_rebel_additions_graphite_border.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_ivory_bath_mat.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_ivory_bath_mat.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_ivory_bath_mat.tpf",
+    "shared_source": "shared/shared_rebel_additions_ivory_bath_mat.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_jukebox.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_jukebox.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_jukebox.tpf",
+    "shared_source": "shared/shared_rebel_additions_jukebox.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_morning_endor.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_morning_endor.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_morning_endor.tpf",
+    "shared_source": "shared/shared_rebel_additions_morning_endor.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_olive_octagon.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_olive_octagon.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_olive_octagon.tpf",
+    "shared_source": "shared/shared_rebel_additions_olive_octagon.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_star_map.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_star_map.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_star_map.tpf",
+    "shared_source": "shared/shared_rebel_additions_star_map.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_table_dome.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_table_dome.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_table_dome.tpf",
+    "shared_source": "shared/shared_rebel_additions_table_dome.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_additions_wall_sconce.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_additions_wall_sconce.iff",
+    "kind": "source",
+    "server_source": "server/rebel_additions_wall_sconce.tpf",
+    "shared_source": "shared/shared_rebel_additions_wall_sconce.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_drawer_counter.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_drawer_counter.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_drawer_counter.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_drawer_counter.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_hood.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_hood.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_hood.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_hood.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_island.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_island.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_island.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_island.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_linen_cabinet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_linen_cabinet.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_linen_cabinet.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_linen_cabinet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_mirror.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_mirror.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_mirror.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_mirror.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_range.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_range.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_range.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_range.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_refrigerator.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_refrigerator.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_refrigerator.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_refrigerator.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_shower.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_shower.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_shower.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_shower.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_sink_counter.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_sink_counter.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_sink_counter.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_sink_counter.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_stool.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_stool.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_stool.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_stool.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_toilet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_toilet.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_toilet.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_toilet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_towel_rail.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_towel_rail.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_towel_rail.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_towel_rail.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_tub.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_tub.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_tub.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_tub.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_vanity.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_vanity.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_vanity.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_vanity.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_bath_kitchen_wall_cabinet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_bath_kitchen_wall_cabinet.iff",
+    "kind": "source",
+    "server_source": "server/rebel_bath_kitchen_wall_cabinet.tpf",
+    "shared_source": "shared/shared_rebel_bath_kitchen_wall_cabinet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_crawl_tv_play.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_crawl_tv_play.iff",
+    "kind": "source",
+    "server_source": "server/rebel_crawl_tv_play.tpf",
+    "shared_source": "shared/shared_rebel_crawl_tv_play.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_chair.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_chair.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_chair.tpf",
+    "shared_source": "shared/shared_rebel_lounge_chair.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_couch.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_couch.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_couch.tpf",
+    "shared_source": "shared/shared_rebel_lounge_couch.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_rug.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_rug.tpf",
+    "shared_source": "shared/shared_rebel_lounge_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_seat_anchor.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_seat_anchor.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_seat_anchor.tpf",
+    "shared_source": "shared/shared_rebel_lounge_seat_anchor.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_sideboard.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_sideboard.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_sideboard.tpf",
+    "shared_source": "shared/shared_rebel_lounge_sideboard.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_lounge_table.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_lounge_table.iff",
+    "kind": "source",
+    "server_source": "server/rebel_lounge_table.tpf",
+    "shared_source": "shared/shared_rebel_lounge_table.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_backbar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_backbar.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_backbar.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_backbar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_bar.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_bar.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_bar.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_bar.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_bed.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_bed.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_bed.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_bed.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_bedroom_rug.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_bedroom_rug.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_bedroom_rug.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_bedroom_rug.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_bonsai.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_bonsai.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_bonsai.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_bonsai.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_ceiling_fan.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_ceiling_fan.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_ceiling_fan.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_ceiling_fan.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_chest.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_chest.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_chest.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_chest.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_desk.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_desk.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_desk.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_desk.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_dresser.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_dresser.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_dresser.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_dresser.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_fern.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_fern.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_fern.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_fern.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_fleet_art.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_fleet_art.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_fleet_art.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_fleet_art.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_floor_lamp.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_floor_lamp.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_floor_lamp.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_floor_lamp.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_nightstand.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_nightstand.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_nightstand.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_nightstand.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_palm.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_palm.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_palm.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_palm.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_scarlet.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_scarlet.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_scarlet.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_scarlet.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_shelves.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_shelves.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_shelves.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_shelves.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_spaceport_art.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_spaceport_art.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_spaceport_art.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_spaceport_art.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_stool.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_stool.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_stool.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_stool.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_table_lamp.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_table_lamp.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_table_lamp.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_table_lamp.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_mansion_decor_vine.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_mansion_decor_vine.iff",
+    "kind": "source",
+    "server_source": "server/rebel_mansion_decor_vine.tpf",
+    "shared_source": "shared/shared_rebel_mansion_decor_vine.tpf"
+  },
+  {
+    "object": "object/tangible/furniture/old_flurry/rebel_opening_crawl_tv.iff",
+    "shared": "object/tangible/furniture/old_flurry/shared_rebel_opening_crawl_tv.iff",
+    "kind": "source",
+    "server_source": "server/rebel_opening_crawl_tv.tpf",
+    "shared_source": "shared/shared_rebel_opening_crawl_tv.tpf"
+  },
+  {
+    "object": "object/tangible/painting/swg_old_flurry_halloween_2026.iff",
+    "shared": "object/tangible/painting/shared_swg_old_flurry_halloween_2026.iff",
+    "kind": "local donor"
+  },
+  {
+    "object": "object/tangible/painting/swg_old_flurry_halloween_green.iff",
+    "shared": "object/tangible/painting/shared_swg_old_flurry_halloween_green.iff",
+    "kind": "local donor"
+  }
+]

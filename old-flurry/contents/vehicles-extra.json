@@ -1,0 +1,47 @@
+{
+  "server": [
+    "object/intangible/vehicle/best_budz_barc_pcd.iff",
+    "object/intangible/vehicle/dreams_barc_pcd.iff",
+    "object/intangible/vehicle/koro2_exar_kun_pcd.iff",
+    "object/intangible/vehicle/podracer_nightsister_pcd.iff",
+    "object/mobile/vehicle/best_budz_barc.iff",
+    "object/mobile/vehicle/dreams_barc.iff",
+    "object/mobile/vehicle/koro2_exar_kun.iff",
+    "object/mobile/vehicle/podracer_nightsister.iff",
+    "object/tangible/deed/vehicle_deed/best_budz_barc_deed.iff",
+    "object/tangible/deed/vehicle_deed/koro2_exar_kun_deed.iff",
+    "object/tangible/deed/vehicle_deed/podracer_nightsister_deed.iff",
+    "object/tangible/tcg/series7/garage_display_vehicles/koro2_exar_kun.iff",
+    "object/tangible/tcg/series7/garage_display_vehicles/podracer_nightsister.iff"
+  ],
+  "client": [
+    "appearance/best_budz_barc.apt",
+    "appearance/dreams_barc.apt",
+    "appearance/exar_kun_koro2.apt",
+    "appearance/nightsister_podracer.sat",
+    "appearance/pv_best_budz_barc.sat",
+    "appearance/pv_dreams_barc.sat",
+    "appearance/pv_exar_kun_koro2.sat",
+    "clientdata/vehicle/best_budz_barc.iff",
+    "clientdata/vehicle/dreams_barc.iff",
+    "clientdata/vehicle/koro2_exar_kun.cdf",
+    "clientdata/vehicle/podracer_nightsister.cdf",
+    "string/en/koro2_exar_kun.stf",
+    "string/en/podracer_nightsister.stf"
+  ],
+  "shared": [
+    "object/intangible/vehicle/shared_best_budz_barc_pcd.iff",
+    "object/intangible/vehicle/shared_dreams_barc_pcd.iff",
+    "object/intangible/vehicle/shared_koro2_exar_kun_pcd.iff",
+    "object/intangible/vehicle/shared_podracer_nightsister_pcd.iff",
+    "object/mobile/vehicle/shared_best_budz_barc.iff",
+    "object/mobile/vehicle/shared_dreams_barc.iff",
+    "object/mobile/vehicle/shared_koro2_exar_kun.iff",
+    "object/mobile/vehicle/shared_podracer_nightsister.iff",
+    "object/tangible/deed/vehicle_deed/shared_best_budz_barc_deed.iff",
+    "object/tangible/deed/vehicle_deed/shared_koro2_exar_kun_deed.iff",
+    "object/tangible/deed/vehicle_deed/shared_podracer_nightsister_deed.iff",
+    "object/tangible/tcg/series7/garage_display_vehicles/shared_koro2_exar_kun.iff",
+    "object/tangible/tcg/series7/garage_display_vehicles/shared_podracer_nightsister.iff"
+  ]
+}

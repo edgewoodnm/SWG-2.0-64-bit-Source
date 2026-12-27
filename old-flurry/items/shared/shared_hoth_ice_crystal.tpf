@@ -1,0 +1,7 @@
+@base object/tangible/component/weapon/lightsaber/shared_base_lightsaber_module.iff
+@class tangible_object_template 2
+@class object_template 7
+objectName = "hoth_rewards" "hoth_ice"
+detailedDescription = "hoth_rewards" "hoth_ice_desc"
+appearanceFilename = "appearance/hoth_rewards/eqp_kyber_neon_crystal.apt"
+clientDataFile = "clientdata/item/eqp_kyber_neon_crystal.cdf"

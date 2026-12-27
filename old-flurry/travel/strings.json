@@ -1,0 +1,16 @@
+{
+  "cmd_d": {
+    "callforimperialstarfighteritv": "Call an Imperial Star Destroyer pickup. Use its radial menu to save or travel to ten outdoor destinations.",
+    "callforoldflurryitv": "Call your Jedi Starfighter. Use its radial menu to save or travel to one of ten outdoor destinations."
+  },
+  "cmd_n": {
+    "callforimperialstarfighteritv": "Call Imperial Star Fighter ITV",
+    "callforoldflurryitv": "Call Old Flurry ITV"
+  },
+  "static_item_d": {
+    "item_itv_deed_imperial_star_fighter": "Redeem this deed to unlock the Imperial Starfighter instant travel vehicle."
+  },
+  "static_item_n": {
+    "item_itv_deed_imperial_star_fighter": "Imperial Starfighter ITV Deed"
+  }
+}

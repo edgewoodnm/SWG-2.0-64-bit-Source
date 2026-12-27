@@ -1,0 +1,6 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 7
+objectName = "rebel_furniture" "rebel_additions_cloud_city"
+detailedDescription = "rebel_furniture" "rebel_additions_cloud_city_desc"
+appearanceFilename = "appearance/rebel_additions_cloud_city.apt"

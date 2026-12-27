@@ -1,0 +1,1380 @@
+{
+  "appearance/mesh/goth_furniture_backbar_l0.msh": {
+    "sha256": "56611f857dfb011be00b4d1737eaacda812fa16d54767f739be4891b6b907924",
+    "triangles": 2384,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/fern_green.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_backbar_l1.msh": {
+    "sha256": "f17e2145ceb4f9f72d6beb898e61308f6087e38e9dcbf8fbf7e42061ee90270d",
+    "triangles": 920,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/fern_green.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bar_l0.msh": {
+    "sha256": "6da30743a3a176b1fc1d6b4839b5253000d911e265127d6b99ca55eec912b9d4",
+    "triangles": 3316,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bar_l1.msh": {
+    "sha256": "c271b20c2171760accffb3e50485f5270b6b877d8eb27b1d4be2dcbc6cdc904f",
+    "triangles": 916,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bat_couch_l0.msh": {
+    "sha256": "d87478274cf196ca9726e5453b9a5f92b54b69738e7e5b01163fed022479c918",
+    "triangles": 6396,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bat_couch_l1.msh": {
+    "sha256": "b827f8494dd5a5030da57a48d9e176f48d8870f71ac59920b0ff5a427dee4940",
+    "triangles": 1512,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bed_l0.msh": {
+    "sha256": "3e2cdbeaabb65431f1c2f5a30987ccf7083340b518c064e4ce3825ded78ef067",
+    "triangles": 5244,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/burgundy_tapestry.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_bed_l1.msh": {
+    "sha256": "aab19d414dcd9997b751a4e92e89a96e4d163b419a1d44a949154287a0c59ac7",
+    "triangles": 1260,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/burgundy_tapestry.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_candlesticks_l0.msh": {
+    "sha256": "eacddd86dce9a80f0ce1da31548f1fb42a9938d3aa29144d0000e40db93a0444",
+    "triangles": 2448,
+    "shaders": [
+      "shader/goth_furniture/candle_glow.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_candlesticks_l1.msh": {
+    "sha256": "8435baae8af9f8b94f15d8989eac4ba15885c64bfe9b4760b8628d09ddf4ecc7",
+    "triangles": 720,
+    "shaders": [
+      "shader/goth_furniture/candle_glow.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_chandelier_l0.msh": {
+    "sha256": "89957d4a9bb49562d6fec3b630cda13a9190398164e1fdf9aaf03c4fe019a611",
+    "triangles": 8160,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/candle_glow.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_chandelier_l1.msh": {
+    "sha256": "8c1ad4e557eea5c61b2713e224fb7007c40e06c7fdfc84c72e2049a80fd1160a",
+    "triangles": 1812,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/candle_glow.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_chest_l0.msh": {
+    "sha256": "0fedf9f4b39239687d6ea08ad4cbf1df83b5b0588a5d9fbe58a986012c280b92",
+    "triangles": 3876,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_chest_l1.msh": {
+    "sha256": "7ac91c621ca35ccedd79396fd7b248594e0feadbad20bfee824a6906b520d511",
+    "triangles": 996,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_coffee_table_l0.msh": {
+    "sha256": "da98a70461971eb557571a83be767da6259de964c5162afc85ed94df47dae63c",
+    "triangles": 3148,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_coffee_table_l1.msh": {
+    "sha256": "1a37ee68d30f23367f93b5e6ad50386b21fca19404932b36ca6629eaadc1000f",
+    "triangles": 844,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_curtains_l0.msh": {
+    "sha256": "18441f126e3ac49db3c302293a724228c5644b46f35a30b96455961f74592d4d",
+    "triangles": 504,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_curtains_l1.msh": {
+    "sha256": "700af7b9f35defc93c3b139eadacd32babb1c1adfc8b6994a5e4b77f780e4a0a",
+    "triangles": 344,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_desk_l0.msh": {
+    "sha256": "862d117a1899d6d2a8be74252fd6d63a37437b2ffba9f861277891d03d749720",
+    "triangles": 10604,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/burgundy_tapestry.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_desk_l1.msh": {
+    "sha256": "47db96dbb9a741906d33d29fb46a9f208edface82c7c6f316bd9f55f2acf29e6",
+    "triangles": 2972,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/burgundy_tapestry.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dining_chair_l0.msh": {
+    "sha256": "9e981e5ccdf33847989a8c315c35084c8599c6e834cbc0ab4fd35263e7672e51",
+    "triangles": 3332,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dining_chair_l1.msh": {
+    "sha256": "aa6d0bba8986b48955dacb7ef279deee380d23b62bf031bebf84e6f7af056130",
+    "triangles": 932,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dining_table_l0.msh": {
+    "sha256": "6c31576d1ce8f6fd1501ef82080cb1d354b7e732b2b7989abc3e96229fa2f16c",
+    "triangles": 3104,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dining_table_l1.msh": {
+    "sha256": "0eb7b50de62d0a4ce51f8d253e4c1085801989e9bf4dd41371dd48f0cb85a4fd",
+    "triangles": 1376,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dresser_l0.msh": {
+    "sha256": "a0bb74afccdc2041ee9e971fe865afb607654e3ef068b997ab6b1d4f04f792ab",
+    "triangles": 4768,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_dresser_l1.msh": {
+    "sha256": "3cd048ac16b0f3c6f2f138bca99b7c9768ba7663830156a9d9e4f38f9840a504",
+    "triangles": 1312,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_elephant_ear_l0.msh": {
+    "sha256": "c16421fad781f017c0e8f40ea72a56bb277de1f5c200ad692b17018a5972711c",
+    "triangles": 300,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_elephant_ear_l1.msh": {
+    "sha256": "32e94e6d75c7505eac63f32b9e7aaefb330a41a2d63341a86eb1c7e66e6c0dc0",
+    "triangles": 140,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_fern_l0.msh": {
+    "sha256": "a00568c5da31897e5a2c750196c0cb23c810ac10477f0d03c97b8fc806a7eaa5",
+    "triangles": 1300,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/fern_green.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_fern_l1.msh": {
+    "sha256": "9e0f69057a8683e77eb079cf6d6571ee8fb8ee645a7086b32addb898b88bde91",
+    "triangles": 620,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/fern_green.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_nightstand_l0.msh": {
+    "sha256": "86bb348d8d2cce982c8e3dfc01423061b317b0aa519d5e6fd92886170534de72",
+    "triangles": 4056,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_nightstand_l1.msh": {
+    "sha256": "710512233333cdb53ebc55f306b154cc7c76f9ab0c710a7d0177419401671451",
+    "triangles": 1080,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_pipe_organ_l0.msh": {
+    "sha256": "3ce724902fa41f77dfd64bc617609cca4d05af4c59ccba5bb7de2a4079f35dd6",
+    "triangles": 5300,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_pipe_organ_l1.msh": {
+    "sha256": "ce35873f63df9af7408f8428d8f3a0e9cd745c0d27f46e0c08b8c54812ac6d9c",
+    "triangles": 4628,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/dark_iron.sht",
+      "shader/goth_furniture/ivory_wax.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_redstem_fern_l0.msh": {
+    "sha256": "d5db8ad0428aa7c1eec55a43bac9e9e9010dd7c5e8ed326c863bb522af8391e8",
+    "triangles": 1300,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/fern_green.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_redstem_fern_l1.msh": {
+    "sha256": "5f24c1d25f0c82d58da3501468274f7d2429b0cbe41b7d18147598b8220c139d",
+    "triangles": 620,
+    "shaders": [
+      "shader/goth_furniture/charcoal_stone.sht",
+      "shader/goth_furniture/fern_green.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_rug_l0.msh": {
+    "sha256": "4c55e97b46ebdcc6c26b26352c5789518b89da5a399c6c4c9f98ec75bdab625b",
+    "triangles": 188,
+    "shaders": [
+      "shader/goth_furniture/burgundy_tapestry.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_rug_l1.msh": {
+    "sha256": "26cd77864ce9dbeca7986d34487c9d60f635c03e2025614b8277364f56eff125",
+    "triangles": 44,
+    "shaders": [
+      "shader/goth_furniture/burgundy_tapestry.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_sofa_l0.msh": {
+    "sha256": "7f3d9bd8267e705b6d178279bb222e5134e7292de1805ec6ec8149230e92a40b",
+    "triangles": 5808,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_sofa_l1.msh": {
+    "sha256": "b93fc4cfa5ff45462186e5044280133361ecd841bf06bcc5a16913f9869ad9b1",
+    "triangles": 1212,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_wingback_l0.msh": {
+    "sha256": "a1848e1c063b60627b6dbf5a23e1b8e2a599ec98db5b6dacb61c82970231ed4c",
+    "triangles": 4304,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/goth_furniture_wingback_l1.msh": {
+    "sha256": "349665dc4dc29f4a643c7431502d4be012d1fd4c3b67d2ef41c5f937da62f757",
+    "triangles": 980,
+    "shaders": [
+      "shader/goth_furniture/aged_bronze.sht",
+      "shader/goth_furniture/black_oak.sht",
+      "shader/goth_furniture/oxblood_velvet.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_binary_sunset_l0.msh": {
+    "sha256": "80697f71d154592e47dbd42e8af40404fb6e8fb08d72fa3fd91b0a9022743d56",
+    "triangles": 324,
+    "shaders": [
+      "shader/imperial_lounge/binary_sunset.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_binary_sunset_l1.msh": {
+    "sha256": "f5cfdc907771d75e487a6af753d036b249e0020e3eff4b258b00320fd3034bed",
+    "triangles": 132,
+    "shaders": [
+      "shader/imperial_lounge/binary_sunset.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_burgundy_runner_l0.msh": {
+    "sha256": "98039eb82aa5f58f846b06b3deb3cde52dad0825821b4124a73cdb14c5590d17",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/burgundy_runner.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_burgundy_runner_l1.msh": {
+    "sha256": "051395bb5ce5262f1437b50f6640b3a1c92e57cc789400143bf9eff034329fc2",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/burgundy_runner.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_cloud_city_l0.msh": {
+    "sha256": "554db18d7820466b87b0994a7aeb394deed39ab7055fc4e9548ed1542e0923db",
+    "triangles": 324,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/cloud_city.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_cloud_city_l1.msh": {
+    "sha256": "cfaf50ddc6e82b6e944247a81f94b19c1f7deaf50e19b6f7156e1fc7194128cf",
+    "triangles": 132,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/cloud_city.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_desert_diamond_l0.msh": {
+    "sha256": "59dbb8119017c05baaac45960ecafa53aa8fc1c4999706d64e5ee8feea5e7840",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/desert_diamond.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_desert_diamond_l1.msh": {
+    "sha256": "8d37b116931183fa3d350b6b9158537e90537c28ba122c831f1c07e37b0f3600",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/desert_diamond.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_floor_lantern_l0.msh": {
+    "sha256": "6385e19fb2c35640b2ee8af43f8ad503c92438fcf51632362aefba51c7f2487f",
+    "triangles": 1368,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_floor_lantern_l1.msh": {
+    "sha256": "f9c1148715daf3b7e7b8913085ce28d375282a9b8d0f18034748ca370159a2b8",
+    "triangles": 552,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_graphite_border_l0.msh": {
+    "sha256": "fc5b16236213dd979ab21e09bc78ee6e16e29dd5de8de2fe68d8f6e95b8e8cfa",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/graphite_border.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_graphite_border_l1.msh": {
+    "sha256": "5093d2486f4c7de700ce7a32b391b1bed3fa45ec8c05a7496ed8c6df5d1f4ed4",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/graphite_border.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_ivory_bath_mat_l0.msh": {
+    "sha256": "bb8cdff769fa65185f47a8230e4bbfa5efbdd5f9f90ece1dcb702c5307ef7cbf",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/ivory_bath_mat.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_ivory_bath_mat_l1.msh": {
+    "sha256": "cb40bb5d43e832ff77f8a13bf35a1cf0ce25b988f5318aa5668fc338cb31071b",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/ivory_bath_mat.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_jukebox_l0.msh": {
+    "sha256": "a3f2bbf1c3f669087503365770bbcf3acba4895367d8770b44f5fd3f182d1c49",
+    "triangles": 3480,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/jukebox_screen.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_jukebox_l1.msh": {
+    "sha256": "80ca6a6286e11e3c389680e818848e949b956dddb4f05a9fe04ad8f7e4b590d5",
+    "triangles": 1432,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/jukebox_screen.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_morning_endor_l0.msh": {
+    "sha256": "b93216615619aa865808dc327479dd14547d01b9aaf016fc3b0e25b6f2bbe13a",
+    "triangles": 324,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/morning_endor.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_morning_endor_l1.msh": {
+    "sha256": "7815f9646b625bf3a6f5fa5857da3ec149bff8c45d7e24bbec2b7010dd387b1c",
+    "triangles": 132,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/morning_endor.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_olive_octagon_l0.msh": {
+    "sha256": "e5bac984e4211e848dfa5c6d7763e4c6b95115b5a406c63b0f38e8a4bce3e6e3",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/olive_octagon.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_olive_octagon_l1.msh": {
+    "sha256": "a23fc02d98a54585c59f8be5ffdc4ae5a3bb0cf86e390d68bc68388d6b674e98",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/olive_octagon.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_star_map_l0.msh": {
+    "sha256": "4ef6a8c87e0c055b95f8712604fb291d0b7b039c5b8b323f038ab161134c3e5e",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/star_map.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_star_map_l1.msh": {
+    "sha256": "29fbfad4bb0823619e612497aef92500d5a0a614d0a7feb9ceb8772322e94a8e",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/star_map.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_table_dome_l0.msh": {
+    "sha256": "91a08bafcae06b0076e67203b69704738d49eb221429b363cdd5f018e3d0364d",
+    "triangles": 892,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_table_dome_l1.msh": {
+    "sha256": "ca382967c4461cdb3f1f14c29a9078496690dfe008f49da50b60fecd0e6810a4",
+    "triangles": 360,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_wall_sconce_l0.msh": {
+    "sha256": "37ba92c7b35e44d5ffd57deb0d7ce3314d3987832c192402c25955b15f9e4f37",
+    "triangles": 540,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_additions_wall_sconce_l1.msh": {
+    "sha256": "a44c92f6cbca40bacaa6fc59076efd9c0552d1de0d3cb8d799098ed1c5f6d4f5",
+    "triangles": 220,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_drawer_counter_l0.msh": {
+    "sha256": "68bafb82d687d14069db9a5d4e0c7270e54246f11d5f3105871d187dec80dfd5",
+    "triangles": 2852,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_drawer_counter_l1.msh": {
+    "sha256": "a83270f1cc9a13f2a82b9947a87e6b7ac1a232c4473b0a50cb07ad653bd5615a",
+    "triangles": 708,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_hood_l0.msh": {
+    "sha256": "fa57364d19f748b94f6f3bed10590ac51cb41bace5eef2cc24825df26fd57e72",
+    "triangles": 572,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_hood_l1.msh": {
+    "sha256": "b4f4d0b4118f9da2ec3fe4b5f881756fa3f985e6bde3122cd43f1ff02566b62e",
+    "triangles": 164,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_island_l0.msh": {
+    "sha256": "3493eb7b2c335244cb3dc15f2208e63bdd22e0d5833862e1e1881943d59c4740",
+    "triangles": 576,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_island_l1.msh": {
+    "sha256": "88e4232c10910d1a3e3bfb8b4bc11ac31a87a1132778f37aaeee6d97a5b1ebe2",
+    "triangles": 192,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_linen_cabinet_l0.msh": {
+    "sha256": "19a5e31907e0c9028a6e885054558ab22c6862546cdf8c04bfb284360e338856",
+    "triangles": 1136,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_linen_cabinet_l1.msh": {
+    "sha256": "caed1a65abea8419bb17e0290940dccdf93a9851af457eccd1901a0093767f6f",
+    "triangles": 292,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_mirror_l0.msh": {
+    "sha256": "f1c220ab23de9aa1678722d3ea694b60b4b6b6702c8841d0ff73f01e029a2b4e",
+    "triangles": 228,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/mirror.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_mirror_l1.msh": {
+    "sha256": "e8d7fbdab7f50bd4a6297dc1a26ede0fd8b26cb2c0bee32d5d25edc96f436c56",
+    "triangles": 84,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/mirror.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_range_l0.msh": {
+    "sha256": "4f024aded0bccecc995a481790bfcb67185090f716b106a0285e8b248623dbbf",
+    "triangles": 2543,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/screen.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_range_l1.msh": {
+    "sha256": "d77c118226a30aea1dd77c3a71b2e44378fc3de7b31c3c0731238d0847322a55",
+    "triangles": 716,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/screen.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_refrigerator_l0.msh": {
+    "sha256": "d47ca7582d543e8973b0b7f024a07c25153ce42f21c928609744b3c40ea54fbe",
+    "triangles": 2076,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_refrigerator_l1.msh": {
+    "sha256": "212b99213209c67005f6241cc4a0c78af6598df8832b9be8c516117911cf44d8",
+    "triangles": 422,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_shower_l0.msh": {
+    "sha256": "08a4be25177e0c61274ec10bf01ead590a7aa14b9c5f9751752161a051fd3a3c",
+    "triangles": 2172,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/glass.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_shower_l1.msh": {
+    "sha256": "52dd47caa7212392cfc3773962a352e6d0e35305e83c02c7a461720c66a619ac",
+    "triangles": 560,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/glass.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_sink_counter_l0.msh": {
+    "sha256": "f3c15b4e2ee4b47974c74afc26cade1d3829249d00ecb4ae2d5d1572bc94c9df",
+    "triangles": 1920,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_sink_counter_l1.msh": {
+    "sha256": "a9c78a2f579ea391e61f46dcbd060d59331b3ef3b0ea2c8b75502bc707e71edc",
+    "triangles": 557,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_stool_l0.msh": {
+    "sha256": "cfb013c81b15d51563bce00b574b5a4f64c1308c17ba8265982ecc8b995f0af6",
+    "triangles": 864,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/linen.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_stool_l1.msh": {
+    "sha256": "88531988d65fef8021f0459b701b75bc1bd17390b470065f92737a3e3a4015ed",
+    "triangles": 288,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/linen.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_toilet_l0.msh": {
+    "sha256": "21091e6f2ae4d249663de280578bb31e1573cdabe69a2d7db78b2f8643f18fb8",
+    "triangles": 796,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_toilet_l1.msh": {
+    "sha256": "313625e584287135faa2498199f8ad56b3e00d714b002819ab58d007537ae811",
+    "triangles": 220,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_towel_rail_l0.msh": {
+    "sha256": "8be124b5f4100306803cc439304ecefc35667777f1071908dff5876d6958077f",
+    "triangles": 832,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/linen.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_towel_rail_l1.msh": {
+    "sha256": "5aa5cb55d8f28d774c43f3f20f1993cb6e8f919d64d8a255406dc6c3727f54fb",
+    "triangles": 208,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/linen.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_tub_l0.msh": {
+    "sha256": "15de73964524d76072769e69ee64cda5609a8abcd4f36ecb91e988df5bf289f2",
+    "triangles": 1412,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_tub_l1.msh": {
+    "sha256": "86033a110db9c6b9259350bee0e7cb37ff8966c715d7d3e5c7b4a3fa6cc744ec",
+    "triangles": 496,
+    "shaders": [
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_vanity_l0.msh": {
+    "sha256": "faedda2ea7bb23edcd810a20a99bc78ba659c589bd75934ca06a7b575ccf58ab",
+    "triangles": 2108,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_vanity_l1.msh": {
+    "sha256": "8a43c240b46a1688955265086669e3c1385ca6f8dc304c1feaad7c9211a91ab9",
+    "triangles": 600,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/ivory.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_wall_cabinet_l0.msh": {
+    "sha256": "8b840c70bb63656392d26446699c1a8992f0109a966006b1a00e142e7003495c",
+    "triangles": 1324,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_bath_kitchen_wall_cabinet_l1.msh": {
+    "sha256": "283848f38b58bdfeca641f2019d5a268208841bcb786e1e911b0cf9d1200a2e8",
+    "triangles": 333,
+    "shaders": [
+      "shader/imperial_bath_kitchen/amber.sht",
+      "shader/imperial_bath_kitchen/bronze.sht",
+      "shader/imperial_bath_kitchen/case.sht",
+      "shader/imperial_bath_kitchen/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_chair_l0.msh": {
+    "sha256": "6d43d3d31e64880483b5d8954b1793be396c65f5a771c05fd2851c6afdcad894",
+    "triangles": 1697,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/seam.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_chair_l1.msh": {
+    "sha256": "071bf1d3d737dc13e309084ba04a9688a18fc0161a07d1b409e6c52c7b9881ab",
+    "triangles": 464,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_couch_l0.msh": {
+    "sha256": "0e2addbb1b9d1eb3a04bfe3eb5593e4da8bab06afd6139eb3423ce84f9b96757",
+    "triangles": 3181,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/seam.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_couch_l1.msh": {
+    "sha256": "29105c68cbe027533ed26c7b70cd3a95382b628bbd3191b494fe0c8a3e2ebf2d",
+    "triangles": 640,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_rug_l0.msh": {
+    "sha256": "e24793f2e1624585d90fdaefbdf815be1f130465025a0371697262097a5f4bd8",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_rug_l1.msh": {
+    "sha256": "717f2e708696da448617fbb71de077859b59dfe0c1d3fd902d006ca762b09e48",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_sideboard_l0.msh": {
+    "sha256": "94213dede85203749585fae36c4b811279965589dff5c7d56701881959b56238",
+    "triangles": 1852,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_sideboard_l1.msh": {
+    "sha256": "091c456e5feefdef6a07a65fbe11382bec8704b460d12a0f192a162076b154bd",
+    "triangles": 484,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_table_l0.msh": {
+    "sha256": "d52e8ad52282141eb758ea488f08f1882dd6c0f9ca6c5a8f294dd315f0378cf6",
+    "triangles": 464,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_lounge_table_l1.msh": {
+    "sha256": "cab58e2b3e51aac098af45814c035bbb2bfe9d39a2f8644f337bc43e0faf70bd",
+    "triangles": 176,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_backbar_l0.msh": {
+    "sha256": "72f7d65e0de16606e5b0b3104f517b64b26f322c0b847ca800049e0900de7b51",
+    "triangles": 4300,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_backbar_l1.msh": {
+    "sha256": "d0caf07bd121d46db2fa9c89e0347ec142733d5bda9fef142ff5b3bb0eb0c1bf",
+    "triangles": 1564,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bar_l0.msh": {
+    "sha256": "d16b1e945aa6b26eef6b6a8545b32da9d38758534769eef8e90001851862ca4e",
+    "triangles": 2108,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bar_l1.msh": {
+    "sha256": "de6196d60b0e333ae9d46067b1fc7b1f5745ea40478dbddee47cf049c3ce3767",
+    "triangles": 940,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bed_l0.msh": {
+    "sha256": "a7c867996a8806e289a3b4b92cd0626336e3b5f2e3703d7e64a514703955c80d",
+    "triangles": 1244,
+    "shaders": [
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/linen.sht",
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bed_l1.msh": {
+    "sha256": "d7b0a922253c239d8c8d82bdd591639219a42c59dddbc2874bef377de0f56318",
+    "triangles": 308,
+    "shaders": [
+      "shader/imperial_lounge/charcoal.sht",
+      "shader/imperial_lounge/linen.sht",
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bedroom_rug_l0.msh": {
+    "sha256": "5e5026dcb7417ec4f1cb80afee1b8e886a7bd60217bacd1a641bebf9cbb5c675",
+    "triangles": 116,
+    "shaders": [
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bedroom_rug_l1.msh": {
+    "sha256": "0f2f0b24376735bd7ec2bb0b3341557d7d91b01438bd9606bb288de4625dd609",
+    "triangles": 44,
+    "shaders": [
+      "shader/imperial_lounge/rug.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bonsai_l0.msh": {
+    "sha256": "d01bf92553c5878522b35c7b45ebb4714b93754b390bb8f2d9007e0186af7501",
+    "triangles": 412,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_bonsai_l1.msh": {
+    "sha256": "9302fd5889f20ab567b164225899f55c8e5219871160286b71efef1e7aa27c1e",
+    "triangles": 204,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_ceiling_fan_l0.msh": {
+    "sha256": "ba0de740703c0380a669c8c21b6984cd287e27e3b7b354a50f3148a6555ca5a4",
+    "triangles": 1252,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_ceiling_fan_l1.msh": {
+    "sha256": "49a945f103e8f68a4e14cc15feefaa89d326b9a998e6cb429ae46ddbbdbf1c33",
+    "triangles": 372,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_chest_l0.msh": {
+    "sha256": "30d52db5206d7ae6ac16eaf6ca25dad69face40cbf01a8b798f56a5314113b5b",
+    "triangles": 1244,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_chest_l1.msh": {
+    "sha256": "94b3ee4f37e9811375838869d7bc9e8a3c050557a71904a5aae3e1b0847ecf0d",
+    "triangles": 308,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_desk_l0.msh": {
+    "sha256": "906b684414eb7508493ad92f6b4d459417c656b93dbdace7e3ccf07835483831",
+    "triangles": 4044,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/display.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_desk_l1.msh": {
+    "sha256": "8d7566806530f377f64211d790a9badd0eb5f4bb4b0193acee0e32dd734e7729",
+    "triangles": 820,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/display.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_dresser_l0.msh": {
+    "sha256": "effa96bbb538ad1f82937f5fe15274ccacd81275d9020abe9f710cdd52cddd07",
+    "triangles": 1432,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_dresser_l1.msh": {
+    "sha256": "aa1e216ddb7290bdb510d118285453efef9fbd1211adde918c490acd0279bd8e",
+    "triangles": 352,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_fern_l0.msh": {
+    "sha256": "db96a1cc31760c72603c6b9c3b2fab75e936424c8a1b70223790b1245ed1bb6a",
+    "triangles": 372,
+    "shaders": [
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_fern_l1.msh": {
+    "sha256": "38c9bd23b451824f55ac3828cfb86833a83d49bd1024933d584d88ec765673b6",
+    "triangles": 172,
+    "shaders": [
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_fleet_art_l0.msh": {
+    "sha256": "d1243f72a43a31c191e4fb76f07f088848cb19055bcc1bc11f4b6208c902676b",
+    "triangles": 376,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/fleet_canvas.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_fleet_art_l1.msh": {
+    "sha256": "b8bcb8e387777d7f3389ac7d4cc2e772cc63d9d07de79c4112c0f64777e09098",
+    "triangles": 88,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/fleet_canvas.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_floor_lamp_l0.msh": {
+    "sha256": "3ee18115ab2d7c7841db0f724b020d0e4e0a71f3fa0c800d80749a7dc1e7e4e6",
+    "triangles": 404,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_floor_lamp_l1.msh": {
+    "sha256": "21ed82252c8aa2cdf1af6458efbdca60a0aeef0a110d62bd69c0ed03f31c71f4",
+    "triangles": 196,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_nightstand_l0.msh": {
+    "sha256": "453ddf31155ccbcf243e7f4aaa9d2ddada85d2a8d204b3e9a0013fdaddeeb568",
+    "triangles": 1056,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_nightstand_l1.msh": {
+    "sha256": "b994f649840963563affc2fd43edff7cf4824dbd589b9ba185dd7d22418412de",
+    "triangles": 264,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_palm_l0.msh": {
+    "sha256": "df7ed2a0633674a1069d8788262e598f94f68ae112c27dedc477b71a3cbbe50e",
+    "triangles": 372,
+    "shaders": [
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_palm_l1.msh": {
+    "sha256": "bd793796c00738e71f3347c277bc40fc3a7803ea96866bd345cd0bf1010fbd3b",
+    "triangles": 172,
+    "shaders": [
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/stone.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_scarlet_l0.msh": {
+    "sha256": "e3bda35eb1c3aea7b495c991222a300e9ae1c51b63853e3e689a44f87799570f",
+    "triangles": 412,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/red_leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_scarlet_l1.msh": {
+    "sha256": "686b98d3366731dc25317c0bc99e2e6751dafed7051cec59105e7c4dc26b8f03",
+    "triangles": 204,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/red_leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_shelves_l0.msh": {
+    "sha256": "7f6620f04319bdba4a58caff7528c5d92160f3a1700714b094e2f06eb7dafe38",
+    "triangles": 4692,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/linen.sht",
+      "shader/imperial_lounge/red_leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_shelves_l1.msh": {
+    "sha256": "6cd523ef294d87db77f14f39fbf6a40b2bdaa871ce4836b0e398def428d5e58e",
+    "triangles": 1284,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/glass.sht",
+      "shader/imperial_lounge/linen.sht",
+      "shader/imperial_lounge/red_leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_spaceport_art_l0.msh": {
+    "sha256": "af00d1dab1a56531a1a74b524684f9e7be2df679aed0d9b9549e6bcc66619f17",
+    "triangles": 376,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/tatooine_canvas.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_spaceport_art_l1.msh": {
+    "sha256": "95bb80f10d98448629a6867c0f54153c98de8cdd62dfaf93969ae076842a4c31",
+    "triangles": 88,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/tatooine_canvas.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_stool_l0.msh": {
+    "sha256": "6bdbf5a9a0a0bb7ca3ba4536a0757f9ab767c9427cf4461ae39b924e34b9a385",
+    "triangles": 460,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_stool_l1.msh": {
+    "sha256": "65fa66252a3f3abf06655a1329d4833e1c9df763775f83bfff1b3d4a4d8ff273",
+    "triangles": 164,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/charcoal.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_table_lamp_l0.msh": {
+    "sha256": "09f6c3148d530c28acb25b2563b6413a5ff99293737e48b83411da4460e85fde",
+    "triangles": 404,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_table_lamp_l1.msh": {
+    "sha256": "bf20b51c44131149ef9a0dae567e2ae77edbfb1d1b94e2bbe2cc03cc3c4b9722",
+    "triangles": 196,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_vine_l0.msh": {
+    "sha256": "d951eb355fd69dc60a1cd54581201c8182279ea5516159f89f7993863dae8964",
+    "triangles": 412,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/imperial_mansion_decor_vine_l1.msh": {
+    "sha256": "5c0bf9e51de23165ef712b1164d6865532f490e02e3ff89d9446ecc65ac719c3",
+    "triangles": 204,
+    "shaders": [
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/fern.sht",
+      "shader/imperial_lounge/leaf.sht",
+      "shader/imperial_lounge/walnut.sht"
+    ]
+  },
+  "appearance/mesh/old_flurry_roster_display_l0.msh": {
+    "sha256": "66b2db90dc73596c3ccd682a6924286d4e2d374d5714192a54d382f63b7b65ec",
+    "triangles": 916,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/screen.sht"
+    ]
+  },
+  "appearance/mesh/old_flurry_roster_display_l1.msh": {
+    "sha256": "c3256b160ac856701b23d3d1f2b1fe2147fbd87a5f55a267e1315bf4e103ccee",
+    "triangles": 197,
+    "shaders": [
+      "shader/imperial_lounge/amber.sht",
+      "shader/imperial_lounge/bronze.sht",
+      "shader/imperial_lounge/case.sht",
+      "shader/imperial_lounge/screen.sht"
+    ]
+  }
+}

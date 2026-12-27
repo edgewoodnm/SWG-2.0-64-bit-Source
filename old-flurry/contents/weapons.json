@@ -1,0 +1,28 @@
+{
+  "server": [
+    "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_ar15.iff",
+    "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_deluxe.iff",
+    "object/draft_schematic/weapon/appearance/weapon_appearance_old_flurry_gatlin.iff",
+    "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+    "object/weapon/ranged/rifle/old_flurry_ar15.iff",
+    "object/weapon/ranged/rifle/old_flurry_deluxe.iff",
+    "script/old_flurry/craft_ar15.class",
+    "script/old_flurry/gatlin_deed.class"
+  ],
+  "client": [
+    "appearance/old_flurry_deluxe_rifle.apt",
+    "appearance/wp_hvy_of_gatlin.apt",
+    "appearance/wp_rifle_old_flurry_ar15.apt",
+    "string/en/old_flurry_ar15.stf",
+    "string/en/old_flurry_gatlin.stf",
+    "string/en/old_flurry_rifle.stf"
+  ],
+  "shared": [
+    "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_ar15.iff",
+    "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_deluxe.iff",
+    "object/draft_schematic/weapon/appearance/shared_weapon_appearance_old_flurry_gatlin.iff",
+    "object/weapon/ranged/heavy/shared_old_flurry_gatlin.iff",
+    "object/weapon/ranged/rifle/shared_old_flurry_ar15.iff",
+    "object/weapon/ranged/rifle/shared_old_flurry_deluxe.iff"
+  ]
+}

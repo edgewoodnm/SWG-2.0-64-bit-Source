@@ -1,5 +1,7 @@
 # SWG 2.0 64-bit Source
 
+[Old Flurry community projects](old-flurry/) | [Rannik AI Commando (experimental)](old-flurry/rannik/) | [Item catalog](old-flurry/CATALOG.md)
+
 A 64-bit Star Wars Galaxies client and a set of server modules, built on top of the
 SWG Source project, released for the community to use, learn from and build on.
 

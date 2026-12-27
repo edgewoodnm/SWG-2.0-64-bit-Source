@@ -1,0 +1,22 @@
+# Flat preview colours only.
+
+newmtl m68_dark
+Kd 0.035 0.046 0.048
+
+newmtl m68_glass
+Kd 0.055 0.13 0.145
+
+newmtl m68_hull
+Kd 0.12 0.29 0.41
+
+newmtl m68_instrument
+Kd 0.8 0.35 0.085
+
+newmtl m68_light
+Kd 0.84 0.85 0.88
+
+newmtl m68_metal
+Kd 0.27 0.29 0.3
+
+newmtl m68_seat
+Kd 0.22 0.16 0.11

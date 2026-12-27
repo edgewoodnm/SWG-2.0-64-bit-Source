@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 6
+@class object_template 5
+objectName = "hoth_custom_rewards" "last_light_of_hoth"
+detailedDescription = "hoth_custom_rewards" "last_light_of_hoth_d"
+appearanceFilename = "appearance/mesh/hoth_custom/last_light_of_hoth.msh"
+portalLayoutFilename = ""

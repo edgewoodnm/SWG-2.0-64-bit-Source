@@ -1,0 +1,7 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 9
+@class object_template 10
+appearanceFilename = "appearance/lifeday_astromech_base.apt"
+objectName = "lifeday_inflatables" "astromech_name"
+detailedDescription = "lifeday_inflatables" "astromech_desc"
+clientDataFile = "clientdata/lifeday_inflatables/astromech.cdf"

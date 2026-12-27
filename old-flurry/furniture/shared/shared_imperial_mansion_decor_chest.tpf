@@ -1,0 +1,7 @@
+@base object/tangible/container/base/shared_base_container_volume.iff
+@class tangible_object_template 6
+@class object_template 7
+containerVolumeLimit = 500
+objectName = "imperial_mansion_decor" "imperial_mansion_decor_chest"
+detailedDescription = "imperial_mansion_decor" "imperial_mansion_decor_chest_desc"
+appearanceFilename = "appearance/imperial_mansion_decor_chest.apt"

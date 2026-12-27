@@ -1,0 +1,199 @@
+{
+  "hardpoints": {
+    "engine_0": [
+      -1.395,
+      0.621,
+      -3.114
+    ],
+    "engine_1": [
+      1.395,
+      0.621,
+      -3.114
+    ],
+    "engine_sound_0": [
+      0.0,
+      0.675,
+      -2.34
+    ],
+    "ground_effect_0": [
+      0.0,
+      0.027,
+      -0.864
+    ],
+    "passenger_1": [
+      0.432,
+      0.891,
+      -1.035
+    ],
+    "player": [
+      -0.432,
+      0.891,
+      -1.035
+    ]
+  },
+  "labels": {
+    "m68:deed": "M-68 Landspeeder Deed",
+    "m68:description": "A custom two-seat M-68 landspeeder.",
+    "m68:name": "M-68 Landspeeder"
+  },
+  "lods": [
+    {
+      "triangles": 4756,
+      "vertices": 8824
+    },
+    {
+      "triangles": 3116,
+      "vertices": 5712
+    },
+    {
+      "triangles": 1336,
+      "vertices": 2140
+    }
+  ],
+  "meshStem": "m68_landspeeder",
+  "movementReference": "AV-21",
+  "tables": {
+    "logical_saddle_name_map": {
+      "columns": [
+        "sat_name",
+        "logical_saddle_name"
+      ],
+      "rows": [
+        [
+          "appearance/pv_m68_landspeeder.sat",
+          "lookup/m68_landspeeder"
+        ]
+      ]
+    },
+    "rider_pose_map": {
+      "columns": [
+        "saddle_appearance_name",
+        "seat_index",
+        "rider_pose"
+      ],
+      "rows": [
+        [
+          "appearance/m68_landspeeder.apt",
+          1,
+          "vehicle_landspeeder"
+        ],
+        [
+          "appearance/m68_landspeeder.apt",
+          2,
+          "vehicle_landspeeder_passenger"
+        ]
+      ]
+    },
+    "saddle_appearance_map": {
+      "columns": [
+        "logical_saddle_name",
+        "saddle_capacity",
+        "saddle_appearance_name",
+        "client_data_filename"
+      ],
+      "rows": [
+        [
+          "lookup/m68_landspeeder",
+          2,
+          "appearance/m68_landspeeder.apt",
+          "clientdata/vehicle/m68_landspeeder.iff"
+        ]
+      ]
+    },
+    "valid_scale_range": {
+      "columns": [
+        "appearance_name",
+        "saddle_capacity",
+        "valid_scale_min",
+        "valid_scale_max"
+      ],
+      "rows": [
+        [
+          "appearance/pv_m68_landspeeder.sat",
+          1,
+          0.5,
+          2.5
+        ]
+      ]
+    },
+    "vehicle_stats": {
+      "columns": [
+        "vehicle",
+        "min_speed",
+        "speed",
+        "strafe",
+        "turn_rate",
+        "turn_rate_max",
+        "accel_min",
+        "accel_max",
+        "decel",
+        "damping_roll",
+        "damping_pitch",
+        "damping_height",
+        "glide",
+        "banking_angle",
+        "hover_height",
+        "auto_level",
+        "player_buff",
+        "vehicle_buff",
+        "buff_client_effect"
+      ],
+      "rows": [
+        [
+          "object/mobile/vehicle/m68_landspeeder.iff",
+          0.0,
+          35.0,
+          1,
+          154.0,
+          77.0,
+          5.800000190734863,
+          19.799999237060547,
+          7.0,
+          2.0,
+          3.0,
+          4.0,
+          2.5,
+          45.0,
+          0.5,
+          0.25,
+          "",
+          "vehicle_2",
+          ""
+        ]
+      ]
+    },
+    "vehicle_template": {
+      "columns": [
+        "OBJECT_REFERENCE",
+        "PCD_TEMPLATE",
+        "OBJECT_TEMPLATE",
+        "GARAGE_DISPLAY_TEMPLATE",
+        "DECAY_RATE",
+        "REPAIR_RATE",
+        "CAN_REPAIR_DISABLED"
+      ],
+      "rows": [
+        [
+          "m68_landspeeder",
+          "object/intangible/vehicle/m68_landspeeder_pcd.iff",
+          "object/mobile/vehicle/m68_landspeeder.iff",
+          "object/tangible/tcg/series7/garage_display_vehicles/m68_landspeeder.iff",
+          "15",
+          "4",
+          "0"
+        ]
+      ]
+    }
+  },
+  "templates": [
+    "dsrc/sku.0/sys.server/compiled/game/object/intangible/vehicle/m68_landspeeder_pcd.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/mobile/vehicle/m68_landspeeder.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/tangible/deed/vehicle_deed/m68_landspeeder_deed.tpf",
+    "dsrc/sku.0/sys.server/compiled/game/object/tangible/tcg/series7/garage_display_vehicles/m68_landspeeder.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/intangible/vehicle/shared_m68_landspeeder_pcd.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/mobile/vehicle/shared_m68_landspeeder.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/tangible/deed/vehicle_deed/shared_m68_landspeeder_deed.tpf",
+    "dsrc/sku.0/sys.shared/compiled/game/object/tangible/tcg/series7/garage_display_vehicles/shared_m68_landspeeder.tpf"
+  ],
+  "title": "M-68 Landspeeder"
+}

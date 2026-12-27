@@ -1,0 +1,8 @@
+[
+  {
+    "crafted_object_template": "object/weapon/ranged/heavy/old_flurry_gatlin.iff",
+    "weapon_level": 88,
+    "secondary_restriction": "commando",
+    "species_restriction": -1
+  }
+]

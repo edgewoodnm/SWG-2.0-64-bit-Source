@@ -1,0 +1,38 @@
+--- a/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
++++ b/src/engine/server/library/serverGame/src/shared/object/CreatureObject.cpp
+@@ -7936,6 +7936,9 @@
+ 		if (isInNpcConversation())
+ 			endNpcConversation();
+ 
++		static uint32 const inspirationCrc = Crc::normalizeAndCalculate("buildabuff_inspiration");
++		bool const keepInspiration = player != nullptr && hasBuff(inspirationCrc) &&
++			!BuffManager::getIsBuffRemovedOnDeath(inspirationCrc);
+ 		// remove all attrib and skill mod mods
+ 		typedef Archive::AutoDeltaMap<uint32, CreatureMod>::const_iterator ModIter;
+ 		for (ModIter i = m_attributeModList.begin(); i != m_attributeModList.end();)
+@@ -7948,6 +7951,16 @@
+ 			if(rawModName)
+ 			{
+ 				std::string tmpModName(rawModName);
++				// Entertainer components use script tags for temporary skill modifiers.
++				if (keepInspiration && AttribMod::isSkillMod(m.mod))
++				{
++					char const * const skill = AttribModNameManager::getInstance().getAttribModName(m.mod.skill);
++					if (skill && *skill && (tmpModName == std::string("buildabuff_") + skill ||
++						(tmpModName == skill && (tmpModName == "expertise_buildabuff_heal_1_reac" ||
++						 tmpModName == "expertise_buildabuff_heal_2_reac" ||
++						 tmpModName == "expertise_buildabuff_heal_3_reac"))))
++						remove = false;
++				}
+ 
+ 				//strip the attribute number from the mod name to get the raw buff name
+ 				//this is a little fragile because we are looking up the name of the
+@@ -7957,7 +7970,7 @@
+ 				//the name matches that format and if the resulting buff name is flagged
+ 				//to not be removed on death.
+ 				int namelength = tmpModName.size();
+-				if(namelength > 2 && tmpModName[namelength-2] == '_' && tmpModName[namelength-1] >= '0' && tmpModName[namelength-1] <= '9')
++				if(remove && namelength > 2 && tmpModName[namelength-2] == '_' && tmpModName[namelength-1] >= '0' && tmpModName[namelength-1] <= '9')
+ 				{
+ 					std::string buffname = tmpModName.substr(0,namelength-2);
+ 					uint32 buffNameCrc = Crc::normalizeAndCalculate(buffname.c_str());
