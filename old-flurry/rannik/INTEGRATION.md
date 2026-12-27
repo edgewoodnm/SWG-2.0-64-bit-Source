@@ -19,9 +19,28 @@ Adapt your branch's group implementation in `CreatureObject.cpp` and `CommandCpp
 - At group join, require the command target to match the current inviter. Reserve that inviter as pending before dispatch. Check it again on the completion path and clear pending state on failure or cancellation. Reject stale replies and any change in actor eligibility.
 - Leave roster membership to the normal group service. Do not fabricate a successful arrival in Java or relax unrelated NPC, player or vehicle rules. Without the callback and native safeguards, keep crew mode off.
 
+## Server command table
+
+Keep a copy of your effective client and server tables. Confirm each existing command resolves exactly once across the loaded command tables. In the server's effective `datatables/command/command_table.iff`, fill two **empty** string cells per existing row. This changes 14 cells across seven rows. Review any existing handler or override before integrating.
+
+| Existing command names | Set `scriptHook` | Set `tempScript` | Preserve native dispatch |
+| --- | --- | --- | --- |
+| `invite` | `cmdRannikInvite` | `old_flurry.CrewTravel` | `cppHook=groupInvite`, `failScriptHook=cmdInviteFail`, `targetType=2` |
+| `groupChat`, `groupSay`, `gsay`, `gtell`, `g`, `gc` | `cmdRannikGroupChat` | `old_flurry.CrewTravel` | `cppHook=groupChat`, `targetType=0` |
+
+Keep every other existing cell intact. The named invitation handler accepts an exact, untargeted Rannik request and yields to matching human names. It reserves the party and queues the native invite on the next NPC tick. The group handler returns `SCRIPT_CONTINUE` so human messages still use native chat. Test each alias in your client. A client that sends room messages directly can bypass these server command rows.
+
+Separately, append the seven new actions with the [row merger](commands/rows/) on the server. The [client resource merger](commands/assets/) applies the same additions to the client's own table. Run it against an original client table, without pre-appending the commands. Keep the 14 existing-row edits on the server only. Check the new names, script hooks and visibility in both layers, including persistent overrides. Reversing the seven additions and 14 edits on the server should reproduce its original bytes.
+
+## Client integration and replies
+
+Build the [native browser and reply patch](commands/native/) and supply the matching tab, localized names, help, styles and icons from the [client resource merger](commands/assets/). The command browser selects rows by the `ai` display group. If adding Warp to Me to a client already built with this patch, the same native code supports the extra row.
+
+Only the original leader of the verified party can give orders. Spatial orders require line of sight within 12 m. Address Rannik by name for a new conversation. Recognized follow-up phrases work for 30 seconds. Dismiss and recall always require a name when spoken. The script sends fixed responses to each eligible human member. The patched client displays the labeled personal response in its Group channel while grouped. This does not create a chat account for the NPC. Acknowledging Legacy or heroic content does not start it.
+
 ## Trial commands
 
-Pass one lowercase action to `inspect`. These are staff actions, not player chat commands.
+Pass one lowercase action to `inspect` through an authenticated staff tool.
 
 | Action | Effect |
 | --- | --- |
@@ -31,14 +50,18 @@ Pass one lowercase action to `inspect`. These are staff actions, not player chat
 | `status` | Read the current state or refusal |
 | `last` | Read the last crew stop reason, if available, until the next trial or script reload |
 | `pause`, `resume` | Suspend or resume a non-crew trial. Pausing crew retires it. |
-| `off` | Request cleanup. Confirm dismount and roster removal before restarting. |
+| `off` | Request cleanup and suppress on-demand calls in this process. Confirm dismount and roster removal. |
+| `standby` | Allow calls again when the site is valid and no actor is active. A successful staff crew start also enables calls. |
 
 ## Verify on your own server
 
 1. Start with `status`. Launch `crew` and confirm one labeled NPC. Have a nearby, out-of-combat solo player or group leader target him and use `/invite`. Wait for the real roster to show him. A second inviter must fail.
-2. Stay within 80 m of the site. Park a permitted, working multi-seat vehicle within 5 m of him in clear view. Keep the driver seated and leave a numbered seat free. Check `status` before moving.
+2. Keep the initial local party within 80 m of the site. Park a permitted, working multi-seat vehicle within 5 m of him in clear view. Keep the driver seated and leave a numbered seat free. Check `status` before moving.
 3. Verify the same human still owns the driver slot, the NPC occupies a numbered passenger slot, and the NPC's mount reference points back to that vehicle. Drive a short distance and check another client's view. A nearby NPC following on foot is a failed test.
 4. Repeat with a full vehicle, permission denied, a leader change and combat. Check for refused boarding, stale reservations, group combat on hold and any impact on other passengers. Check ordinary player invites as a regression test.
+5. Once seated, drive past 80 m and 575 m, still outdoors on Tatooine. Dismount, check that Rannik resumes following, then reboard. Verify that a passenger in a second party vehicle retains the original seat as the convoy spreads out. Check cleanup when a member enters a building or leaves Tatooine.
+6. Try `/invite Rannik` with no target from open ground and the Invite Rannik toolbar action in a separate session. Verify there is no arrival until actual membership. Try another group and a nonleader. Test all seven toolbar actions, number keys, one spatial reply, one Group reply per recipient, and a silent outsider.
+7. Use Warp to Me with Rannik on foot and the party out of combat. Confirm a clear landing beside the leader, no human movement and no new join. Retry within 15 seconds, with a moving vehicle, while Rannik is seated, during combat and with blocked ground. Each attempt should leave him in place.
 5. Request `off` and wait for the roster and seat to clear. If cleanup stalls, inspect the group and mount before removing anything. Confirm no stranded NPCs, items, loot claims or player changes. Trials expire after 30 minutes. Check expiry independently.
 
 ### Passenger and PvE checks
@@ -46,7 +69,7 @@ Pass one lowercase action to `inspect`. These are staff actions, not player chat
 * Call a skiff through a player's own control device. On the reference server this sets `vehicularTestBed` on the vehicle and `ai.pet.trainedMount` on its device. The vehicle can lack the `ai.pet` script. Verify that an unmarked vehicle without that script still fails, as does a marked vehicle without the required mount training.
 * Before inviting, test a nonlethal ground impact nearby. An idle combat flag should temporarily prevent acceptance without removing the actor. Wait for combat to clear, then invite the same actor. Check `last` if he disappears.
 * Block the route to a parked skiff for at least 18 seconds. After three stalled movement checks the companion should pause for five seconds, then retry on foot. Bring a permitted vehicle into range during the pause. Rannik should still check its passenger seats each tick.
-* Start a short PvE fight immediately after the roster shows Rannik. He should pause travel and retain his group. An invitation that has yet to reach the group service still requires an idle party. PvP, a changed roster or leaving the trial area can still end the trial.
+* Start a short PvE fight immediately after the roster shows Rannik. He should pause travel and retain his group. An invitation that has yet to reach the group service still requires an idle party. PvP, a changed roster, entering an interior or leaving Tatooine can still end the trial.
 * Repeat as the driver with Rannik seated. He can stay aboard while the driver fights if the game still permits the ride. If combat prevents Rannik himself from riding, verify that only his numbered seat clears and that he boards again after combat. A stale seat must clear before another boarding attempt.
 
-To revert, end the trial, confirm cleanup, remove the opt-in setting and restore your previous script package, template registry and native build together. Keep your own rollback copies before integration.
+To revert, end the trial, confirm cleanup, remove the opt-in setting and restore the previous scripts, template registry, command tables, client resources and native builds together. Include any startup overrides in that restore.

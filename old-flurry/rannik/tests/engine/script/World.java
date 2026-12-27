@@ -27,6 +27,9 @@ public final class World {
     public static float inviteDelay,joinDelay,leaveDelay;
     private static int nextPage;
     private static long nextId, sequence;
+    public static obj_id nameMatch;
+    public static boolean noLanding;
+    public static final java.util.List<String> speech=new java.util.ArrayList<>();
     static { reset(); }
 
     public static final class Entity {
@@ -79,6 +82,7 @@ public final class World {
     }
 
     public static void reset() {
+        nameMatch=null; noLanding=false; speech.clear();
         bonusLimit=100;
         refuseSlot=null;
         refuseSet=false;

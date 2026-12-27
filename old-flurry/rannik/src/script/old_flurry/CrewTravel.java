@@ -8,7 +8,7 @@ import script.library.vehicle;
 import static script.old_flurry.qa_commando.*;
 
 /** Native party and ground passenger trial. Reservation state belongs only to this NPC. */
-public final class CrewTravel {
+public final class CrewTravel extends script.base_script {
     public static final String TEMPLATE="object/creature/npc/base/of_rannik.iff";
     public static final String[] MENU={"Invite Rannik to my group","Dismiss Rannik","Status"};
     // Wire CRCs of the engine group commands. Match these to your command table.
@@ -23,7 +23,8 @@ public final class CrewTravel {
     public static boolean expectGroup(obj_id a) throws InterruptedException {
         return actor(a) && num(a,"phase")>=JOINING;
     }
-    private static boolean near(obj_id o) throws InterruptedException {
+    // The range is the rendezvous point. A verified group can travel outdoors across Tatooine.
+    private static boolean atSite(obj_id o) throws InterruptedException {
         return outside(o) && dist(o,3876,-4749)<=80;
     }
     private static obj_id positionOf(obj_id who) throws InterruptedException {
@@ -32,13 +33,16 @@ public final class CrewTravel {
     }
     private static boolean eligible(obj_id p,boolean confirmed) throws InterruptedException {
         return valid(p) && isPlayer(p) && isPlayerConnected(p) && !isDead(p) && !isIncapacitated(p)
-            && (confirmed || getState(p,STATE_COMBAT)==0) && !factions.isDeclared(p) && near(positionOf(p));
+            && !factions.isDeclared(p) && (confirmed || getState(p,STATE_COMBAT)==0) && outside(positionOf(p));
     }
-    // This trial is for a known set of local, human testers. The engine decides capacity.
+    // The engine decides capacity. A named dispatch may originate outside the rendezvous area.
     private static obj_id[] humans(obj_id a,obj_id leader,boolean joined) throws InterruptedException {
+        return roster(a,leader,joined,joined || num(a,"named")==1);
+    }
+    private static obj_id[] roster(obj_id a,obj_id leader,boolean joined,boolean remote) throws InterruptedException {
         // The group service can commit a join between ticks, just before the driver starts PvE.
         boolean confirmed=joined && (num(a,"phase")==FOLLOWING || num(a,"phase")==JOINING);
-        if (!eligible(leader,confirmed)) return null;
+        if (!eligible(leader,confirmed) || (!remote && !atSite(positionOf(leader)))) return null;
         obj_id g=getGroupObject(leader);
         if (!isIdValid(g)) return joined?null:new obj_id[]{leader};
         if (!exists(g) || !leader.equals(getGroupLeaderId(g))) return null;
@@ -56,7 +60,7 @@ public final class CrewTravel {
                 sawBot=true;
                 continue;
             }
-            if (n>=count || !eligible(member,confirmed)) return null;
+            if (n>=count || !eligible(member,confirmed) || (!remote && !atSite(positionOf(member)))) return null;
             for (int i=0;i<n;i++) if (member.equals(result[i])) return null;
             result[n++]=member;
             if (leader.equals(member)) sawLeader=true;
@@ -88,6 +92,190 @@ public final class CrewTravel {
         put(a,"phase",INVITING);
         put(a,"acceptAt",getCalendarTime()+2);
         put(a,"deadline",getCalendarTime()+TIMEOUT);
+    }
+    // Only installed temporarily on an issuing player by the server command table.
+    // Preserve native player-name resolution, targeting and all nonmatching commands.
+    public int cmdRannikInvite(obj_id self,obj_id target,String params,float time) throws InterruptedException {
+        if (params==null || params.length()>32 || !"rannik".equalsIgnoreCase(params.trim())
+            || isIdValid(target) || !valid(self) || !isPlayer(self)
+            || isIdValid(getPlayerIdFromFirstName("rannik"))) return SCRIPT_CONTINUE;
+        obj_id a=crewForCommand();
+        if (!isIdValid(a) && roster(null,self,false,true)!=null) a=callCrew();
+        if (!isIdValid(a)) return SCRIPT_CONTINUE;
+        if (num(a,"phase")!=READY || isIdValid(getGroupObject(a)) || isIdValid(getMountId(a))
+            || !atSite(a) || getState(a,STATE_COMBAT)!=0 || factions.isDeclared(a) || getHealth(a)<=1) {
+            sendSystemMessage(self,"Rannik is busy. He can only join one group at a time.",null);
+            return SCRIPT_OVERRIDE;
+        }
+        obj_id[] members=roster(a,self,false,true);
+        if (members==null) {
+            sendSystemMessage(self,"Invite as leader with everyone outdoors on Tatooine, out of combat and PvP.",null);
+            return SCRIPT_OVERRIDE;
+        }
+        reserve(a,self,members);
+        put(a,"named",1);
+        // Dispatch on the next NPC tick, after the engine detaches this temporary hook.
+        put(a,"dispatch",1);
+        return SCRIPT_OVERRIDE;
+    }
+    public static boolean namedFor(obj_id a,obj_id player) throws InterruptedException {
+        return num(a,"phase")==INVITING && num(a,"named")==1 && num(a,"dispatch")==0
+            && eligible(player,false) && player.equals(ref(a,"leader"));
+    }
+    // The three channels share one decision path. Never forward or retain player text.
+    private static final int FOLLOW_ORDER=1, GUARD_ORDER=2, HOLD_ORDER=3, STATUS_ORDER=4,
+        DISMISS_ORDER=5, LEGACY=6, HEROICS=7, HELLO=8, RECALL=9;
+    public int cmdAiInvite(obj_id self,obj_id target,String params,float time) throws InterruptedException {
+        if (cmdRannikInvite(self,null,"rannik",time)==SCRIPT_CONTINUE && isPlayer(self))
+            sendSystemMessage(self,"Rannik is unavailable. Try outdoors on Tatooine.",null);
+        return SCRIPT_OVERRIDE;
+    }
+    public int cmdAiFollow(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,FOLLOW_ORDER);
+    }
+    public int cmdAiGuard(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,GUARD_ORDER);
+    }
+    public int cmdAiHoldFire(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,HOLD_ORDER);
+    }
+    public int cmdAiStatus(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,STATUS_ORDER);
+    }
+    public int cmdAiDismiss(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,DISMISS_ORDER);
+    }
+    public int cmdAiRecall(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        return button(p,RECALL);
+    }
+    private static String recall(obj_id a,obj_id p) throws InterruptedException {
+        if (!outside(a) || isIdValid(getMountId(a)) || isIdValid(ref(a,"vehicle")))
+            return "I'm still seated. Dismount first.";
+        if (getState(a,STATE_COMBAT)!=0) return "Wait until we're clear of combat.";
+        for (int i=0;i<num(a,"pcCount");i++) if (!eligible(ref(a,"pc"+i),false))
+            return "Wait until the group is clear of combat.";
+        int now=getCalendarTime(), left=num(a,"recallAfter")-now;
+        if (left>0) return "Recall ready in "+left+" seconds.";
+        obj_id anchor=positionOf(p);
+        if (!anchor.equals(p) && (!anchor.equals(ref(a,"parked")) || now-num(a,"parkTime")>2
+            || dist(anchor,num(a,"parkX")/10f,num(a,"parkZ")/10f)>0.5f)) return "Park for a second, then call me.";
+        location spot=beside(anchor,anchor.equals(p)?(num(a,"guard")==1?2.5f:4f):3f);
+        if (spot==null) return "I need a clear landing spot.";
+        resetMotion(a);
+        if (!setLocation(a,spot)) return "Couldn't reach you. Try open ground.";
+        put(a,"recallAfter",now+15);
+        return "Back on your six.";
+    }
+    private static int button(obj_id p,int order) throws InterruptedException {
+        obj_id a=crewForCommand();
+        if (!isIdValid(a) || !authorized(a,p)) {
+            if (isPlayer(p)) sendSystemMessage(p,"Only Rannik's current group leader can give him orders.",null);
+        } else decide(a,p,order,true,true);
+        return SCRIPT_OVERRIDE;
+    }
+    public int cmdRannikGroupChat(obj_id p,obj_id target,String text,float time) throws InterruptedException {
+        if (text!=null && text.length()<=128 && isPlayer(p)) {
+            obj_id a=crewForCommand();
+            if (isIdValid(a)) listen(a,p,text,true);
+        }
+        return SCRIPT_CONTINUE;
+    }
+    private static boolean authorized(obj_id a,obj_id p) throws InterruptedException {
+        if (num(a,"phase")!=FOLLOWING || !eligible(p,true) || !p.equals(ref(a,"leader"))) return false;
+        obj_id g=getGroupObject(a);
+        return isIdValid(g) && sameGroup(a,g) && g.equals(getGroupObject(p))
+            && sameRoster(a,humans(a,p,true)) && !factions.isDeclared(a);
+    }
+    private static int intent(String msg) {
+        switch (msg) {
+            case "follow": case "follow me": return FOLLOW_ORDER;
+            case "guard": case "guard me": case "protect me": return GUARD_ORDER;
+            case "hold fire": case "hold your fire": case "hold you fire": case "cease fire": return HOLD_ORDER;
+            case "status": case "report": return STATUS_ORDER;
+            case "warp to me": case "recall": return RECALL;
+            case "dismiss": case "stand down": return DISMISS_ORDER;
+            case "legacy": case "lets do legacy": case "lets do the legacy":
+            case "would you like to do the legacy with me": case "want to do legacy": return LEGACY;
+            case "heroics": case "lets do heroics": case "want to do heroics": return HEROICS;
+            case "": case "hi": case "hello": case "hey": return HELLO;
+            default: return 0;
+        }
+    }
+    public static void listen(obj_id a,obj_id p,String text,boolean group) throws InterruptedException {
+        if (text==null || text.isEmpty() || text.length()>128 || !authorized(a,p)) return;
+        if (!group) {
+            float d=getDistance(positionOf(a),positionOf(p));
+            if (!(d>=0 && d<=12) || !canSee(positionOf(p),positionOf(a))) return;
+        }
+        String s=text.toLowerCase(java.util.Locale.ROOT).replace("'","").replace("\u2019","")
+            .replaceAll("[,.!?\\s]+"," ").trim();
+        String body=s.replaceFirst("^(?:(?:hey|hi|hello) )?(?:rannik|rakkin|rakin)(?: |$)","");
+        boolean addressed=!body.equals(s);
+        if (!addressed && getCalendarTime()>=num(a,"talkUntil")) return;
+        int order=intent(body);
+        if (order==0 || (!addressed && (order==HELLO || order==DISMISS_ORDER || order==RECALL))) return;
+        if (addressed) put(a,"talkUntil",getCalendarTime()+30);
+        decide(a,p,order,group,false);
+    }
+    private static void speak(obj_id a,obj_id g,boolean group,String line) throws InterruptedException {
+        put(a,"replyAfter",getCalendarTime()+2);
+        if (!group) {
+            script.library.chat.chat(a,line);
+            return;
+        }
+        // The QA client routes these personal messages into the Group tab. Never
+        // publish as a human, open a public chat room, or trust a caller-supplied roster.
+        obj_id[] recipients=humans(a,ref(a,"leader"),true);
+        if (!sameGroup(a,g) || !sameRoster(a,recipients)) return;
+        for (obj_id human:recipients) if (g.equals(getGroupObject(human)))
+            sendSystemMessage(human,"[AI] Rannik - "+line,null);
+    }
+    private static void decide(obj_id a,obj_id p,int order,boolean group,boolean button) throws InterruptedException {
+        String line;
+        boolean alt=num(a,"quip"+order)==1;
+        switch(order) {
+            case RECALL:
+                line=recall(a,p);
+                break;
+            case FOLLOW_ORDER:
+                put(a,"guard",0);
+                line=alt?"On your six.":"OK. I'll give you some room.";
+                break;
+            case GUARD_ORDER:
+                put(a,"guard",1);
+                line=alt?"Staying close. Weapons safe.":"Roger. Close escort, holding fire.";
+                break;
+            case HOLD_ORDER:
+                put(a,"holdFire",1);
+                line=alt?"Finger off the trigger.":"Holding fire. Still with you.";
+                break;
+            case STATUS_ORDER:
+                int seat=passengerSeat(a,getMountId(a));
+                line=(seat>0?"Passenger seat "+seat:num(a,"combatWait")==1?"Waiting for combat to clear":
+                    num(a,"guard")==1?"Close guard":"Following")+"."+
+                    (num(a,"holdFire")==1?" Hold fire confirmed.":" Weapons safe.");
+                break;
+            case DISMISS_ORDER:
+                put(a,"phase",RELEASING);
+                line="Standing down. Save me a seat.";
+                break;
+            case LEGACY: line=alt?"You lead. I'll bring the cannon.":"Sounds like fun."; break;
+            case HEROICS: line=alt?"I was hoping you'd ask.":"Let's go!"; break;
+            default: line=alt?"What do you need?":"Rannik here. What's the plan?";
+        }
+        // A quiet radio never blocks an order, especially hold fire or release.
+        if (getCalendarTime()<num(a,"replyAfter") && !button) {
+            return;
+        }
+        if (button && getCalendarTime()<num(a,"buttonAfter") && order!=DISMISS_ORDER &&
+            (num(a,"button")==order || num(a,"buttonSecond")==getCalendarTime())) return;
+        if (button) {
+            put(a,"button",order);
+            put(a,"buttonAfter",getCalendarTime()+2);
+            put(a,"buttonSecond",getCalendarTime());
+        }
+        put(a,"quip"+order,alt?0:1);
+        speak(a,getGroupObject(a),group,line);
     }
     // Called after the engine has actually stored a pending invite. The actor dispatches
     // its own events serially. The first matching request owns this actor until verified exit.
@@ -148,9 +336,9 @@ public final class CrewTravel {
         }
     }
     public static boolean step(obj_id a) throws InterruptedException {
-        if (!near(positionOf(a)) || factions.isDeclared(a)) return false;
         obj_id g=getGroupObject(a),leader=ref(a,"leader");
         int phase=num(a,"phase"), now=getCalendarTime();
+        if (factions.isDeclared(a) || !(phase>=FOLLOWING ? outside(positionOf(a)) : atSite(positionOf(a)))) return false;
         // A nearby impact can put an idle actor in combat before anyone has invited him.
         // Stay available but do not start a join, attack, board, or disturb a human's actions.
         if (phase==READY) return !isIdValid(g) && !isIdValid(getMountId(a));
@@ -159,6 +347,11 @@ public final class CrewTravel {
             put(a,"phase",RELEASING);
             if (detached(a)) {
                 resetMotion(a);
+                // Never leave an unassigned trial actor waiting at a remote dismount point.
+                if (!atSite(a)) {
+                    put(a,"off",1);
+                    return true;
+                }
                 for (int i=0;i<num(a,"pcCount");i++) link(a,"pc"+i,null);
                 link(a,"leader",null);
                 link(a,"group",null);
@@ -166,6 +359,16 @@ public final class CrewTravel {
                 put(a,"leaveTime",0);
                 put(a,"pcCount",0);
                 put(a,"acceptedInvite",0);
+                put(a,"named",0);
+                put(a,"dispatch",0);
+                put(a,"guard",0);
+                put(a,"holdFire",0);
+                put(a,"recallAfter",0);
+                link(a,"parked",null);
+                put(a,"talkUntil",0);
+                put(a,"greetAt",0);
+                put(a,"buttonAfter",0);
+                put(a,"replyAfter",0);
                 clearWait(a);
                 put(a,"noticeAfter",0);
                 put(a,"combatWait",0);
@@ -177,8 +380,15 @@ public final class CrewTravel {
             if (isIdValid(g) || now>=num(a,"deadline") || !sameRoster(a,humans(a,leader,false))) return false;
             obj_id group=getGroupObject(leader);
             if (!sameGroup(a,group) || (num(a,"soloInvite")==1 && isIdValid(group))) return false;
-            float distance=getDistance(a,leader);
-            if (!(distance>=0 && distance<=8) || !canSee(leader,a)) return false;
+            if (num(a,"named")==1) {
+                if (num(a,"dispatch")==1) {
+                    put(a,"dispatch",0);
+                    return queueCommand(leader,INVITE,a,"",COMMAND_PRIORITY_DEFAULT);
+                }
+            } else {
+                float distance=getDistance(a,leader);
+                if (!(distance>=0 && distance<=8) || !canSee(leader,a)) return false;
+            }
             if (now<num(a,"acceptAt") || num(a,"acceptedInvite")!=1) return true;
             // The scoped native hook checks the expected inviter again at command execution.
             // Missing notification, a conflicting invite or an old reply cannot authorize a join.
@@ -193,7 +403,21 @@ public final class CrewTravel {
             if (now>=num(a,"deadline")) return false;
             link(a,"group",g);
             put(a,"phase",FOLLOWING);
-            sendSystemMessage(leader,"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Stay within 80 m of the test site.",null);
+            if (num(a,"named")==1 && distToLeader(a,leader)>5) {
+                location spot=beside(positionOf(leader),3f);
+                if (spot==null || getState(a,STATE_COMBAT)!=0 || !eligible(leader,false)
+                    || !setLocation(a,spot)) {
+                    sendSystemMessage(leader,"No clear rendezvous. Move to open ground before trying again.",null);
+                    put(a,"phase",RELEASING);
+                    return true;
+                }
+            }
+            put(a,"greetAt",now+2);
+            sendSystemMessage(leader,"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Keep the group outdoors on Tatooine.",null);
+        }
+        if (num(a,"greetAt")>0 && now>=num(a,"greetAt")) {
+            put(a,"greetAt",0);
+            speak(a,g,true,"Reporting for duty!");
         }
         return travel(a,g,leader,members);
     }
@@ -239,15 +463,19 @@ public final class CrewTravel {
         link(a,"vehicle",null);
         return true;
     }
+    private static boolean activeRide(obj_id v,obj_id first) throws InterruptedException {
+        return outside(v) && !isDisabled(v) && vehicle.isVehicle(v) && outside(first);
+    }
     private static boolean nearbyRide(obj_id v,obj_id first) throws InterruptedException {
-        if (!near(v) || isDisabled(v) || !vehicle.isVehicle(v) || !valid(first)) return false;
+        if (!activeRide(v,first)) return false;
         float d=getDistance(v,first);
         return d>=0 && d<=10;
     }
     private static String board(obj_id a,obj_id g,obj_id leader,obj_id v,obj_id first) throws InterruptedException {
         if (!nearbyRide(v,first)) return "no nearby working vehicle";
         obj_id driver=getRiderId(v);
-        if (!eligible(driver,false) || !driver.equals(getObjectInSlot(v,"rider"))) return "waiting for driver";
+        if (!eligible(driver,true) || getState(driver,STATE_COMBAT)!=0
+            || !driver.equals(getObjectInSlot(v,"rider"))) return "waiting for driver";
         String issue=PassengerCheck.issue(a,g,leader,driver,v);
         if (issue!=null) return issue;
         int code=canPutInSlot(a,v,"rider1"),firstCode=code;
@@ -272,13 +500,21 @@ public final class CrewTravel {
     }
     private static boolean travel(obj_id a,obj_id g,obj_id leader,obj_id[] members) throws InterruptedException {
         obj_id first=getMountId(leader), current=getMountId(a);
+        if (isIdValid(first)) {
+            location park=getLocation(first);
+            link(a,"parked",first);
+            put(a,"parkX",Math.round(park.x*10));
+            put(a,"parkZ",Math.round(park.z*10));
+            put(a,"parkTime",getCalendarTime());
+        } else if (isIdValid(ref(a,"parked"))) link(a,"parked",null);
         // Combat only pauses an already verified roster. No attacks or new rides while fighting.
         boolean waiting=getState(a,STATE_COMBAT)!=0;
         for (obj_id member:members) if (getState(member,STATE_COMBAT)!=0) waiting=true;
         put(a,"combatWait",waiting?1:0);
         if (isIdValid(current)) {
             obj_id driver=ref(a,"driver");
-            if (current.equals(ref(a,"vehicle")) && passengerSeat(a,current)>0 && nearbyRide(current,first)
+            // The vehicles only need to be close when selecting a seat, not while driving.
+            if (current.equals(ref(a,"vehicle")) && passengerSeat(a,current)>0 && activeRide(current,first)
                 && eligible(driver,true) && driver.equals(getRiderId(current)) && driver.equals(getObjectInSlot(current,"rider"))
                 && current.equals(getMountId(driver)) && g.equals(getGroupObject(driver))
                 && vehicle.mountPermissionCheck(current,a,false)) return true;
@@ -301,9 +537,42 @@ public final class CrewTravel {
             blocked(a,leader,issue);
         }
         if (num(a,"off")!=0 || isIdValid(getMountId(a))) return false;
-        location destination=getLocation(positionOf(leader));
-        approach(a,destination.x,destination.z,3,true);
+        formation(a,positionOf(leader),isIdValid(first)?2.0f:num(a,"guard")==1?2.5f:4.0f);
         return true;
+    }
+    private static float distToLeader(obj_id a,obj_id leader) throws InterruptedException {
+        location p=getLocation(positionOf(leader));
+        return dist(a,p.x,p.z);
+    }
+    private static location beside(obj_id leader,float radius) throws InterruptedException {
+        location p=getLocation(leader);
+        for (int i=0;i<8;i++) {
+            double theta=i*Math.PI/4;
+            float x=p.x+radius*(float)Math.sin(theta),z=p.z-radius*(float)Math.cos(theta);
+            float y=getHeightAtLocation(x,z);
+            if (!Float.isFinite(y) || Math.abs(y-p.y)>5) continue;
+            location dest=new location(x,y,z,p.area);
+            if (isValidLocation(dest) && canSee(leader,dest)) return dest;
+        }
+        return null;
+    }
+    private static void formation(obj_id a,obj_id leader,float radius) throws InterruptedException {
+        location p=getLocation(leader),here=getLocation(a);
+        float d=dist(a,p.x,p.z);
+        // Route to the edge of the formation. A path to the player can finish between ticks.
+        if (Math.abs(d-radius)<=0.6f) { resetMotion(a); return; }
+        location target=null;
+        if (d>0.5f) {
+            float x=p.x+(here.x-p.x)*radius/d,z=p.z+(here.z-p.z)*radius/d;
+            float y=getHeightAtLocation(x,z);
+            if (Float.isFinite(y)) {
+                location candidate=new location(x,y,z,p.area);
+                if (isValidLocation(candidate) && canSee(leader,candidate)) target=candidate;
+            }
+        }
+        if (target==null) target=beside(leader,radius);
+        if (target==null) resetMotion(a);
+        else approach(a,target.x,target.z,0.4f,true);
     }
 
     // Keep the NPC alive until it is out of every passenger slot and the group has released it.

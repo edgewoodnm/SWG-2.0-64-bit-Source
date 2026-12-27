@@ -322,11 +322,85 @@ final class NativeCrewTest {
         cleaned();
         humansIntact();
         check(leaves==0 && invites==1,"no rejoin on kick");
-        joined(true);
-        move(lead,X+95,Z);
+        start(true);
+        move(peer,X+95,Z);
+        click(lead,0);
+        advance(3);
+        check(invites==0 && joins==0,"initial crew invitation still requires a nearby roster");
+        api.inspect("off");
         cleaned();
         humansIntact();
-        System.out.println("PASS crew guards | invitation authority, full group, lost join, full seat, combat, PvP, logout, kick and leash");
+        System.out.println("PASS crew guards | invitation authority, full group, lost join, full seat, combat, PvP, logout, kick and rendezvous");
+    }
+    private static void outdoorTravel() throws Exception {
+        joined(true);
+        obj_id v=vehicle(lead,X,Z);
+        advance(2);
+        passenger(v,lead);
+        move(v,X+95,Z);
+        advance(3);
+        passenger(v,lead);
+        move(v,-1400,2300);
+        advance(5);
+        passenger(v,lead);
+        check(api.inspect("crew").equals("Already running") && mounts==1 && leaves==0,
+            "mounted crew beyond the staff scan remains the only session");
+        driverExit(v);
+        move(lead,-1386,2300);
+        advance(5);
+        check(get(a).mount==null && Math.abs(base_class.getDistance(a,lead)-4)<0.6 && get(a).group==party,
+            "resume on foot after remote dismount");
+        v=vehicle(lead,-1386,2300);
+        advance(3);
+        passenger(v,lead);
+        driverExit(v);
+        advance(2);
+        leaveDelay=4f;
+        click(lead,1);
+        advance(2);
+        check(get(a)!=null && get(a).group==party && get(a).mount==null && leaves==1,
+            "remote dismissal waits for roster confirmation");
+        cleaned();
+        humansIntact();
+
+        joined(true);
+        v=vehicle(lead,X+20,Z);
+        get(v).room=false;
+        obj_id alt=vehicle(peer,X,Z);
+        advance(1);
+        check(mounts==0,"alternate vehicle must be near the leader for initial boarding");
+        move(v,X,Z);
+        advance(4);
+        passenger(alt,peer);
+        move(v,1700,-2000);
+        move(alt,1800,-2000);
+        advance(4);
+        passenger(alt,peer);
+        check(mounts==1 && dismounts==0,"a split convoy keeps the passenger on the original vehicle");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        check(dismounts==1 && get(lead).mount==v && get(peer).mount==alt,
+            "remote staff stop leaves both drivers in control");
+
+        joined(true);
+        v=vehicle(lead,X,Z);
+        advance(2);
+        move(v,1600,-2300);
+        advance(2);
+        passenger(v,lead);
+        get(peer).pos.area="naboo";
+        cleaned();
+        humansIntact();
+        check(get(lead).mount==v && dismounts==1,"leaving Tatooine safely releases a remote seat");
+
+        joined(true);
+        move(lead,-1000,2000);
+        get(lead).pos.cell=spawn("object/cell.iff",-1000,2000);
+        cleaned();
+        humansIntact();
+        check(leaves==1,"interiors remain outside the travel trial");
+        System.out.println("PASS outdoor Tatooine crew | long ride, reboard, convoy, remote release and scene guards");
     }
     private static void convoyRecovery() throws Exception {
         start(false);
@@ -551,10 +625,172 @@ final class NativeCrewTest {
         cleaned();
         System.out.println("PASS one group per actor | simultaneous targeted invites, late leave, second party, both human rosters intact");
     }
+    private static java.util.List<String> radio(obj_id p) {
+        java.util.List<String> lines=new java.util.ArrayList<>();
+        for (String msg:get(p).messages) if (msg.startsWith("[AI] Rannik - ")) lines.add(msg);
+        return lines;
+    }
+    private static void radioOrders() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        start(false);
+        move(lead,1900,-4500);
+        check(hook.cmdRannikInvite(lead,null,"Rannik Two",0)==base_class.SCRIPT_CONTINUE &&
+            hook.cmdRannikInvite(lead,peer,"Rannik",0)==base_class.SCRIPT_CONTINUE,"preserve names and targets");
+        nameMatch=peer;
+        check(hook.cmdRannikInvite(lead,null,"Rannik",0)==base_class.SCRIPT_CONTINUE,"real player takes precedence");
+        nameMatch=null;
+        get(lead).faction=1;
+        hook.cmdAiInvite(lead,null,"",0);
+        get(lead).faction=0;
+        get(lead).combat=true;
+        hook.cmdAiInvite(lead,null,"",0);
+        get(lead).combat=false;
+        advance(2);
+        check(invites==0 && get(a).group==null,"no PvP or combat invites");
+        check(hook.cmdRannikInvite(lead,null,"  rAnNik ",0)==base_class.SCRIPT_OVERRIDE,"reserve by exact name");
+        hook.cmdAiInvite(peer,null,"",0);
+        advance(1.5f);
+        check(invites==1 && joins==0 && get(a).pos.x==X,"no teleport before group confirmation");
+        advance(7);
+        party=get(lead).group;
+        check(party!=null && get(a).group==party && get(peer).group==null && joins==1,"one named reservation");
+        check(Math.abs(base_class.getDistance(a,lead)-4)<0.6,"arrive in formation outdoors");
+        check(radio(lead).size()==1 && radio(lead).get(0).equals("[AI] Rannik - Reporting for duty!") && radio(peer).isEmpty(),
+            "one greeting for the confirmed party only");
+        hook.cmdAiGuard(peer,null,"",0);
+        hook.cmdAiDismiss(peer,null,"",0);
+        api.OnHearSpeech(a,peer,"Rannik follow me");
+        api.OnHearSpeech(a,lead,"follow me");
+        api.OnHearSpeech(a,lead,"Rannik should not follow me");
+        check(speech.isEmpty() && radio(lead).size()==1 && qa_commando.num(a,"guard")==0,"other players and chatter ignored");
+        api.OnHearSpeech(a,lead,"Hey Rakkin, would you like to do the Legacy with me?");
+        check(speech.size()==1 && speech.get(0).equals("Sounds like fun."),"spatial personality and alias");
+        api.OnHearSpeech(a,lead,"follow me");
+        check(speech.size()==1,"conversational cooldown");
+        advance(3);
+        api.OnHearSpeech(a,lead,"protect me");
+        advance(3);
+        check(speech.size()==2 && speech.get(1).startsWith("Roger") && Math.abs(base_class.getDistance(a,lead)-2.5)<0.6,
+            "bodyguard spacing");
+        hook.cmdAiHoldFire(lead,peer,"",0);
+        hook.cmdAiHoldFire(lead,peer,"",0);
+        check(qa_commando.num(a,"holdFire")==1 && radio(lead).size()==2 && radio(lead).get(1).contains("Holding fire"),"quiet repeated button");
+        hook.cmdAiFollow(lead,null,"",0);
+        advance(4);
+        check(qa_commando.num(a,"guard")==0 && qa_commando.num(a,"holdFire")==1
+            && Math.abs(base_class.getDistance(a,lead)-4)<0.6,"follow does not release hold fire");
+        move(lead,get(a).pos.x,get(a).pos.z);
+        advance(3);
+        check(base_class.getDistance(a,lead)>3.4f,"step away if leader stands on actor");
+        check(hook.cmdRannikGroupChat(lead,null,"Let's do heroics!",0)==base_class.SCRIPT_CONTINUE &&
+            radio(lead).get(radio(lead).size()-1).endsWith("Let's go!"),"party reply preserves native chat");
+        advance(32);
+        int n=radio(lead).size();
+        hook.cmdRannikGroupChat(lead,null,"guard",0);
+        hook.cmdRannikGroupChat(lead,null,"Rannik - please echo this",0);
+        check(radio(lead).size()==n && qa_commando.num(a,"guard")==0,"context expires and free text is never echoed");
+        obj_id v=vehicle(lead,get(lead).pos.x,get(lead).pos.z);
+        advance(2);
+        passenger(v,lead);
+        hook.cmdAiGuard(lead,null,"",0);
+        advance(2);
+        hook.cmdAiStatus(lead,null,"",0);
+        check(radio(lead).get(radio(lead).size()-1).contains("Passenger seat 1"),"button reads the verified seat");
+        hook.cmdAiDismiss(lead,null,"",0);
+        cleaned();
+        check(leaves==1 && get(lead).mount==v,"dismiss leaves the driver's skiff alone");
+        start(true);
+        move(lead,1750,-4100);
+        noLanding=true;
+        hook.cmdAiInvite(lead,null,"",0);
+        advance(8);
+        check(get(a)!=null && get(a).pos.x==X && radio(lead).isEmpty() && api.inspect("status").contains("Crew ready"),
+            "no unsafe landing or greeting");
+        humansIntact();
+        api.inspect("off");
+        cleaned();
+        joined(true);
+        advance(3);
+        check(radio(lead).size()==1 && radio(lead).equals(radio(peer)),"exactly one greeting reaches both humans");
+        hook.cmdAiGuard(lead,null,"",0);
+        check(radio(lead).size()==2 && radio(lead).equals(radio(peer)),"group hears a button once");
+        get(peer).faction=1;
+        hook.cmdAiFollow(lead,null,"",0);
+        check(radio(peer).size()==2 && qa_commando.num(a,"guard")==1,"changed eligibility blocks orders and chat");
+        cleaned();
+        get(peer).faction=0;
+        hook.cmdAiInvite(peer,null,"",0);
+        check(api.inspect("status").equals("Offline"),"a nonleader cannot summon a fresh actor");
+        move(lead,-702,2330);
+        hook.cmdAiInvite(lead,null,"",0);
+        a=named("[AI] Rannik <SKYNT>");
+        advance(8);
+        check(get(a).group==party && base_class.getDistance(a,lead)<=4.6 && radio(lead).size()==3 &&
+            radio(peer).equals(radio(lead)),"green button starts a fresh trial at the original group leader");
+        api.inspect("off");
+        cleaned();
+        hook.cmdAiInvite(lead,null,"",0);
+        check(api.inspect("status").equals("Offline"),"respect operator shutdown");
+        check(api.inspect("standby").equals("Crew on call"),"enable on-demand testing again");
+        System.out.println("PASS personality chip | remote invitation, radio, distance, spatial phrases, buttons and authority");
+    }
+    private static void recallOrders() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        joined(true);
+        move(lead,1234,-2000);
+        hook.cmdAiRecall(peer,null,"",0);
+        get(peer).combat=true;
+        hook.cmdAiRecall(lead,null,"",0);
+        get(peer).combat=false;
+        noLanding=true;
+        hook.cmdAiRecall(lead,null,"",0);
+        noLanding=false;
+        check(get(a).pos.x==X && n("recallAfter")==0,"no nonleader, combat or unsafe recall");
+        hook.cmdAiRecall(lead,peer,"",0);
+        check(get(a).pos.x==1234 && Math.abs(base_class.getDistance(a,lead)-4)<0.6 &&
+            joins==1 && get(a).group==party,"return the same companion without moving a human");
+        move(lead,-2200,900);
+        hook.cmdAiRecall(lead,null,"",0);
+        check(get(a).pos.x==1234,"recall cooldown");
+        advance(16);
+        obj_id skiff=vehicle(lead,-2200,900);
+        advance(1);
+        move(skiff,-2100,900);
+        hook.cmdAiRecall(lead,null,"",0);
+        check(get(a).pos.x>0,"no warp onto moving skiff");
+        advance(2);
+        hook.cmdAiRecall(lead,null,"",0);
+        check(base_class.getDistance(a,skiff)<=3.5 && get(a).mount==null,"recall beside a parked skiff");
+        advance(17);
+        passenger(skiff,lead);
+        hook.cmdAiRecall(lead,null,"",0);
+        check(get(a).mount==skiff && mounts==1 && dismounts==0 && joins==1,"recall never pulls a seated passenger");
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+        System.out.println("PASS crew recall | same follower, cooldown, safe ground, parked skiff and combat guards");
+    }
+    private static void disabledByDefault() throws Exception {
+        reset();
+        config.remove("GameServer.enableRannikTrial");
+        spawn(MARKER,3860,-4740);
+        obj_id player=player(71,X,Z);
+        CrewTravel hook=new CrewTravel();
+        check(hook.cmdRannikInvite(player,null,"Rannik",0)==base_class.SCRIPT_CONTINUE,
+            "disabled named invite leaves native dispatch intact");
+        hook.cmdAiInvite(player,null,"",0);
+        advance(3);
+        check(invites==0 && joins==0 && api.inspect("status").equals("Offline"),
+            "no actor or invitation without explicit trial opt-in");
+    }
     static void run() throws Exception {
+        disabledByDefault();
+        recallOrders();
+        radioOrders();
         rides();
         permission();
         guards();
+        outdoorTravel();
         races();
         exclusive();
         convoyRecovery();

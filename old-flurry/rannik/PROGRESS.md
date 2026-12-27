@@ -4,6 +4,18 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### Outdoor rides and seven leader controls
+
+**Observed in game on the earlier skiff build.** A player confirmed Rannik boarded the player-called skiff after the vehicle recognition fix. That test established boarding. A longer trip beyond the original test site and recovery during PvE still need a player test on the updated build.
+
+**Changes under test.** Confirmed parties can travel outdoors on Tatooine beyond the original 80 m rendezvous area. The passenger can remain in a second party vehicle as the convoy separates. New code handles a named invitation, checks membership before arrival and offers seven [AI tab actions](commands/assets/). Warp to Me checks the leader, combat, passenger state, landing and cooldown. Group replies use a labeled personal message per eligible human. Spatial responses use the NPC. Group attacks remain disabled.
+
+**Offline evidence.** The server build passed 4,011 assertions with local game data. The separate portable Java suite passed 3,031 assertions using synthetic fixtures, including two checks that a missing opt-in blocks on-demand calls. The command-row, asset and native patch suites passed 12 Python tests. Compiled browser functions with a simulated UI produced seven unique drag payloads from a 2,149-row test table, with none appearing under Other, Combat or Space. The reply test covered all 256 wire flag values, recipient membership and prefix filtering.
+
+The ordinary QA installer was exercised offline with the existing launcher, a clean installation, an upgrade and a rollback. The client resources and runtime were checked without private overrides. Adding Warp to Me left the native runtime unchanged. These installer and component tests do not demonstrate in-game clicks, movement or chat delivery.
+
+**Next player checks.** Verify the seven actions and number keys after relogging, a long drive, dismount and reboarding, a stationary recall and its refusal cases, party-only acknowledgements and a combat pause without losing the NPC. The [integration checklist](INTEGRATION.md) includes the server hooks and regression cases.
+
 ### Player-called skiffs
 
 The server and the driver's chat both reported `vehicle script missing` while Rannik stood beneath a skiff. Our simulated vehicles always carried a pet script. Correcting the fixture to use the control device's vehicle marker reproduced the failed seat check. The passenger check now recognizes the same two mount identities as the player command. Both paths still require the correct group, an eligible driver and control device, permission and an available passenger seat.

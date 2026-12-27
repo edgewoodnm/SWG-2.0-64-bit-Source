@@ -24,6 +24,8 @@ public final class qa_commando extends base_script {
     // A mounted rider can be missing from the spatial NPC query. Validate the short-lived
     // reference on each console operation, just like every actor found through the query.
     private static obj_id crewActor;
+    // Staff "off" also inhibits calls until a staff crew start or explicit standby.
+    private static boolean callsEnabled=true;
     // Last local crew event only. Never retain player names, IDs or coordinates.
     private static volatile String crewEnd="No crew trial";
     private static void endReason(obj_id a,String reason) throws InterruptedException {
@@ -324,7 +326,7 @@ public final class qa_commando extends base_script {
             if (!fit(a,1) || !maintain(a)) return false;
             attachScript(a,SCRIPT);
             ok=hasScript(a,SCRIPT) && schedule(a,1);
-            if (ok && crew) {crewActor=a;crewEnd="Active";}
+            if (ok && crew) {crewActor=a;crewEnd="Active";callsEnabled=true;}
             return ok;
         } finally {
             if (!ok) destroyObject(a);
@@ -337,10 +339,20 @@ public final class qa_commando extends base_script {
     private static String control(String action) throws InterruptedException {
         if (!WORLD.equals(getCurrentSceneName()) || action==null) return "Wrong scene or action";
         String op=action.trim();
+        if ("off".equals(op)) callsEnabled=false;
+        if ("standby".equals(op) && devSite() && "Offline".equals(control("status"))) {
+            callsEnabled=true;
+            return "Crew on call";
+        }
         if ("last".equals(op)) return crewEnd;
         // Cover both corners of the Legacy route and the range even while paused at the west camp.
         obj_id[] list=getNPCsInRange(new location(3640,5,-4725,WORLD),575);
-        if (list==null) return "Range unavailable";
+        if (list==null) {
+            // A failed spatial lookup must never authorize another spawn or a hot reload.
+            if (!("status".equals(op) || "off".equals(op)) || !marked(crewActor,ACTOR)
+                || !CrewTravel.actor(crewActor)) return "Range unavailable";
+            list=new obj_id[0];
+        }
         int count=0;
         obj_id bot=null;
         boolean crewFound=false;
@@ -542,7 +554,7 @@ public final class qa_commando extends base_script {
             sui.removePid(player,key);
         }
         boolean crew=CrewTravel.actor(self);
-        String prompt=crew?"Dev vehicle test. Invite sends a real group invitation. Stay near the range. No combat or loot.":
+        String prompt=crew?"Dev crew. Stay outdoors on Tatooine. Say Rannik follow, guard, hold fire or status. No attacks or loot.":
             "Practice range only. Solo players and group leaders can request an escort.";
         int pid=sui.listbox(self,player,status(self)+"\n"+prompt,
             sui.OK_CANCEL,CALLSIGN+" | "+Skynet.GUILD+" | Dev range",crew?CrewTravel.MENU:COMMANDS,"ofOrders",true,true);
@@ -552,11 +564,28 @@ public final class qa_commando extends base_script {
         }
         return SCRIPT_CONTINUE;
     }
+    public static obj_id callCrew() throws InterruptedException {
+        synchronized(qa_commando.class) {
+            if (!callsEnabled || !enabled() || valid(crewActor) || !"Started crew".equals(control("crew"))) return null;
+            return crewForCommand();
+        }
+    }
+    public static obj_id crewForCommand() throws InterruptedException {
+        obj_id a=crewActor;
+        return enabled() && marked(a,ACTOR) && CrewTravel.actor(a) && Skynet.member(a) &&
+            hasScript(a,SCRIPT) && num(a,"off")==0 && num(a,"expiry")>getCalendarTime() &&
+            safe(a) ? a : null;
+    }
+    public int OnHearSpeech(obj_id self,obj_id speaker,String text) throws InterruptedException {
+        if (self.equals(crewForCommand())) CrewTravel.listen(self,speaker,text,false);
+        return SCRIPT_CONTINUE;
+    }
     public int ofCrewInvited(obj_id a,dictionary params) throws InterruptedException {
         if (params==null || !CrewTravel.actor(a) || !Skynet.member(a) || !marked(a,ACTOR)
             || num(a,"off")!=0 || num(a,"expiry")<=getCalendarTime()) return SCRIPT_CONTINUE;
         obj_id p=params.getObjId("leader");
-        if (usable(a,p)) CrewTravel.invited(a,p,params.getObjId("party"));
+        if (usable(a,p) || (a.equals(crewForCommand()) && CrewTravel.namedFor(a,p)))
+            CrewTravel.invited(a,p,params.getObjId("party"));
         else if (num(a,"phase")==0) put(a,"off",1);
         return SCRIPT_CONTINUE;
     }

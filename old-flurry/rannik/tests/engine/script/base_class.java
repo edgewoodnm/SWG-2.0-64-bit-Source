@@ -110,6 +110,8 @@ public class base_class {
     public static int dataTableGetInt(String db,int row,String col) {
         throw new AssertionError("No game data in portable tests");
     }
+    public static boolean isValidLocation(location p) { return !World.noLanding && Float.isFinite(p.y); }
+    public static obj_id getPlayerIdFromFirstName(String name) { return World.nameMatch; }
     public static int rand(int low,int high) {
         if (low!=1 || high!=100 || World.rolls.isEmpty())
             throw new AssertionError("unexpected random draw "+low+".."+high+" at "+World.now);

@@ -2,9 +2,15 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Work in progress.** Group invitations and following on foot worked on a development server. The first skiff attempt failed because Rannik required a pet script on a player-called vehicle. The revised check accepts the vehicle marker and preserves passenger permissions. A player-driven ride still needs confirmation. Rannik does not attack for a player group.
+**Experimental and disabled by default.** A player confirmed invitations, following on foot and skiff boarding on the earlier development build. The current trial extends travel beyond the original rendezvous area, adds leader orders and lets the leader recall Rannik to safe ground. Longer rides, combat recovery and the new controls still need in-game confirmation. Rannik does not attack for a player group.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
+
+## Group controls
+
+The [AI command tab](commands/assets/) sits beside Other. Its seven actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss and Warp to Me. Follow aims for 4 m of space. Guard closes that to 2.5 m without enabling attacks.
+
+Warp to Me recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on Tatooine and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
 
 ## Run the offline suite
 
@@ -29,6 +35,16 @@ The runner compiles into a temporary folder here, runs the checks with assertion
 | `tests/` | Assertions and small synthetic API doubles. Keep these out of game builds. |
 
 The training range targets its own dummies. The Legacy rehearsal checks the expected quest tables and exercises an opening route without completing a player's journal. The portable suite omits the original game tables. It cannot validate that route against your server.
+
+For the separate client and command checks, use Python 3.10+ and Pillow 9.1+. Run these from this directory.
+
+~~~sh
+python -I -B commands/rows/test_ai_rows.py
+python -I -B commands/assets/test_ai_assets.py
+python -I -B commands/native/test_native.py
+~~~
+
+The [row merger](commands/rows/), [client resources](commands/assets/) and [native UI diff](commands/native/) are integration sources. The server also needs the invitation and group-chat hooks in [INTEGRATION.md](INTEGRATION.md). The game client, shared tables, operating tools and player records are excluded.
 
 Private vehicle fallback, lava crossings, space travel, full quest progression, heroic access, player-group damage, loot distribution and real medic recovery are outside the verified feature set. Equipment and buff choices also depend on the host's item and combat tables.
 
