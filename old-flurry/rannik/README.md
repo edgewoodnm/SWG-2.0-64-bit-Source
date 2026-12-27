@@ -2,7 +2,7 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Experimental and disabled by default.** Players confirmed the invitation button, group replies and skiff boarding on the travel build. The new trial adds limited PvE assistance. Actual damage, kill credit, loot and combat recovery still need in-game verification.
+**Experimental and disabled by default.** Players confirmed the invitation button, group replies and skiff boarding on the travel build. The tester also saw Rannik assist against a creature. The latest changes cover nests, assigned groupmates and leader casualties. Check those in game along with damage, kill credit and rewards.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 
@@ -10,15 +10,25 @@ Rannik is an early server-side NPC prototype for the SWG Source scripting API. H
 
 The [AI command tab](commands/assets/) sits beside Other. Its eight actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss, Warp to Me and Attack. Follow aims for 4 m of space. Guard closes that to 2.5 m. Both modes keep the current firing order.
 
-On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, hate, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik holds fire while seated.
+On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik holds fire while seated.
 
 Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. Status counts attacks accepted by the engine, including misses. Automatic assistance pauses at 50% recorded NPC damage. A large hit could still exceed the host's XP cutoff. Test rewards separately.
 
 Warp to Me recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on Tatooine and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
 
-### Attack a selected NPC
+### Assign Rannik to a groupmate
 
-On foot, select a living, attackable wild creature or independent NPC. The leader can press the red crosshair **Attack**, type `/aiAttack` or say “Rannik, attack” nearby. An explicit order can start a fight without the leader firing. It locks onto that single target for up to 30 seconds, including when the leader changes selection. Both actors need line of sight. Rannik must be within 64 m of the target and 12 m of the leader. Players, pets, grouped creatures, bosses, protected targets and faction flagging are excluded.
+Select a living human member of your party on foot, visible within 24 m of Rannik. As the leader, type `/aiGuard target` or say “Rannik, guard my target” near him. Rannik stays close and assists that member's current fight. Only the original leader can issue orders. Follow and ordinary Guard return the escort to the leader. The assignment pauses when the member goes down or mounts. Direct Attack orders and rides still follow the leader.
+
+### Nests and casualties
+
+For automatic assistance, select a wild nest and land weapon hits. Stay on foot near Rannik. He checks the actual spawning controller and its link to the destructible target. The trial also recognizes neutral NPC camp generators, power nodes and transformers. A mission target must match its mission holder and destroyer. Player buildings, banners and other structures are excluded.
+
+If the leader falls, Rannik can finish an active target while another nearby human is fighting. He can then assist a survivor with fresh weapon damage or defend one against an NPC that is actively attacking them. An untouched nearby creature never qualifies just for being close. He waits when nobody is fighting and returns to his normal escort on recovery. The group roster and leadership must stay intact. This trial supports one Rannik. Resurrection and a separate Medic are future work.
+
+### Attack a selected PvE target
+
+On foot, select an attackable wild creature, independent NPC or eligible lair. The leader can press the red crosshair **Attack**, type `/aiAttack` or say “Rannik, attack” nearby. An explicit order can start a fight without the leader firing. It locks onto that single target for up to 30 seconds, including when the leader changes selection. Both actors need line of sight. Rannik must be within 64 m of the target and 12 m of the leader. Players, pets, grouped creatures, bosses, protected targets and faction flagging are excluded.
 
 **Hold Fire** cancels the order. If Hold Fire was already set, an explicit Attack permits just that target and then returns to hold. To resume automatic assistance, type `/aiHoldFire resume`. Explicit Attack can spend the whole target's health before a player makes contact. Normal NPC damage rules can cost the player kill credit or rewards. For reward tests, do substantial damage first. Rannik never receives a share through this code.
 

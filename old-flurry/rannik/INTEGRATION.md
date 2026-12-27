@@ -64,6 +64,13 @@ Pass one lowercase action to `inspect` through an authenticated staff tool.
 7. Use Warp to Me with Rannik on foot and the party out of combat. Confirm a clear landing beside the leader, no human movement and no new join. Retry within 15 seconds, with a moving vehicle, while Rannik is seated, during combat and with blocked ground. Each attempt should leave him in place.
 8. Request `off` and wait for the roster and seat to clear. If cleanup stalls, inspect the group and mount before removing anything. Confirm no stranded NPCs, items, loot claims or player changes. Trials expire after 30 minutes. Check expiry independently.
 
+### Lair, assignment and casualty checks
+
+* The only new runtime dependencies are stock script bindings and object records. Check `systems.npc_lair.npc_lair`, `systems.npc_lair.lair_destruct`, `systems.combat.credit_for_kills`, `poi.baseObject`, `npc_lair.target` and `spawning.target` in the local branch. Preserve both engine attack checks. Never enable targeting through the template path alone.
+* Check a wild lair, a neutral camp power objective, another player's mission, a faction banner and an ordinary house. Confirm only eligible targets take damage. Verify mission credit and normal defender waves through the game. Check that Hold Fire stops the next shot.
+* In an existing party of two humans, assign the escort with `/aiGuard target`. Test addressed Spatial speech separately, including when the intended target and visible selection differ. Verify personal weapon damage, permissions and original leader control. Use Follow to clear the assignment.
+* Incapacitate the leader during a fight. Observe the existing target, then the survivor's fight, and finally an incoming NPC whose primary target is that survivor and whose incoming hate value rises. Test steady hate, loss of sight and a wipe. Recheck the restored leader. Damage tracking and fallbacks rely on local authoritative objects. The script neither promotes a member nor revives anyone.
+
 ### Passenger and PvE checks
 
 * Call a skiff through a player's own control device. On the reference server this sets `vehicularTestBed` on the vehicle and `ai.pet.trainedMount` on its device. The vehicle can lack the `ai.pet` script. Verify that an unmarked vehicle without that script still fails, as does a marked vehicle without the required mount training.

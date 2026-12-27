@@ -4,6 +4,14 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### Nests, assigned teammates and leader recovery · experimental
+
+**Player observation.** Automatic creature assistance worked in the updated Dev trial. The tester saw seven controls while still on the earlier client package. After the game closed the launcher installed QA 1.0.123. The installed archives match the verified eight-command package. A fresh in-game check of the Attack button is still needed.
+
+**Dev changes.** Two server scripts add assist and direct orders on verified wild lairs and neutral camp power targets. A leader can assign the existing bot to a party member with `/aiGuard target`. A death or incapacitation no longer counts as leaving an established group. Rannik can cover a surviving fighter, finish a recent fight or react to a confirmed incoming attack. No new command rows, client or launcher changes are required for this step.
+
+**Evidence.** The full local build passed 5,854 assertions and the isolated loader. The portable harness passed 4,874 Java assertions and 16 Python checks. The Dev reload preserved all eight commands. Test actual nest damage, mission and kill credit, assignment behavior, ceasefire and casualty recovery in game. The roster still allows one bot. Future work includes per-bot assignments and a Medic focused on keeping the leader and teammates alive.
+
 ### Explicit Attack command · experimental
 
 A new eighth AI action lets the group leader order one selected creature or NPC attacked immediately. The optional command target must agree with the leader's selection when both are present. Permission and visibility checks repeat before each shot. Hold Fire, lost eligibility and a 30-second limit clear the order. Automatic assistance now checks the leader's weapon damage without waiting for the NPC's own combat state and hate list.

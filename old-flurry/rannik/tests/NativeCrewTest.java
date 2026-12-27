@@ -786,7 +786,10 @@ final class NativeCrewTest {
             "no actor or invitation without explicit trial opt-in");
     }
     private static void damage(obj_id d,int amount) {
-        get(d).vars.put("creditForKills.attackerList."+lead+".xp.rifle",amount);
+        damage(lead,d,amount);
+    }
+    private static void damage(obj_id who,obj_id d,int amount) {
+        get(d).vars.put("creditForKills.attackerList."+who+".xp.rifle",amount);
         get(d).vars.put("creditForKills.timestamp",base_class.getGameTime());
         get(d).vars.put("creditForKills.damageTally",amount);
     }
@@ -914,6 +917,269 @@ final class NativeCrewTest {
         }
         System.out.println("PASS assist | active leader damage, 2 heavy specials, 26 vetoes, hold/resume, flag-only travel, recovery");
     }
+    private static obj_id lair(boolean creature) {
+        obj_id parent=spawn("object/tangible/lair/npc_lair.iff",X+12,Z);
+        String template="object/tangible/lair/base/"+(creature?"cave_small_light":"objective_power_generator")+".iff";
+        obj_id d=spawn(template,X+12,Z);
+        get(parent).scripts.add("systems.npc_lair.npc_lair");
+        get(parent).objVars.put("npc_lair.target",d);
+        get(parent).objVars.put("spawning.target",template);
+        get(parent).objVars.put(creature?"npc_lair.isCreatureLair":"npc_lair.isNotCreatureLair",1);
+        if (creature) get(d).objVars.put("npc_lair.isCreatureLair",1);
+        get(d).scripts.add("systems.npc_lair.lair_destruct");
+        get(d).scripts.add("systems.combat.credit_for_kills");
+        get(d).objVars.put("poi.baseObject",parent);
+        get(d).health=get(d).maxHealth=15000;
+        get(d).attackable=true;
+        get(lead).intended=d;
+        get(lead).weapon=spawn("object/weapon/ranged/rifle/test.iff",X,Z);
+        return d;
+    }
+    private static void lairTargets() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        for (boolean creature:new boolean[]{true,false}) {
+            joined(false);
+            obj_id d=lair(creature);
+            get(lead).combat=true;
+            advance(1);
+            check(attacks.isEmpty(),"selecting an objective with a combat flag never opens fire");
+            damage(d,1000);
+            advance(1);
+            check(attacks.size()==1 && get(a).facing==d,"assist fresh rifle damage on a verified lair target");
+            get(d).health=0;
+            advance(4);
+            check(attacks.size()==1 && get(a).group==party,"a destroyed objective ends automatic fire");
+            api.inspect("off"); cleaned();
+
+            joined(false);
+            d=lair(creature);
+            hook.cmdAiAttack(lead,d,"",0);
+            check(attacks.size()==1 && get(a).facing==d && ref("ordered")==d,"order a first strike on the destructible, not its controller");
+            obj_id parent=(obj_id)get(d).objVars.get("poi.baseObject");
+            get(parent).objVars.remove("npc_lair.target");
+            advance(3);
+            check(attacks.size()==1 && ref("ordered")==null,"stop an existing order when the lair loses its target");
+            api.inspect("off"); cleaned();
+        }
+        for (String veto:new String[]{"noParent","foreignChild","templateMismatch","noController","noDestruct",
+                "noCredit","noType","unknownObjective","wrongType","owned","faction","controllerFaction","flag",
+                "invulnerable","destroyed","disabled","noMax","lairDestroyed","foreignMission","partialMission",
+                "hidden","denyLeader","denyBot"}) {
+            joined(false);
+            obj_id d=lair(false);
+            obj_id parent=(obj_id)get(d).objVars.get("poi.baseObject");
+            switch(veto) {
+                case "noParent": get(d).objVars.remove("poi.baseObject"); break;
+                case "foreignChild": get(parent).objVars.put("npc_lair.target",spawn(get(d).template,X+12,Z)); break;
+                case "templateMismatch": get(parent).objVars.put("spawning.target","object/tangible/lair/base/cave_small_light.iff"); break;
+                case "noController": get(parent).scripts.remove("systems.npc_lair.npc_lair"); break;
+                case "noDestruct": get(d).scripts.remove("systems.npc_lair.lair_destruct"); break;
+                case "noCredit": get(d).scripts.remove("systems.combat.credit_for_kills"); break;
+                case "noType": get(parent).objVars.remove("npc_lair.isNotCreatureLair"); break;
+                case "unknownObjective":
+                    get(d).template="object/tangible/lair/base/objective_unknown.iff";
+                    get(parent).objVars.put("spawning.target",get(d).template);
+                    break;
+                case "wrongType": get(d).objVars.put("npc_lair.isCreatureLair",1); break;
+                case "owned": get(d).master=peer; break;
+                case "faction": get(d).faction=1; break;
+                case "controllerFaction": get(parent).objVars.put("faction","imperial"); break;
+                case "flag": get(d).restricted=true; break;
+                case "invulnerable": get(d).invulnerable=true; break;
+                case "destroyed": get(d).health=0; break;
+                case "disabled": get(d).disabled=true; break;
+                case "noMax": get(d).maxHealth=0; break;
+                case "lairDestroyed": get(d).objVars.put("lairDestroyed",1); break;
+                case "foreignMission":
+                    get(parent).objVars.put("objMission",spawn("object/mission.iff",X,Z));
+                    get(parent).objVars.put("objMissionHolder",peer);
+                    get(parent).objVars.put("objDestroyer",peer);
+                    break;
+                case "partialMission": get(parent).objVars.put("objMissionHolder",lead); break;
+                case "hidden": get(d).visible=false; break;
+                case "denyLeader": get(d).vars.put("deny."+lead,true); break;
+                case "denyBot": get(d).vars.put("deny."+a,true); break;
+            }
+            get(lead).combat=true;
+            damage(d,1000);
+            advance(1);
+            hook.cmdAiAttack(lead,d,"",0);
+            advance(1);
+            check(attacks.isEmpty() && get(a)!=null && ref("ordered")==null && n("shotErrors")==0,
+                "lair automatic and direct safety: "+veto);
+            api.inspect("off"); cleaned();
+        }
+        System.out.println("PASS lairs | nest and neutral objective, fresh damage, first strike, controller binding and vetoes");
+    }
+    private static void peerFights(obj_id d) {
+        get(peer).weapon=spawn("object/weapon/ranged/rifle/test.iff",X+1,Z);
+        get(peer).intended=d;
+        get(peer).combat=get(d).combat=true;
+        get(d).target=peer;
+    }
+    private static void assignments() throws Exception {
+        joined(true);
+        CrewTravel hook=new CrewTravel();
+        obj_id d=fight();
+        peerFights(d);
+        damage(peer,d,700);
+        hook.cmdAiGuard(lead,d,"target",0);
+        check(ref("assigned")==null,"no creature assignment");
+        get(lead).intended=peer;
+        hook.cmdAiGuard(peer,lead,"target",0);
+        hook.cmdAiGuard(lead,d,"target",0);
+        check(ref("assigned")==null,"only leader and matching target may assign");
+        hook.cmdAiGuard(lead,null,"target",0);
+        check(ref("assigned")==peer && n("guard")==1 && get(party).leader==lead,"per-bot teammate assignment");
+        advance(1);
+        check(attacks.size()==1 && ref("shooter")==peer && get(a).facing==d,"assist the assigned group member");
+        hook.cmdAiHoldFire(peer,null,"",0);
+        check(n("holdFire")==0,"escort does not grant control");
+        hook.cmdAiHoldFire(lead,null,"",0);
+        hook.cmdAiFollow(lead,null,"",0);
+        check(ref("assigned")==null && n("guard")==0,"Follow returns escort to leader");
+        api.OnHearSpeech(a,lead,"Rannik, guard my target!");
+        advance(1);
+        check(ref("assigned")==peer && n("holdFire")==1 && attacks.size()==1,"addressed assignment preserves ceasefire");
+        hook.cmdAiGuard(lead,null,"",0);
+        check(ref("assigned")==null && n("guard")==1,"ordinary Guard protects leader");
+        get(peer).incapacitated=true;
+        hook.cmdAiGuard(lead,null,"target",0);
+        check(ref("assigned")==null,"no assignment to an incapacitated player");
+        get(peer).incapacitated=false;
+        move(peer,X+80,Z);
+        hook.cmdAiGuard(lead,null,"target",0);
+        check(ref("assigned")==null,"assignment requires proximity");
+        move(peer,X+1,Z);
+        hook.cmdAiGuard(lead,null,"target",0);
+        get(peer).incapacitated=true;
+        get(lead).intended=d;
+        hook.cmdAiHoldFire(lead,null,"resume",0);
+        damage(d,1600);
+        advance(1);
+        check(ref("shooter")==lead && attacks.size()==2 && get(a).group==party,"cover leader while assigned teammate is down");
+        get(peer).incapacitated=false;
+        damage(peer,d,1800);
+        advance(1);
+        check(ref("shooter")==peer && get(party).leader==lead,"resume assignment without transferring authority");
+        api.inspect("off"); cleaned(); humansIntact();
+        System.out.println("PASS assignment | human groupmates only, leader control, verbal order, hold, recovery and return");
+    }
+    private static void leaderDown() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        for (boolean dead:new boolean[]{true,false}) {
+            joined(true);
+            obj_id first=fight();
+            advance(1);
+            check(attacks.size()==1 && get(a).facing==first,"leader's active fight established");
+            get(lead).alive=!dead;
+            get(lead).incapacitated=!dead;
+            get(lead).combat=false;
+            peerFights(first);
+            advance(1);
+            check(get(a)!=null && get(a).group==party && get(party).leader==lead && leaves==0 &&
+                attacks.size()==2 && get(a).facing==first,"continue the shared fight while the leader is down");
+            get(first).health=0;
+            obj_id second=spawn("object/mobile/womp_rat.iff",X+8,Z);
+            get(second).attackable=true;
+            get(second).health=get(second).maxHealth=15000;
+            get(peer).intended=second;
+            get(second).combat=true;
+            get(second).target=peer;
+            damage(peer,second,1200);
+            advance(2);
+            check(attacks.size()==3 && get(a).facing==second,"living member's personal damage takes over after the kill");
+            get(lead).alive=true;
+            get(lead).incapacitated=false;
+            obj_id third=fight();
+            damage(peer,second,1800);
+            advance(1);
+            check(ref("enemy")==third && attacks.size()==3,"revived leader takes priority even during cooldown");
+            advance(2);
+            check(attacks.size()==4 && get(a).facing==third && joins==1 && leaves==0,
+                "next legal shot follows the same leader after recovery");
+            api.inspect("off"); cleaned(); humansIntact();
+        }
+        for (String veto:new String[]{"hold","allDown","notFighting","mounted","otherCredit","stale",
+                "denyPeer","denyBot","owned","player","flag","hidden","npcCredit"}) {
+            joined(true);
+            obj_id d=fight();
+            get(d).vars.clear();
+            peerFights(d);
+            damage(peer,d,1000);
+            if ("hold".equals(veto)) hook.cmdAiHoldFire(lead,null,"",0);
+            get(lead).alive=get(lead).combat=false;
+            switch(veto) {
+                case "hold": hook.cmdAiHoldFire(peer,null,"resume",0); break;
+                case "allDown": get(peer).incapacitated=true; break;
+                case "notFighting": get(peer).combat=false; break;
+                case "mounted": vehicle(peer,X+1,Z); break;
+                case "otherCredit":
+                    get(d).vars.clear();
+                    damage(player(77,X,Z),d,1000);
+                    break;
+                case "stale": get(d).vars.put("creditForKills.timestamp",base_class.getGameTime()-10); break;
+                case "denyPeer": get(d).vars.put("deny."+peer,true); break;
+                case "denyBot": get(d).vars.put("deny."+a,true); break;
+                case "owned": get(d).master=lead; break;
+                case "player": get(d).player=true; break;
+                case "flag": get(d).restricted=true; break;
+                case "hidden": get(d).visible=false; break;
+                case "npcCredit": get(d).vars.put("creditForKills.npcDamage",500); break;
+            }
+            advance(3);
+            check(get(a)!=null && get(a).group==party && attacks.isEmpty() && n("shotErrors")==0,
+                "leader-down safety: "+veto);
+            api.inspect("off"); cleaned(); humansIntact();
+        }
+        joined(true);
+        obj_id d=fight();
+        get(d).vars.clear();
+        get(lead).alive=get(lead).combat=false;
+        get(peer).intended=d;
+        advance(1);
+        hook.cmdAiAttack(peer,d,"",0);
+        hook.cmdAiDismiss(peer,null,"",0);
+        advance(2);
+        check(get(a)!=null && get(a).group==party && get(party).leader==lead && ref("ordered")==null &&
+            attacks.isEmpty() && leaves==0,"combat support never transfers command authority");
+        api.inspect("off"); cleaned(); humansIntact();
+        System.out.println("PASS leader down | death and incap, shared fight, peer damage, revived leader, hold and authority");
+    }
+    private static void defensiveThreats() throws Exception {
+        for (String scenario:new String[]{"defend","steady","falling","otherTarget","remote","notFighting",
+                "notAttackable","flag","pet","hold"}) {
+            joined(true);
+            obj_id d=fight();
+            get(d).vars.clear();
+            get(lead).intended=get(peer).intended=null;
+            if ("hold".equals(scenario)) new CrewTravel().cmdAiHoldFire(lead,null,"",0);
+            get(lead).alive=get(lead).combat=false;
+            get(d).target=peer;
+            get(peer).attackable=get(peer).combat=true;
+            get(peer).vars.put("hateList",new obj_id[]{d});
+            get(peer).vars.put("hate",10);
+            get(d).vars.put("hateTarget",peer);
+            switch(scenario) {
+                case "otherTarget": get(d).vars.put("hateTarget",lead); break;
+                case "remote": move(d,X+32,Z); break;
+                case "notFighting": get(d).combat=false; break;
+                case "notAttackable": get(peer).attackable=false; break;
+                case "flag": get(d).restricted=true; break;
+                case "pet": get(d).master=lead; break;
+            }
+            advance(1);
+            check(attacks.isEmpty(),"initial hate sample cannot prove a new threat: "+scenario);
+            get(peer).vars.put("hate","steady".equals(scenario)?10:"falling".equals(scenario)?5:20);
+            advance(1);
+            if ("defend".equals(scenario))
+                check(attacks.size()==1 && get(a).facing==d,"new nearby threat before personal damage");
+            else check(attacks.isEmpty(),"invalid defensive threat: "+scenario);
+            check(get(a)!=null && get(a).group==party && n("shotErrors")==0,"same party after hate checks: "+scenario);
+            api.inspect("off"); cleaned(); humansIntact();
+        }
+        System.out.println("PASS defensive threats | fresh rising hate, active target, range, PvE, hold and stale samples");
+    }
     private static void attackButton() throws Exception {
         CrewTravel hook=new CrewTravel();
         joined(true);
@@ -971,6 +1237,10 @@ final class NativeCrewTest {
         disabledByDefault();
         attackButton();
         assistance();
+        lairTargets();
+        assignments();
+        leaderDown();
+        defensiveThreats();
         recallOrders();
         radioOrders();
         rides();

@@ -134,6 +134,15 @@ public class base_class {
     public static boolean isPlayer(obj_id id) { return exists(id) && get(id).player; }
     public static boolean isPlayerConnected(obj_id id) { return isPlayer(id) && get(id).connected; }
     public static boolean isMob(obj_id id) { return exists(id) && get(id).mob; }
+    public static boolean isTangible(obj_id id) {return exists(id);}
+    public static int getHitpoints(obj_id id) {return get(id).health;}
+    public static int getMaxHitpoints(obj_id id) {return get(id).maxHealth;}
+    public static int pvpGetAlignedFaction(obj_id id) {return get(id).faction;}
+    public static obj_id getObjIdObjVar(obj_id id,String key) {return (obj_id)get(id).objVars.get(key);}
+    public static String getStringObjVar(obj_id id,String key) {return (String)get(id).objVars.get(key);}
+    public static obj_id[] getHateList(obj_id id) {return (obj_id[])get(id).vars.get("hateList");}
+    public static obj_id getHateTarget(obj_id id) {return (obj_id)get(id).vars.get("hateTarget");}
+    public static float getHate(obj_id id,obj_id enemy) {return ((Number)get(id).vars.getOrDefault("hate",0)).floatValue();}
     public static boolean isDead(obj_id id) { return exists(id) && !get(id).alive; }
     public static boolean isIncapacitated(obj_id id) { return exists(id) && get(id).incapacitated; }
     public static obj_id getGroupObject(obj_id id) { return exists(id) ? get(id).group : null; }

@@ -37,9 +37,14 @@ public final class CrewTravel extends script.base_script {
         obj_id v=getMountId(who);
         return isIdValid(v)?v:who;
     }
+    private static boolean present(obj_id p) throws InterruptedException {
+        return valid(p) && isPlayer(p) && isPlayerConnected(p) && !factions.isDeclared(p) && outside(positionOf(p));
+    }
+    private static boolean down(obj_id p) throws InterruptedException {
+        return isDead(p) || isIncapacitated(p);
+    }
     private static boolean eligible(obj_id p,boolean confirmed) throws InterruptedException {
-        return valid(p) && isPlayer(p) && isPlayerConnected(p) && !isDead(p) && !isIncapacitated(p)
-            && !factions.isDeclared(p) && (confirmed || getState(p,STATE_COMBAT)==0) && outside(positionOf(p));
+        return present(p) && !down(p) && (confirmed || getState(p,STATE_COMBAT)==0);
     }
     // The engine decides capacity. A named dispatch may originate outside the rendezvous area.
     private static obj_id[] humans(obj_id a,obj_id leader,boolean joined) throws InterruptedException {
@@ -48,7 +53,9 @@ public final class CrewTravel extends script.base_script {
     private static obj_id[] roster(obj_id a,obj_id leader,boolean joined,boolean remote) throws InterruptedException {
         // The group service can commit a join between ticks, just before the driver starts PvE.
         boolean confirmed=joined && (num(a,"phase")==FOLLOWING || num(a,"phase")==JOINING);
-        if (!eligible(leader,confirmed) || (!remote && !atSite(positionOf(leader)))) return null;
+        // A casualty is still a member, but cannot join, command, drive or be recalled.
+        boolean serving=joined && num(a,"phase")==FOLLOWING;
+        if (!(serving?present(leader):eligible(leader,confirmed)) || (!remote && !atSite(positionOf(leader)))) return null;
         obj_id g=getGroupObject(leader);
         if (!isIdValid(g)) return joined?null:new obj_id[]{leader};
         if (!exists(g) || !leader.equals(getGroupLeaderId(g))) return null;
@@ -66,7 +73,7 @@ public final class CrewTravel extends script.base_script {
                 sawBot=true;
                 continue;
             }
-            if (n>=count || !eligible(member,confirmed) || (!remote && !atSite(positionOf(member)))) return null;
+            if (n>=count || !(serving?present(member):eligible(member,confirmed)) || (!remote && !atSite(positionOf(member)))) return null;
             for (int i=0;i<n;i++) if (member.equals(result[i])) return null;
             result[n++]=member;
             if (leader.equals(member)) sawLeader=true;
@@ -140,7 +147,37 @@ public final class CrewTravel extends script.base_script {
         return button(p,FOLLOW_ORDER);
     }
     public int cmdAiGuard(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        if ("target".equalsIgnoreCase(args==null?"":args.trim())) {
+            obj_id a=crewForCommand();
+            if (isIdValid(a) && authorized(a,p)) assign(a,p,t,true);
+            else if (isPlayer(p)) sendSystemMessage(p,"Only the group leader can assign Rannik.",null);
+            return SCRIPT_OVERRIDE;
+        }
         return button(p,GUARD_ORDER);
+    }
+    // Store the assignment on this companion, never on the human or their party.
+    private static void assign(obj_id a,obj_id p,obj_id explicit,boolean group) throws InterruptedException {
+        obj_id g=getGroupObject(a),target=selected(p);
+        if (isIdValid(explicit) && !explicit.equals(p) && !explicit.equals(target)) {
+            speak(a,g,group,"Target changed. Select one groupmate and try again.");
+            return;
+        }
+        boolean known=false;
+        for (int i=0;i<num(a,"pcCount");i++) if (isIdValid(target) && target.equals(ref(a,"pc"+i))) known=true;
+        float distance=known?getDistance(a,target):-1;
+        if (!known || !eligible(target,true) || isIdValid(getMountId(target)) || isIdValid(getMountId(a))
+            || isIdValid(getMountId(p)) || !(distance>=0 && distance<=24) || !canSee(a,target)) {
+            speak(a,g,group,"Select a living group member on foot within 24 meters.");
+            return;
+        }
+        endCover(a);
+        clearAssist(a);
+        resetMotion(a);
+        put(a,"guard",1);
+        put(a,"buttonAfter",0);
+        link(a,"assigned",target.equals(p)?null:target);
+        speak(a,g,group,(target.equals(p)?"Guarding you.":"Guarding your teammate. Follow brings me back.")
+            +(num(a,"holdFire")==1?" Holding fire.":""));
     }
     public int cmdAiAttack(obj_id p,obj_id t,String args,float time) throws InterruptedException {
         obj_id a=crewForCommand();
@@ -227,6 +264,10 @@ public final class CrewTravel extends script.base_script {
             .replaceAll("[,:.!?\\s]+"," ").trim();
         String body=s.replaceFirst("^(?:(?:hey|hi|hello) )?(?:rannik|rakkin|rakin)(?: |$)","");
         boolean addressed=!body.equals(s);
+        if (addressed && ("guard my target".equals(body) || "protect my target".equals(body))) {
+            assign(a,p,null,group);
+            return;
+        }
         if (!addressed && getCalendarTime()>=num(a,"talkUntil")) return;
         int order=intent(body);
         if (order==ATTACK) {
@@ -251,6 +292,7 @@ public final class CrewTravel extends script.base_script {
             sendSystemMessage(human,"[AI] Rannik - "+line,null);
     }
     private static void decide(obj_id a,obj_id p,int order,boolean group,boolean button) throws InterruptedException {
+        endCover(a);
         String line;
         int now=getCalendarTime();
         // De-duplicate a repeated click, never a different order or changed status.
@@ -270,10 +312,12 @@ public final class CrewTravel extends script.base_script {
                 line=recall(a,p);
                 break;
             case FOLLOW_ORDER:
+                link(a,"assigned",null);
                 put(a,"guard",0);
                 line=alt?"On your six.":"OK. I'll give you some room.";
                 break;
             case GUARD_ORDER:
+                link(a,"assigned",null);
                 put(a,"guard",1);
                 line=(alt?"Staying close.":"Roger. Close escort.")+(isIdValid(ref(a,"ordered"))?" Target locked.":
                     num(a,"holdFire")==1?" Holding fire.":" Use Attack to send me in.");
@@ -291,7 +335,8 @@ public final class CrewTravel extends script.base_script {
             case STATUS_ORDER:
                 int seat=passengerSeat(a,getMountId(a));
                 line=(seat>0?"Passenger seat "+seat+". Weapons safe.":
-                    (num(a,"guard")==1?"Close guard. ":"Following. ")+assistStatus(a)+" Attacks: "+num(a,"shots")+".");
+                    (isIdValid(ref(a,"assigned"))?"Assigned to a teammate. ":num(a,"guard")==1?"Close guard. ":"Following. ")
+                    +assistStatus(a)+" Attacks: "+num(a,"shots")+".");
                 break;
             case DISMISS_ORDER:
                 // Recipients must be checked while still in the confirmed party.
@@ -379,6 +424,8 @@ public final class CrewTravel extends script.base_script {
                     put(a,"off",1);
                     return true;
                 }
+                endCover(a);
+                link(a,"assigned",null);
                 for (int i=0;i<num(a,"pcCount");i++) link(a,"pc"+i,null);
                 link(a,"leader",null);
                 link(a,"group",null);
@@ -427,7 +474,7 @@ public final class CrewTravel extends script.base_script {
             return queueCommand(a,JOIN,leader,"",COMMAND_PRIORITY_DEFAULT);
         }
         if (phase==JOINING && !isIdValid(g)) return now<num(a,"deadline") && eligible(leader,false);
-        if (!isIdValid(g) || !sameGroup(a,g) || !eligible(leader,true) || !g.equals(getGroupObject(leader))) return false;
+        if (!isIdValid(g) || !sameGroup(a,g) || !present(leader) || !g.equals(getGroupObject(leader))) return false;
         obj_id[] members=humans(a,leader,true);
         if (!sameRoster(a,members)) return false;
         if (phase==JOINING) {
@@ -533,6 +580,7 @@ public final class CrewTravel extends script.base_script {
         link(a,"ordered",null);
         put(a,"orderEnd",0);
         link(a,"enemy",null);
+        link(a,"shooter",null);
         put(a,"lastDamage",0);
         put(a,"assistUntil",0);
         put(a,"assistState",0);
@@ -548,6 +596,8 @@ public final class CrewTravel extends script.base_script {
             case 6: return "The cannon couldn't fire. Still following.";
             case 7: return "Attacking your marked target.";
             case 8: return "Target marked. Waiting on cooldown.";
+            case 9: return "Leader down. Covering a group member.";
+            case 10: return "Leader down. Standing by for the group.";
             default: return num(a,"combatWait")==1?"No active PvE target. Still following.":"PvE assist ready.";
         }
     }
@@ -555,12 +605,41 @@ public final class CrewTravel extends script.base_script {
         obj_id target=getIntendedTarget(leader);
         return isIdValid(target)?target:getTarget(leader);
     }
-    // Shared by autonomous assist and the explicit order. No target search, retargeting
-    // or attacks on another player's behalf without both engine permission checks.
-    private static String veto(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
-        if (!valid(npc)) return "Select a living creature or NPC.";
-        if (!Skynet.independentNpc(npc) || !outside(npc) || a.equals(npc))
-            return "I only engage independent outdoor NPCs.";
+    // Lairs are destructible tangibles. Never run creature health, group or pet calls
+    // on them. The visible object and the actual spawner must point to one another.
+    private static boolean neutral(obj_id o) throws InterruptedException {
+        obj_id owner=getOwner(o);
+        return (!isIdValid(owner) || o.equals(owner)) && pvpGetAlignedFaction(o)==0
+            && !hasObjVar(o,"faction") && !utils.hasScriptVar(o,combat.DAMAGE_REDIRECT);
+    }
+    private static boolean lair(obj_id o,obj_id fighter) throws InterruptedException {
+        String template=getTemplateName(o);
+        String root="object/tangible/lair/base/";
+        if (template==null || !template.startsWith(root) || !template.endsWith(".iff")
+            || !isTangible(o) || !hasScript(o,"systems.npc_lair.lair_destruct")
+            || !hasScript(o,"systems.combat.credit_for_kills") || !hasObjVar(o,"poi.baseObject")
+            || hasObjVar(o,"lairDestroyed") || isDisabled(o) || isInvulnerable(o)
+            || getHitpoints(o)<=0 || getMaxHitpoints(o)<=0 || !neutral(o)) return false;
+        obj_id base=getObjIdObjVar(o,"poi.baseObject");
+        if (!valid(base) || !"object/tangible/lair/npc_lair.iff".equals(getTemplateName(base))
+            || !hasScript(base,"systems.npc_lair.npc_lair") || !neutral(base)
+            || !hasObjVar(base,"npc_lair.target") || !o.equals(getObjIdObjVar(base,"npc_lair.target"))
+            || !hasObjVar(base,"spawning.target") || !template.equals(getStringObjVar(base,"spawning.target"))) return false;
+        if (hasObjVar(base,"objMission") || hasObjVar(base,"objMissionHolder") || hasObjVar(base,"objDestroyer")) {
+            if (!hasObjVar(base,"objMission") || !hasObjVar(base,"objMissionHolder") || !hasObjVar(base,"objDestroyer")
+                || !fighter.equals(getObjIdObjVar(base,"objMissionHolder"))
+                || !fighter.equals(getObjIdObjVar(base,"objDestroyer"))) return false;
+        }
+        String name=template.substring(root.length());
+        if (name.startsWith("objective_"))
+            return hasObjVar(base,"npc_lair.isNotCreatureLair") && !hasObjVar(o,"npc_lair.isCreatureLair")
+                && (name.equals("objective_power_generator.iff") || name.equals("objective_power_node.iff")
+                    || name.equals("objective_power_transformer.iff"));
+        return !name.contains("/") && !hasObjVar(base,"npc_lair.isNotCreatureLair")
+            && hasObjVar(base,"npc_lair.isCreatureLair") && hasObjVar(o,"npc_lair.isCreatureLair");
+    }
+    private static String creatureVeto(obj_id npc) throws InterruptedException {
+        if (!Skynet.independentNpc(npc)) return "I only engage independent outdoor NPCs.";
         if (isDead(npc) || isIncapacitated(npc) || isInvulnerable(npc) || getHealth(npc)<=0)
             return "That target is down or protected.";
         obj_id owner=getOwner(npc);
@@ -570,6 +649,15 @@ public final class CrewTravel extends script.base_script {
         if (ai_lib.getDifficultyClass(npc)==ai_lib.DIFFICULTY_BOSS ||
             utils.hasScriptVar(npc,combat.DAMAGE_REDIRECT) || buff.hasBuff(npc,"bm_shield_master_player"))
             return "Boss or protected target. Holding fire.";
+        return null;
+    }
+    // The same engine permissions apply to every shot, including a standing order.
+    private static String veto(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
+        if (!valid(npc) || !outside(npc) || a.equals(npc) || isPlayer(npc)) return "Select a creature, NPC or active nest.";
+        if (isMob(npc)) {
+            String reason=creatureVeto(npc);
+            if (reason!=null) return reason;
+        } else if (!lair(npc,leader)) return "I only attack neutral PvE nests and camp power targets.";
         if (!pvpCanAttack(leader,npc)) return "You can't attack that target.";
         if (!pvpCanAttack(a,npc)) return "I'm not allowed to attack that target.";
         if (pvpWouldAttackCauseAlignedEnemyFlag(a,npc) || pvpWouldAttackCauseAlignedEnemyFlag(leader,npc))
@@ -589,6 +677,7 @@ public final class CrewTravel extends script.base_script {
         put(a,"shotErrors",num(a,"shotErrors")+1);
     }
     private static void attackOrder(obj_id a,obj_id leader,obj_id target,boolean group) throws InterruptedException {
+        endCover(a);
         put(a,"buttonAfter",0);
         String reply;
         try {
@@ -646,27 +735,18 @@ public final class CrewTravel extends script.base_script {
             return;
         }
         obj_id npc=selected(leader);
-        obj_id gun=getCurrentWeapon(leader);
-        if (!valid(gun) || veto(a,leader,npc)!=null) { clearAssist(a); return; }
-        // The NPC's combat list tracks pet and weapon damage separately. A stale
-        // flag, merely targeting, or a pet putting its owner on hate is insufficient.
-        // Damage can be recorded before NPC aggro or without hate for an ignored GM.
-        String kind=xp.getWeaponXpType(getWeaponType(gun));
-        if (kind==null || kind.isEmpty() || xp.PET_DAMAGE.equals(kind) || xp.CREATUREHANDLER.equals(kind)) {
-            clearAssist(a);
-            return;
-        }
+        if (veto(a,leader,npc)!=null) { clearAssist(a); return; }
+        int dealt=weaponDamage(leader,npc);
+        if (dealt<0) { clearAssist(a); return; }
         int now=getCalendarTime();
-        int dealt=utils.getIntScriptVar(npc,xp.VAR_ATTACKER_LIST+"."+leader+".xp."+kind);
-        boolean same=npc.equals(ref(a,"enemy"));
+        boolean same=npc.equals(ref(a,"enemy")) && leader.equals(ref(a,"shooter"));
         int previous=same?num(a,"lastDamage"):0;
         if (!same || dealt<previous) {
             clearAssist(a);
             link(a,"enemy",npc);
+            link(a,"shooter",leader);
         }
-        int age=getGameTime()-utils.getIntScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP);
-        if (dealt>previous && (same || (age>=0 && age<=4 && utils.hasScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP))))
-            put(a,"assistUntil",now+4);
+        if (dealt>previous && (same || newFight(npc))) put(a,"assistUntil",now+4);
         put(a,"lastDamage",dealt);
         put(a,"assistState",0);
         if (dealt<=0 || now>=num(a,"assistUntil")) return;
@@ -674,15 +754,147 @@ public final class CrewTravel extends script.base_script {
             put(a,"assistState",3);
             return;
         }
+        supportingFire(a,npc,false);
+    }
+    private static int weaponDamage(obj_id fighter,obj_id npc) throws InterruptedException {
+        obj_id gun=getCurrentWeapon(fighter);
+        if (!valid(gun)) return -1;
+        // The NPC's combat list tracks pet and weapon damage separately. A stale
+        // flag, merely targeting, or a pet putting its owner on hate is insufficient.
+        // Damage can be recorded before NPC aggro or without hate for an ignored GM.
+        String kind=xp.getWeaponXpType(getWeaponType(gun));
+        if (kind==null || kind.isEmpty() || xp.PET_DAMAGE.equals(kind) || xp.CREATUREHANDLER.equals(kind)) return -1;
+        return utils.getIntScriptVar(npc,xp.VAR_ATTACKER_LIST+"."+fighter+".xp."+kind);
+    }
+    private static boolean newFight(obj_id npc) throws InterruptedException {
+        int age=getGameTime()-utils.getIntScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP);
+        return age>=0 && age<=4 && utils.hasScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP);
+    }
+    private static void supportingFire(obj_id a,obj_id npc,boolean defending) throws InterruptedException {
         // The stock XP system can withhold rewards above 65% NPC contribution.
         // Pause before taking another shot once NPCs have done half the damage.
         int tally=utils.getIntScriptVar(npc,xp.VAR_DAMAGE_TALLY), bots=utils.getIntScriptVar(npc,xp.VAR_NPC_DAMAGE);
-        if (tally<=0 || bots<0 || 2L*bots>=tally) { put(a,"assistState",2); return; }
+        // A proven incoming attack may precede the first return shot.
+        if (bots<0 || tally<0 || (tally==0?(!defending || bots!=0):2L*bots>=tally)) {
+            put(a,"assistState",2);
+            return;
+        }
         int result=crewShot(a,npc);
-        put(a,"assistState",result==-2?5:result<0?6:1);
+        put(a,"assistState",result==-2?5:result<0?6:num(a,"cover")==1?9:1);
         if (result>0) put(a,"shots",num(a,"shots")+1);
     }
+    // Combat support belongs to this bot. It never changes party leadership, the
+    // command issuer or the saved membership list. Clear all samples on recovery.
+    private static void endCover(obj_id a) throws InterruptedException {
+        if (num(a,"cover")==0) return;
+        put(a,"cover",0);
+        link(a,"support",null);
+        link(a,"finish",null);
+        for (int i=0;i<num(a,"pcCount");i++) {
+            link(a,"focus"+i,null);
+            for (int j=0;j<4;j++) link(a,"threat"+i+"_"+j,null);
+        }
+        clearAssist(a);
+        resetMotion(a);
+    }
+    private static boolean rising(obj_id a,String key,obj_id target,int value,boolean fresh) throws InterruptedException {
+        int now=getCalendarTime();
+        boolean same=target.equals(ref(a,key)) && now-num(a,key+"At")<=2;
+        int last=same?num(a,key+"Value"):0;
+        int until=same && value>=last?num(a,key+"Until"):0;
+        if (value>last && (same || fresh)) until=now+4;
+        link(a,key,target);
+        put(a,key+"At",now);
+        put(a,key+"Value",value);
+        put(a,key+"Until",until);
+        return value>0 && now<until;
+    }
+    private static obj_id threat(obj_id a,obj_id p,String key) throws InterruptedException {
+        // Only an incoming attack on this survivor. Never scan the surrounding mobs.
+        obj_id[] enemies=getHateList(p);
+        int seen=0;
+        if (enemies!=null) for (int i=0;i<enemies.length && i<32 && seen<4;i++) {
+            obj_id n=enemies[i];
+            if (!valid(n) || !isMob(n) || isPlayer(n) || getState(n,STATE_COMBAT)==0
+                || !p.equals(getHateTarget(n)) || veto(a,p,n)!=null || !pvpCanAttack(n,p)
+                || reach(a,p,n)!=null || getDistance(a,n)>24) continue;
+            float hate=getHate(p,n);
+            if (!(hate>0) || !Float.isFinite(hate)) continue;
+            // For positive finite floats this encoding preserves order and fractional increases.
+            if (rising(a,key+"_"+seen++,n,Float.floatToIntBits(hate),false)) return n;
+        }
+        return null;
+    }
+    private static void cover(obj_id a) throws InterruptedException {
+        int now=getCalendarTime();
+        if (num(a,"cover")==0) {
+            put(a,"cover",1);
+            // A previously active fight may continue for at most one normal order.
+            if (num(a,"holdFire")==0 && num(a,"assistState")==1 && now<num(a,"assistUntil")) {
+                link(a,"finish",ref(a,"enemy"));
+                put(a,"finishEnd",now+30);
+            }
+            link(a,"enemy",null);
+            put(a,"assistUntil",0);
+        }
+        obj_id supporter=null,priority=null,attacker=null,victim=null;
+        obj_id finish=ref(a,"finish"),ordered=ref(a,"ordered");
+        obj_id current=isIdValid(ordered)?ordered:finish;
+        if (!isIdValid(ordered) && now>=num(a,"finishEnd")) current=null;
+        obj_id continuing=null,anchor=null;
+        float near=Float.MAX_VALUE;
+        for (int i=0;i<num(a,"pcCount");i++) {
+            obj_id p=ref(a,"pc"+i);
+            String focus="focus"+i,danger="threat"+i;
+            float distance=getDistance(a,p);
+            if (down(p) || isIdValid(getMountId(p)) || getState(p,STATE_COMBAT)==0
+                || !(distance>=0 && distance<=24) || !canSee(a,p)) {
+                link(a,focus,null);
+                continue;
+            }
+            if (distance<near) { anchor=p; near=distance; }
+            if (continuing==null && isIdValid(current) && veto(a,p,current)==null && reach(a,p,current)==null)
+                continuing=p;
+            if (num(a,"holdFire")!=0 || distance>12) continue;
+            obj_id n=selected(p);
+            if (veto(a,p,n)==null && reach(a,p,n)==null) {
+                int dealt=weaponDamage(p,n);
+                if (rising(a,focus,n,dealt,newFight(n)) && (priority==null || p.equals(ref(a,"assigned")))) {
+                    priority=n;
+                    supporter=p;
+                }
+            } else link(a,focus,null);
+            if (priority==null && attacker==null && continuing==null) {
+                attacker=threat(a,p,danger);
+                if (attacker!=null) victim=p;
+            }
+        }
+        obj_id assisting=continuing!=null?continuing:supporter!=null?supporter:victim!=null?victim:anchor;
+        link(a,"support",assisting);
+        if (assisting==null) {
+            // Wipe, or no nearby survivor currently fighting. Wait for recovery.
+            clearAssist(a);
+            link(a,"finish",null);
+            resetMotion(a);
+            put(a,"assistState",10);
+            return;
+        }
+        formation(a,assisting,num(a,"guard")==1?2.5f:4f);
+        if (num(a,"off")!=0 || num(a,"heavy")!=1 || !outside(a) || isIdValid(getMountId(a))) return;
+        if (continuing!=null && isIdValid(ordered)) {
+            orderedFire(a,continuing,ordered,false);
+            return;
+        }
+        if (continuing==null) { link(a,"finish",null); clearAssist(a); }
+        if (num(a,"holdFire")!=0) return;
+        if (continuing!=null) supportingFire(a,current,false);
+        else if (priority!=null) supportingFire(a,priority,false);
+        else if (attacker!=null) supportingFire(a,attacker,true);
+        else put(a,"assistState",10);
+    }
     private static boolean travel(obj_id a,obj_id g,obj_id leader,obj_id[] members) throws InterruptedException {
+        boolean casualty=down(leader);
+        if (!casualty) endCover(a);
         obj_id first=getMountId(leader), current=getMountId(a);
         if (isIdValid(first)) {
             location park=getLocation(first);
@@ -699,12 +911,19 @@ public final class CrewTravel extends script.base_script {
             clearAssist(a);
             obj_id driver=ref(a,"driver");
             // The vehicles only need to be close when selecting a seat, not while driving.
-            if (current.equals(ref(a,"vehicle")) && passengerSeat(a,current)>0 && activeRide(current,first)
+            if (!casualty && current.equals(ref(a,"vehicle")) && passengerSeat(a,current)>0 && activeRide(current,first)
                 && eligible(driver,true) && driver.equals(getRiderId(current)) && driver.equals(getObjectInSlot(current,"rider"))
                 && current.equals(getMountId(driver)) && g.equals(getGroupObject(driver))
                 && vehicle.mountPermissionCheck(current,a,false)) return true;
         }
         if ((isIdValid(current) || isIdValid(ref(a,"vehicle"))) && !leaveSeat(a)) return true;
+        if (casualty) {
+            clearWait(a);
+            if (backingOff(a)) return true;
+            try { cover(a); }
+            catch (RuntimeException | LinkageError failure) { trouble(a); }
+            return true;
+        }
         if (waiting || !isIdValid(first)) clearWait(a);
         else if (getCalendarTime()>=num(a,"nextBoard")) {
             String issue=board(a,g,leader,first,first);
@@ -712,7 +931,7 @@ public final class CrewTravel extends script.base_script {
             for (obj_id p:members) {
                 if (num(a,"off")!=0) return false;
                 obj_id v=getMountId(p);
-                if (isIdValid(v) && !first.equals(v) && p.equals(getRiderId(v)) && board(a,g,leader,v,first)==null) {
+                if (!down(p) && isIdValid(v) && !first.equals(v) && p.equals(getRiderId(v)) && board(a,g,leader,v,first)==null) {
                     clearAssist(a);
                     return true;
                 }
@@ -720,15 +939,25 @@ public final class CrewTravel extends script.base_script {
             blocked(a,leader,issue);
         }
         if (num(a,"off")!=0 || isIdValid(getMountId(a))) return false;
-        formation(a,positionOf(leader),isIdValid(first)?2.0f:num(a,"guard")==1?2.5f:4.0f);
+        // Vehicle travel and explicit orders still belong to the leader. A downed
+        // or mounted assignment pauses until that teammate can fight on foot again.
+        obj_id assigned=ref(a,"assigned");
+        obj_id escort=!isIdValid(first) && isIdValid(assigned) && eligible(assigned,true)
+            && !isIdValid(getMountId(assigned)) && num(a,"orderEnd")==0 ? assigned : leader;
+        formation(a,positionOf(escort),isIdValid(first)?2.0f:num(a,"guard")==1?2.5f:4.0f);
         if (num(a,"off")==0 && (waiting || num(a,"orderEnd")!=0 || isIdValid(ref(a,"enemy")))) {
-            if (getCalendarTime()<num(a,"retryShot")) { put(a,"assistState",4); return true; }
-            try { assist(a,leader); }
+            if (backingOff(a)) return true;
+            try { assist(a,escort); }
             catch (RuntimeException | LinkageError failure) {
                 // A bad engine binding must fail closed without dissolving the party.
                 trouble(a);
             }
         }
+        return true;
+    }
+    private static boolean backingOff(obj_id a) throws InterruptedException {
+        if (getCalendarTime()>=num(a,"retryShot")) return false;
+        put(a,"assistState",4);
         return true;
     }
     private static float distToLeader(obj_id a,obj_id leader) throws InterruptedException {
