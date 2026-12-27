@@ -12,8 +12,9 @@ Build individual features in your own SWG Source environment. Start with [the it
 | [Vehicles](vehicles/) | Five ground vehicles with editable meshes, templates and table fragments | Supply rigs and materials. [Four further variants](contents/vehicles-extra.json) are references only |
 | [Buildings](buildings/) | Five player structures, scripts and [updated stairs, terminal placement and cantina geometry](buildings/finishes/) | Integrate the floors, portals, fixtures, doors and housing tables |
 | [Stair study](stairs/) | Stair profiles and smooth collision geometry | Test movement and clearance in your engine |
+| [Client updates](fixes/) | Final's running animation fix and Old Flurry's graphics, options and space flight updates | Start with the original client bundle and follow the tests in each folder |
 | [Optional source fixes](fixes/) | Five independent patches | Check each against your own branch |
-| [Rannik](rannik/) | **Experimental** Commando, travel and group tests | Opt-in development project. Players confirmed skiff boarding. Single-target PvE assist awaits gameplay testing. |
+| [Rannik](rannik/) | **Experimental** Commando, travel and group tests | Players confirmed skiff boarding and creature assistance. Test the updated Attack and recovery behavior on a private server. |
 
 The [playable Ewok](https://github.com/edgewoodnm/swg-source-playable-ewok) and [Razor Crest passenger ship](https://github.com/edgewoodnm/razor-crest-pob) have separate projects. Mission terminals, shop inventories, pricing, custom instances, encounters and world populations stay outside this collection. Each server chooses how to grant or sell the items.
 

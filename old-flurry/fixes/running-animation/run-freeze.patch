@@ -1,0 +1,22 @@
+--- a/src/engine/client/library/clientSkeletalAnimation/src/shared/controller/TrackAnimationController_Track.cpp
++++ b/src/engine/client/library/clientSkeletalAnimation/src/shared/controller/TrackAnimationController_Track.cpp
+@@ -29,9 +29,6 @@
+ 
+ namespace TrackAnimationControllerTrackNamespace
+ {
+-	// Min time to apply to animations, used during looped animation processing.
+-	float const cs_minTimeToApply = 0.005f;
+-
+ 	// We should not apply more than 3 animations per frame.  If so, it is a bug
+ 	// and could cause an infinite loop.
+ 	int const cs_maxAnimationUpdatesPerFrame = 4;
+@@ -192,7 +189,8 @@
+ 				m_currentAnimation = replacementAnimation; // This can set the animation to null.
+ 
+ 			}
+-			else if (deltaTime >= cs_minTimeToApply)
++			// Any positive remainder signals cycle end, even on frames shorter than 5 ms.
++			else if (deltaTime > 0.0f)
+ 			{
+ 				// Animation finished the current cycle.  Either loop or feed next entry in the queue.
+ 				if (terminateAtEndOfLoop)

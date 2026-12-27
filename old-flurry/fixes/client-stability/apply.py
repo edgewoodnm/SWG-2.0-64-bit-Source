@@ -1,0 +1,72 @@
+"""Prepare an offline overlay for a separately obtained Windows x64 source tree."""
+import argparse
+from hashlib import sha256
+from pathlib import Path
+import subprocess
+
+from edits import BASE, HEADERS, HERE, UNITS
+
+
+def verify(path, data, expected):
+    if sha256(data).hexdigest() != expected:
+        raise ValueError(f"{path} differs from the expected source or edit. Stop and review.")
+    return data
+
+
+def patch(path, data, spec):
+    old, new, changes = spec
+    src = verify(path, data.replace(b"\r\n", b"\n"), old)
+    offsets = [0]
+    for line in src.split(b"\n"):
+        offsets.append(offsets[-1] + len(line) + 1)
+    result = bytearray()
+    start = 0
+    for line, column, remove, text in changes:
+        position = offsets[line - 1] + column
+        if not (1 <= line < len(offsets) and column >= 0 and remove >= 0
+                and start <= position < offsets[line] and position + remove <= len(src)):
+            raise ValueError(f"Invalid span in {path} at line {line}")
+        result.extend(src[start:position])
+        result.extend(text.encode("ascii"))
+        start = position + remove
+    result.extend(src[start:])
+    return verify(path, bytes(result), new)
+
+
+def overlay(root, from_git=False):
+    files = {}
+    for path, spec in UNITS.items():
+        if from_git:
+            data = subprocess.check_output(["git", "-C", str(root), "show", BASE + ":" + path])
+        else:
+            data = (root / path).read_bytes()
+        files[path] = patch(path, data, spec)
+    for path, digest in HEADERS.items():
+        data = (HERE / Path(path).name).read_bytes().replace(b"\r\n", b"\n")
+        files[path] = verify(path, data, digest)
+    return files
+
+
+def write_new(folder, files):
+    folder.mkdir()
+    for path, data in files.items():
+        dest = folder / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with dest.open("xb") as f:
+            f.write(data)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Root containing src/")
+    parser.add_argument("--git", action="store_true", help="Read the pinned local commit instead of files")
+    parser.add_argument("--out", type=Path, help="Write to a new directory, otherwise check only")
+    args = parser.parse_args()
+    files = overlay(args.source, args.git)
+    if args.out:
+        write_new(args.out, files)
+    print(f"Verified {len(UNITS)} source files and {len(HEADERS)} new headers.")
+
+
+if __name__ == "__main__":
+    main()

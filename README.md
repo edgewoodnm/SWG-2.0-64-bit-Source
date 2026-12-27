@@ -7,6 +7,17 @@ SWG Source project, released for the community to use, learn from and build on.
 
 Created by **Malakai (Final)**. Built with Claude.
 
+### Client updates
+
+The [original client](client/) stays at Final's published baseline. Apply the following updates to your own source checkout before building.
+
+| Update | What it changes | Credit |
+| --- | --- | --- |
+| [Ground running at high frame rates](old-flurry/fixes/running-animation/) | Keeps the animation cycling on frames shorter than 5 ms | Malakai (Final) for the fix, Old Flurry for the port and regression test |
+| [Graphics, space flight and settings](old-flurry/fixes/client-stability/) | Restores saved renderer choices, adjusts manual flight timing and preserves options across game windows | Old Flurry |
+
+Each folder includes integration instructions and tests. The [experimental Rannik server project](old-flurry/rannik/) is separate.
+
 ---
 
 ## What's in it
@@ -130,7 +141,8 @@ templates are registered. Add the config settings from `SERVER_CONFIG.md` and re
 
 ## Credits
 
-- **Malakai (Final)**: creator of SWG 2.0 64-bit.
+- **Malakai (Final)** created SWG 2.0 64-bit and supplied the high-frame-rate ground animation fix.
+- **Old Flurry** maintains the community updates, including client integration, regression tests, graphics preferences, space flight timing and experimental server projects.
 - The **SWG Source** project and its contributors, for the client-tools and swg-main code
   this is built on.
 - Built with Claude (Anthropic).
