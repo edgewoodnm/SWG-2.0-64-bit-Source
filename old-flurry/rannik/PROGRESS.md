@@ -4,6 +4,12 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### Player-called skiffs
+
+The server and the driver's chat both reported `vehicle script missing` while Rannik stood beneath a skiff. Our simulated vehicles always carried a pet script. Correcting the fixture to use the control device's vehicle marker reproduced the failed seat check. The passenger check now recognizes the same two mount identities as the player command. Both paths still require the correct group, an eligible driver and control device, permission and an available passenger seat.
+
+The portable suite passed 2,815 assertions, including rejection of an unmarked skiff and a missing training flag. The updated class loaded on the development server and a fresh trial started.
+
 ### Passenger recovery and combat timing
 
 The old party check could end the trial when a teammate entered combat. A second failure reproduced offline when a blocked route to the vehicle made Rannik give up after three movement checks. The crew now waits five seconds and retries the path while continuing to check seats. Confirmed membership also survives a fight that begins between the native join and the next script tick. The same invitation, roster, PvP and distance checks still apply.

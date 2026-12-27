@@ -43,6 +43,7 @@ Pass one lowercase action to `inspect`. These are staff actions, not player chat
 
 ### Passenger and PvE checks
 
+* Call a skiff through a player's own control device. On the reference server this sets `vehicularTestBed` on the vehicle and `ai.pet.trainedMount` on its device. The vehicle can lack the `ai.pet` script. Verify that an unmarked vehicle without that script still fails, as does a marked vehicle without the required mount training.
 * Before inviting, test a nonlethal ground impact nearby. An idle combat flag should temporarily prevent acceptance without removing the actor. Wait for combat to clear, then invite the same actor. Check `last` if he disappears.
 * Block the route to a parked skiff for at least 18 seconds. After three stalled movement checks the companion should pause for five seconds, then retry on foot. Bring a permitted vehicle into range during the pause. Rannik should still check its passenger seats each tick.
 * Start a short PvE fight immediately after the roster shows Rannik. He should pause travel and retain his group. An invitation that has yet to reach the group service still requires an idle party. PvP, a changed roster or leaving the trial area can still end the trial.

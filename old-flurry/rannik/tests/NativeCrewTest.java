@@ -202,6 +202,29 @@ final class NativeCrewTest {
     }
     private static void guards() throws Exception {
         joined(false);
+        obj_id parked=vehicle(lead,X+4,Z);
+        check(!get(parked).scripts.contains("ai.pet") && get(parked).objVars.containsKey("vehicularTestBed"),
+            "a called skiff uses the vehicle marker without a pet script");
+        get(parked).objVars.remove("vehicularTestBed");
+        advance(5);
+        check(mounts==0 && api.inspect("status").contains("vehicle script missing"),
+            "a vehicle with neither mount identity is refused");
+        get(parked).objVars.put("vehicularTestBed",1);
+        get(get(parked).control).objVars.remove("ai.pet.trainedMount");
+        advance(2);
+        check(mounts==0 && api.inspect("status").contains("mount eligibility denied"),
+            "vehicle marker never bypasses control device eligibility");
+        get(get(parked).control).objVars.put("ai.pet.trainedMount",1);
+        advance(2);
+        passenger(parked,lead);
+        check(mounts==1 && leaves==0,"called skiff seats the passenger and retains the human driver");
+        driverExit(parked);
+        advance(2);
+        check(get(a).group==party && get(a).mount==null,"driver exit restores foot follow");
+        api.inspect("off");
+        cleaned();
+
+        joined(false);
         obj_id skiff=vehicle(lead,X,Z);
         get(lead).inWorld=false;
         get(lead).container=skiff;

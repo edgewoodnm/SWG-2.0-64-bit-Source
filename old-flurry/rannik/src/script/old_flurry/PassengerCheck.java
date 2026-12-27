@@ -41,7 +41,8 @@ public final class PassengerCheck {
         if (!isInWorldCell(bot) || !isInWorldCell(mount) || !getMountsEnabled() || !getMountsMultiSeaterEnabled()
             || pet_lib.isInRestrictedScene(bot)) return "mounts restricted here";
         if (!canSee(bot,mount)) return "no line of sight";
-        if (!hasScript(mount,"ai.pet")) return "vehicle script missing";
+        // Match the player mount command. A control-device vehicle carries a marker instead of a pet script.
+        if (!hasObjVar(mount,"vehicularTestBed") && !hasScript(mount,"ai.pet")) return "vehicle script missing";
         if (isDisabled(mount)) return "vehicle disabled";
         if (!doesMountHaveRoom(mount)) return "no passenger space";
         if (!vehicle.mountPermissionCheck(mount,bot,false)) return "passenger permission denied";

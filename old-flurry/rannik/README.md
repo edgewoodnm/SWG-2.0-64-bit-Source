@@ -2,7 +2,7 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Work in progress.** An invitation succeeded on a development server. In the skiff test the NPC stayed on the ground below the vehicle. The revised seat checks still need proof in game. Crew combat is on hold. Rannik does not attack for a player group.
+**Work in progress.** Group invitations and following on foot worked on a development server. The first skiff attempt failed because Rannik required a pet script on a player-called vehicle. The revised check accepts the vehicle marker and preserves passenger permissions. A player-driven ride still needs confirmation. Rannik does not attack for a player group.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 

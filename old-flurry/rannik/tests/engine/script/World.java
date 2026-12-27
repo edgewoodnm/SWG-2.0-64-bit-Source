@@ -214,7 +214,9 @@ public final class World {
         if (!base_class.isPlayer(driver) || get(driver).mount!=null) throw new AssertionError("driver unavailable");
         obj_id v=spawn("object/mobile/vehicle/landspeeder_lava_skiff.iff",x,z);
         Entity ride=get(v);
-        ride.scripts.add("ai.pet");
+        // Player control devices create a vehicle with this marker, not an ai.pet script.
+        ride.objVars.put("vehicularTestBed",1);
+        ride.objVars.put("ai.pet.trainedMount",1);
         ride.scripts.add("systems.vehicle_system.vehicle_base");
         ride.room=true; ride.driver=ride.master=driver;
         ride.control=spawn("object/intangible/vehicle/landspeeder_lava_skiff_pcd.iff",x,z);
