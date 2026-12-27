@@ -43,8 +43,20 @@ def inputs():
             assets.TAB: stf, assets.NAMES: stf, assets.HELP: stf}
 
 
+def seven():
+    prior = inputs()
+    prior[assets.TABLE] = ai_rows._append(prior[assets.TABLE],ai_rows.PREVIOUS)
+    prior[assets.SKILL] = assets.add_tab(prior[assets.SKILL])
+    prior[assets.STYLES] = assets.add_styles(prior[assets.STYLES],ai_rows.PREVIOUS)
+    for path, fields in assets.STRINGS.items():
+        prior[path] = assets.append_strings(prior[path],{k:v for k,v in fields.items() if k != "aiattack"})
+    for name in ai_rows.PREVIOUS:
+        prior["texture/" + assets.SOURCES[name] + ".dds"] = assets.ai_icon.encode(assets.ai_icon.draw(name))
+    return prior
+
+
 class Assets(unittest.TestCase):
-    def test_all_seven_commands(self):
+    def test_all_eight_commands(self):
         prior = inputs()
         merged = assets.patch(prior)
         self.assertEqual(set(merged), assets.INPUTS | assets.TEXTURES)
@@ -59,7 +71,7 @@ class Assets(unittest.TestCase):
         self.assertIn(b"localName='[@ui_command:command_tab_ai]'", merged[assets.SKILL])
         ground, space = merged[assets.STYLES].split(b"<Namespace Name='space'>")
         self.assertEqual(space, prior[assets.STYLES].split(b"<Namespace Name='space'>")[1])
-        self.assertEqual(len({merged[k] for k in assets.TEXTURES}), 7)
+        self.assertEqual(len({merged[k] for k in assets.TEXTURES}), 8)
         for command, icon in assets.SOURCES.items():
             style = f"Name='{command.lower()}' Source='{icon}' SourceRect='0,0,64,64'"
             self.assertEqual(ground.count(style.encode("ascii")), 1)
@@ -69,6 +81,32 @@ class Assets(unittest.TestCase):
                 self.assertEqual((image.size, image.mode), ((64, 64), "RGBA"))
                 self.assertEqual(image.getchannel("A").getextrema(), (0, 255))
         self.assertEqual(prior, inputs())
+
+    def test_attack_upgrade_is_minimal(self):
+        prior = seven()
+        new = assets.patch(prior)
+        self.assertEqual(set(new), {assets.TABLE, assets.STYLES, assets.NAMES,
+                                    assets.HELP, "texture/ui_of_aiattack.dds"})
+        self.assertEqual(prior | new, assets.patch(inputs()))
+        self.assertEqual(strings(new[assets.NAMES])[1]["aiattack"][2], "Attack")
+        self.assertIn("No PvP",strings(new[assets.HELP])[1]["aiattack"][2])
+        self.assertIn(b"cmdAiAttack\0",new[assets.TABLE])
+        style = b"<ImageStyle Name='aiattack' Source='ui_of_aiattack' SourceRect='0,0,64,64'/>"
+        self.assertEqual(new[assets.STYLES].count(style),1)
+        self.assertEqual(new[assets.STYLES].replace(b"\n\t\t\t\t"+style,b""),prior[assets.STYLES])
+        self.assertEqual(prior,seven())
+
+    def test_reject_partial_previous_assets(self):
+        baseline = seven()
+        for key in (assets.SKILL, assets.TAB, assets.STYLES, assets.NAMES, assets.HELP):
+            with self.assertRaises(ValueError):
+                assets.patch(baseline | {key:inputs()[key]})
+        for collision in ({"texture/ui_of_aiattack.dds":b"exists"},
+                          {"texture/ui_of_airecall.dds":b"invalid"}):
+            with self.assertRaises(ValueError):
+                assets.patch(baseline | collision)
+        with self.assertRaises(ValueError):
+            assets.patch({k:v for k,v in baseline.items() if k != "texture/ui_of_airecall.dds"})
 
     def test_warp_button(self):
         merged = assets.patch(inputs())

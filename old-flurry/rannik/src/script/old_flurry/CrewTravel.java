@@ -130,7 +130,7 @@ public final class CrewTravel extends script.base_script {
     }
     // The three channels share one decision path. Never forward or retain player text.
     private static final int FOLLOW_ORDER=1, GUARD_ORDER=2, HOLD_ORDER=3, STATUS_ORDER=4,
-        DISMISS_ORDER=5, LEGACY=6, HEROICS=7, HELLO=8, RECALL=9, RESUME=10;
+        DISMISS_ORDER=5, LEGACY=6, HEROICS=7, HELLO=8, RECALL=9, RESUME=10, ATTACK=11;
     public int cmdAiInvite(obj_id self,obj_id target,String params,float time) throws InterruptedException {
         if (cmdRannikInvite(self,null,"rannik",time)==SCRIPT_CONTINUE && isPlayer(self))
             sendSystemMessage(self,"Rannik is unavailable. Try outdoors on Tatooine.",null);
@@ -141,6 +141,13 @@ public final class CrewTravel extends script.base_script {
     }
     public int cmdAiGuard(obj_id p,obj_id t,String args,float time) throws InterruptedException {
         return button(p,GUARD_ORDER);
+    }
+    public int cmdAiAttack(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        obj_id a=crewForCommand();
+        if (!isIdValid(a) || !authorized(a,p)) {
+            if (isPlayer(p)) sendSystemMessage(p,"Only Rannik's current group leader can order an attack.",null);
+        } else attackOrder(a,p,t,true);
+        return SCRIPT_OVERRIDE;
     }
     public int cmdAiHoldFire(obj_id p,obj_id t,String args,float time) throws InterruptedException {
         if ("resume".equalsIgnoreCase(args==null?"":args.trim())) return button(p,RESUME);
@@ -199,6 +206,7 @@ public final class CrewTravel extends script.base_script {
             case "guard": case "guard me": case "protect me": return GUARD_ORDER;
             case "hold fire": case "hold your fire": case "hold you fire": case "cease fire": return HOLD_ORDER;
             case "weapons free": case "resume fire": case "assist me": return RESUME;
+            case "attack": case "attack my target": case "attack it": return ATTACK;
             case "status": case "report": return STATUS_ORDER;
             case "warp to me": case "recall": return RECALL;
             case "dismiss": case "stand down": return DISMISS_ORDER;
@@ -221,6 +229,10 @@ public final class CrewTravel extends script.base_script {
         boolean addressed=!body.equals(s);
         if (!addressed && getCalendarTime()>=num(a,"talkUntil")) return;
         int order=intent(body);
+        if (order==ATTACK) {
+            if (addressed) attackOrder(a,p,null,group);
+            return;
+        }
         if (order==0 || (!addressed && (order==HELLO || order==DISMISS_ORDER || order==RECALL || order==RESUME))) return;
         if (addressed) put(a,"talkUntil",getCalendarTime()+30);
         decide(a,p,order,group,false);
@@ -263,7 +275,8 @@ public final class CrewTravel extends script.base_script {
                 break;
             case GUARD_ORDER:
                 put(a,"guard",1);
-                line=(alt?"Staying close.":"Roger. Close escort.")+(num(a,"holdFire")==1?" Holding fire.":" I'll assist your target.");
+                line=(alt?"Staying close.":"Roger. Close escort.")+(isIdValid(ref(a,"ordered"))?" Target locked.":
+                    num(a,"holdFire")==1?" Holding fire.":" Use Attack to send me in.");
                 break;
             case HOLD_ORDER:
                 put(a,"holdFire",1);
@@ -271,6 +284,7 @@ public final class CrewTravel extends script.base_script {
                 line="Holding fire. Say 'Rannik, weapons free' to resume.";
                 break;
             case RESUME:
+                clearAssist(a);
                 put(a,"holdFire",0);
                 line="Weapons free. I'll assist your next PvE target.";
                 break;
@@ -516,13 +530,15 @@ public final class CrewTravel extends script.base_script {
         return "server could not seat Rannik";
     }
     private static void clearAssist(obj_id a) throws InterruptedException {
+        link(a,"ordered",null);
+        put(a,"orderEnd",0);
         link(a,"enemy",null);
         put(a,"lastDamage",0);
         put(a,"assistUntil",0);
         put(a,"assistState",0);
     }
     private static String assistStatus(obj_id a) throws InterruptedException {
-        if (num(a,"holdFire")==1) return "Hold fire confirmed.";
+        if (num(a,"holdFire")==1 && !isIdValid(ref(a,"ordered"))) return "Hold fire confirmed.";
         switch (num(a,"assistState")) {
             case 1: return "Assisting your target.";
             case 2: return "Pausing fire to protect kill credit.";
@@ -530,37 +546,111 @@ public final class CrewTravel extends script.base_script {
             case 4: return "Combat action unavailable. Still following.";
             case 5: return "Waiting for action to recover.";
             case 6: return "The cannon couldn't fire. Still following.";
+            case 7: return "Attacking your marked target.";
+            case 8: return "Target marked. Waiting on cooldown.";
             default: return num(a,"combatWait")==1?"No active PvE target. Still following.":"PvE assist ready.";
         }
     }
-    // Aim alone is not a combat order. Only assist a living, independent combatant
-    // already engaged by the leader, with both native attack permissions intact.
-    private static boolean hostile(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
-        if (!Skynet.independentNpc(npc) || !outside(npc) || a.equals(npc) ||
-            isDead(npc) || isIncapacitated(npc) || isInvulnerable(npc) || getHealth(npc)<=0 ||
-            getState(npc,STATE_COMBAT)==0 || isIdValid(getGroupObject(npc)) ||
-            isIdValid(getMaster(npc)) || isIdValid(getOwner(npc)) || isIdValid(getMountId(npc)) ||
-            vehicle.isVehicle(npc) || pet_lib.isPet(npc) || beast_lib.isBeast(npc) ||
-            ai_lib.getDifficultyClass(npc)==ai_lib.DIFFICULTY_BOSS ||
-            utils.hasScriptVar(npc,combat.DAMAGE_REDIRECT) || buff.hasBuff(npc,"bm_shield_master_player") ||
-            !isOnHateList(npc,leader) || !pvpCanAttack(leader,npc) || !pvpCanAttack(a,npc) ||
-            pvpWouldAttackCauseAlignedEnemyFlag(a,npc) || pvpWouldAttackCauseAlignedEnemyFlag(leader,npc))
-            return false;
-        return true;
+    private static obj_id selected(obj_id leader) throws InterruptedException {
+        obj_id target=getIntendedTarget(leader);
+        return isIdValid(target)?target:getTarget(leader);
+    }
+    // Shared by autonomous assist and the explicit order. No target search, retargeting
+    // or attacks on another player's behalf without both engine permission checks.
+    private static String veto(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
+        if (!valid(npc)) return "Select a living creature or NPC.";
+        if (!Skynet.independentNpc(npc) || !outside(npc) || a.equals(npc))
+            return "I only engage independent outdoor NPCs.";
+        if (isDead(npc) || isIncapacitated(npc) || isInvulnerable(npc) || getHealth(npc)<=0)
+            return "That target is down or protected.";
+        obj_id owner=getOwner(npc);
+        if ((isIdValid(owner) && !npc.equals(owner)) || isIdValid(getGroupObject(npc)) || isIdValid(getMountId(npc)) ||
+            vehicle.isVehicle(npc) || pet_lib.isPet(npc) || beast_lib.isBeast(npc))
+            return "No pets, mounts, vehicles or group members.";
+        if (ai_lib.getDifficultyClass(npc)==ai_lib.DIFFICULTY_BOSS ||
+            utils.hasScriptVar(npc,combat.DAMAGE_REDIRECT) || buff.hasBuff(npc,"bm_shield_master_player"))
+            return "Boss or protected target. Holding fire.";
+        if (!pvpCanAttack(leader,npc)) return "You can't attack that target.";
+        if (!pvpCanAttack(a,npc)) return "I'm not allowed to attack that target.";
+        if (pvpWouldAttackCauseAlignedEnemyFlag(a,npc) || pvpWouldAttackCauseAlignedEnemyFlag(leader,npc))
+            return "That would flag us. No PvP.";
+        return null;
+    }
+    private static String reach(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
+        float range=getDistance(a,npc), spacing=getDistance(a,leader);
+        if (!(range>=0 && range<=64)) return "Get me within 64 meters of the target.";
+        if (!(spacing>=0 && spacing<=12)) return "Wait for me to catch up.";
+        return canSee(a,npc) && canSee(leader,npc)?null:"I need a clear line of sight.";
+    }
+    private static void trouble(obj_id a) throws InterruptedException {
+        clearAssist(a);
+        put(a,"assistState",4);
+        put(a,"retryShot",getCalendarTime()+15);
+        put(a,"shotErrors",num(a,"shotErrors")+1);
+    }
+    private static void attackOrder(obj_id a,obj_id leader,obj_id target,boolean group) throws InterruptedException {
+        put(a,"buttonAfter",0);
+        String reply;
+        try {
+            obj_id npc=selected(leader);
+            // Only the leader's selection or the object supplied by the native command.
+            // Ignore raw argument strings. Never surprise the leader by substituting a target.
+            if (isIdValid(target) && isIdValid(npc) && !target.equals(npc)) {
+                clearAssist(a);
+                reply="Target changed. Select one target and press Attack again.";
+            } else {
+                if (!isIdValid(npc)) npc=target;
+                reply=orderedFire(a,leader,npc,true);
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            trouble(a);
+            reply="Combat action unavailable. Still following.";
+        }
+        speak(a,getGroupObject(a),group,reply);
+    }
+    private static String orderedFire(obj_id a,obj_id leader,obj_id npc,boolean first) throws InterruptedException {
+        int now=getCalendarTime();
+        String reason=null;
+        if (getState(a,STATE_RIDING_MOUNT)!=0 || isIdValid(getMountId(a)) || isIdValid(getMountId(leader)))
+            reason="Dismount first. We both need to be on foot.";
+        else if (!outside(a) || num(a,"heavy")!=1 || num(a,"phase")!=FOLLOWING || now<num(a,"retryShot"))
+            reason="Cannon unavailable. Still following.";
+        else if (!first && now>=num(a,"orderEnd")) reason="Attack order expired.";
+        else {
+            reason=veto(a,leader,npc);
+            if (reason==null) reason=reach(a,leader,npc);
+        }
+        if (reason!=null) { clearAssist(a); return reason; }
+        if (first) {
+            clearAssist(a);
+            link(a,"ordered",npc);
+            put(a,"orderEnd",now+30);
+        }
+        // A direct order can open combat. It applies to this one target only.
+        // Do not grant XP to the leader or change normal NPC credit rules.
+        int result=crewShot(a,npc);
+        if (result==-1) { clearAssist(a); put(a,"assistState",6); return assistStatus(a); }
+        if (result>0) put(a,"shots",num(a,"shots")+1);
+        put(a,"assistState",result>0?7:result==-2?5:8);
+        return assistStatus(a);
     }
     private static void assist(obj_id a,obj_id leader) throws InterruptedException {
+        if (num(a,"orderEnd")!=0) {
+            orderedFire(a,leader,ref(a,"ordered"),false);
+            return;
+        }
         if (num(a,"holdFire")!=0 || getState(leader,STATE_COMBAT)==0 ||
             isIdValid(getMountId(leader)) || isIdValid(getMountId(a)) || !outside(a) ||
             num(a,"phase")!=FOLLOWING || num(a,"heavy")!=1) {
             clearAssist(a);
             return;
         }
-        obj_id npc=getIntendedTarget(leader);
-        if (!isIdValid(npc)) npc=getTarget(leader);
+        obj_id npc=selected(leader);
         obj_id gun=getCurrentWeapon(leader);
-        if (!valid(gun) || !hostile(a,leader,npc)) { clearAssist(a); return; }
+        if (!valid(gun) || veto(a,leader,npc)!=null) { clearAssist(a); return; }
         // The NPC's combat list tracks pet and weapon damage separately. A stale
         // flag, merely targeting, or a pet putting its owner on hate is insufficient.
+        // Damage can be recorded before NPC aggro or without hate for an ignored GM.
         String kind=xp.getWeaponXpType(getWeaponType(gun));
         if (kind==null || kind.isEmpty() || xp.PET_DAMAGE.equals(kind) || xp.CREATUREHANDLER.equals(kind)) {
             clearAssist(a);
@@ -580,8 +670,7 @@ public final class CrewTravel extends script.base_script {
         put(a,"lastDamage",dealt);
         put(a,"assistState",0);
         if (dealt<=0 || now>=num(a,"assistUntil")) return;
-        float range=getDistance(a,npc), spacing=getDistance(a,leader);
-        if (!(range>=0 && range<=64 && spacing>=0 && spacing<=12) || !canSee(a,npc) || !canSee(leader,npc)) {
+        if (reach(a,leader,npc)!=null) {
             put(a,"assistState",3);
             return;
         }
@@ -632,15 +721,12 @@ public final class CrewTravel extends script.base_script {
         }
         if (num(a,"off")!=0 || isIdValid(getMountId(a))) return false;
         formation(a,positionOf(leader),isIdValid(first)?2.0f:num(a,"guard")==1?2.5f:4.0f);
-        if (num(a,"off")==0 && (waiting || isIdValid(ref(a,"enemy")))) {
+        if (num(a,"off")==0 && (waiting || num(a,"orderEnd")!=0 || isIdValid(ref(a,"enemy")))) {
             if (getCalendarTime()<num(a,"retryShot")) { put(a,"assistState",4); return true; }
             try { assist(a,leader); }
             catch (RuntimeException | LinkageError failure) {
                 // A bad engine binding must fail closed without dissolving the party.
-                clearAssist(a);
-                put(a,"assistState",4);
-                put(a,"retryShot",getCalendarTime()+15);
-                put(a,"shotErrors",num(a,"shotErrors")+1);
+                trouble(a);
             }
         }
         return true;

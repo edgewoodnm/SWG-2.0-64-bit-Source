@@ -49,7 +49,7 @@ class NativePatchTest(unittest.TestCase):
 
     def test_commands_remain_data_driven(self):
         # Adding Warp to Me or a future row must not require a new hardcoded name list.
-        for name in ('aiInvite', 'aiFollow', 'aiGuard', 'aiHoldFire', 'aiStatus', 'aiDismiss', 'aiRecall'):
+        for name in ('aiInvite', 'aiFollow', 'aiGuard', 'aiHoldFire', 'aiStatus', 'aiDismiss', 'aiRecall', 'aiAttack'):
             self.assertNotIn(name, CHANGES)
         branch = fragment('if (command.m_displayGroup == s_displayGroupAi)', 'TT_ai;')
         self.assertEqual(' '.join(branch.split()),

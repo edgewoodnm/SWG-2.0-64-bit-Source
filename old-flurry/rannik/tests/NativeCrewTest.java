@@ -871,8 +871,8 @@ final class NativeCrewTest {
         advance(1);
         check(attacks.size()==1,"resume after engine recovery");
         api.inspect("off"); cleaned();
-        for (String veto:new String[]{"player","pet","beast","boss","owner","group","damage_redirect","flag","hate","remote",
-                "hidden","mayNotAttack","leaderBlocked","corpse","protected","noncombat","override","friendly",
+        for (String veto:new String[]{"player","pet","beast","boss","owner","group","damage_redirect","flag","nonMob","remote",
+                "hidden","mayNotAttack","leaderBlocked","corpse","protected","incap","override","friendly",
                 "enemyCredit","unsafe","noAction","stale","noPlayerHit","noLeaderCombat","seat","rejectShot","shield"}) {
             joined(false);
             d=fight();
@@ -881,7 +881,7 @@ final class NativeCrewTest {
                 case "owner": get(d).master=peer; break;
                 case "group": group(peer,d); break;
                 case "flag": get(d).restricted=true; break;
-                case "hate": get(d).target=peer; break;
+                case "nonMob": get(d).mob=false; break;
                 case "remote": move(d,X+120,Z); break;
                 case "hidden": get(d).visible=false; break;
                 case "mayNotAttack": get(d).vars.put("deny."+a,true); break;
@@ -889,7 +889,7 @@ final class NativeCrewTest {
                 case "corpse": get(d).alive=false; break;
                 case "protected": get(d).invulnerable=true; break;
                 case "shield": get(d).buffs.add("bm_shield_master_player"); break;
-                case "noncombat": get(d).combat=false; break;
+                case "incap": get(d).incapacitated=true; break;
                 case "override": get(a).bonuses.put("attack_override_by_buff",1); break;
                 case "friendly": get(d).attackable=false; break;
                 case "enemyCredit": get(d).vars.put("creditForKills.npcDamage",500); break;
@@ -904,13 +904,72 @@ final class NativeCrewTest {
             }
             advance(3);
             check(attacks.isEmpty() && get(a)!=null && n("shotErrors")==0 && get(a).group==party,"safe veto: "+veto+" "+api.inspect("status"));
+            if (!java.util.List.of("enemyCredit","stale","noPlayerHit","noLeaderCombat").contains(veto)) {
+                hook.cmdAiAttack(lead,d,"",0);
+                advance(2);
+                check(attacks.isEmpty() && get(a)!=null && n("shotErrors")==0,"direct order veto: "+veto);
+            }
             combat_engine.unsafe=false;
             api.inspect("off"); cleaned();
         }
         System.out.println("PASS assist | active leader damage, 2 heavy specials, 26 vetoes, hold/resume, flag-only travel, recovery");
     }
+    private static void attackButton() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        joined(true);
+        obj_id d=fight();
+        get(d).vars.clear();
+        get(d).combat=get(lead).combat=false;
+        get(d).target=null;
+        get(lead).weapon=null;
+        advance(3);
+        hook.cmdAiAttack(peer,d,"",0);
+        api.OnHearSpeech(a,lead,"attack");
+        check(attacks.isEmpty() && n("orderEnd")==0,"mere selection, ambient chat and peer cannot order fire");
+        hook.cmdAiAttack(lead,peer,"",0);
+        check(attacks.isEmpty(),"ignore target mismatch");
+        hook.cmdAiAttack(lead,d,"",0);
+        check(attacks.size()==1 && ref("ordered")==d && radio(lead).equals(radio(peer)),"first strike before any player damage");
+        hook.cmdAiAttack(lead,d,"",0);
+        check(attacks.size()==1,"repeat click respects global cooldown");
+        get(lead).intended=peer;
+        advance(1);
+        check(attacks.size()==2 && ref("ordered")==d,"keep the original target during the order");
+        get(d).master=peer;
+        advance(4);
+        check(attacks.size()==2 && ref("ordered")==null,"revalidate ownership each tick");
+        get(d).master=null;
+        get(lead).intended=null;
+        hook.cmdAiAttack(lead,null,"",0);
+        check(attacks.size()==2 && radio(lead).get(radio(lead).size()-1).contains("Select"),"explain missing target");
+        get(lead).target=d;
+        hook.cmdAiHoldFire(lead,null,"",0);
+        api.OnHearSpeech(a,lead,"Rannik, attack my target!");
+        check(attacks.size()==3 && n("holdFire")==1,"addressed order allows this one NPC only");
+        hook.cmdAiHoldFire(lead,null,"",0);
+        advance(5);
+        check(attacks.size()==3 && ref("ordered")==null,"second Hold immediately cancels fresh order");
+        hook.cmdAiAttack(lead,null,"",0);
+        get(d).health=0;
+        advance(4);
+        check(attacks.size()==4 && ref("ordered")==null && n("holdFire")==1,"corpse releases explicit lock without clearing hold");
+        get(d).health=5000;
+        hook.cmdAiAttack(lead,null,"",0);
+        advance(31);
+        check(n("orderEnd")==0 && get(a).group==party,"bounded attack order");
+        api.inspect("off"); cleaned(); humansIntact();
+        joined(false);
+        d=fight();
+        get(d).combat=false;
+        get(d).target=null;
+        advance(1);
+        check(attacks.size()==1,"fresh leader hit works before NPC aggro");
+        api.inspect("off"); cleaned();
+        System.out.println("PASS attack button | leader-only first strike, target lock, authority, hold, time limit, no PvP");
+    }
     static void run() throws Exception {
         disabledByDefault();
+        attackButton();
         assistance();
         recallOrders();
         radioOrders();

@@ -554,7 +554,7 @@ public final class qa_commando extends base_script {
             sui.removePid(player,key);
         }
         boolean crew=CrewTravel.actor(self);
-        String prompt=crew?"Tatooine PvE assist. Say Rannik follow, guard, hold fire, weapons free or status. No loot or PvP.":
+        String prompt=crew?"Target an attackable NPC and use /aiAttack or say Rannik attack. Hold Fire cancels. No loot or PvP.":
             "Practice range only. Solo players and group leaders can request an escort.";
         int pid=sui.listbox(self,player,status(self)+"\n"+prompt,
             sui.OK_CANCEL,CALLSIGN+" | "+Skynet.GUILD+" | Dev range",crew?CrewTravel.MENU:COMMANDS,"ofOrders",true,true);

@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 ACCENTS = {
     "aiInvite": "#67f2b5", "aiFollow": "#65d9ff", "aiGuard": "#8baaff",
     "aiHoldFire": "#ff605a", "aiStatus": "#ffd879", "aiDismiss": "#ff9257",
-    "aiRecall": "#ce91ff",
+    "aiRecall": "#ce91ff", "aiAttack": "#ff5740",
 }
 
 
@@ -77,6 +77,16 @@ def draw(command):
                  37, 35, 36, 45, 28, 45, 27, 35), dark)
         polygon((23, 34, 24, 28, 27, 25, 37, 25, 40, 28, 41, 34,
                  36, 34, 35, 44, 29, 44, 28, 34), light)
+    elif command == "aiAttack":
+        # A clean, open firing reticle distinguishes this from the slashed Hold Fire.
+        circle(32, 32, 20, light)
+        circle(32, 32, 16, dark)
+        for axis in ((8, 32, 21, 32), (43, 32, 56, 32),
+                     (32, 8, 32, 21), (32, 43, 32, 56)):
+            line(axis, dark, 9)
+            line(axis, color, 5)
+        polygon((32, 23, 41, 32, 32, 41, 23, 32), color)
+        circle(32, 32, 3, light)
     return image.resize((64, 64), Image.Resampling.LANCZOS)
 
 

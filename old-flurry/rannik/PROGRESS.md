@@ -4,6 +4,16 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### Explicit Attack command · experimental
+
+A new eighth AI action lets the group leader order one selected creature or NPC attacked immediately. The optional command target must agree with the leader's selection when both are present. Permission and visibility checks repeat before each shot. Hold Fire, lost eligibility and a 30-second limit clear the order. Automatic assistance now checks the leader's weapon damage without waiting for the NPC's own combat state and hate list.
+
+**Offline evidence.** The local build passed 4,702 assertions, including the first shot before the leader draws aggro. The portable copy passed 3,722 Java assertions and 16 Python tests. The browser test produced eight draggable AI actions from 2,150 rows. A seven-command upgrade and a clean merge produced matching resources. The runtime and launcher code are unchanged.
+
+**Dev deployment.** The saved restart loaded all eight commands and all zones. QA asset version 1.0.123 adds the command row, icon, style and two labels. The upgrade preserved all 2,149 existing command rows.
+
+**Still needed in game.** Verify accepted attacks and actual NPC damage, rejection of protected targets, reward credit and immediate ceasefire. Earlier command and travel results do not establish these behaviors.
+
 ### QA results from the travel and combat builds
 
 **Working in game.** A group leader used the toolbar invitation, received the duty greeting and saw Rannik board passenger seat 1. The same session reached Anchorhead beyond the original rendezvous area. Rannik was still grouped and on foot nearby. Follow and Guard produced distinct replies. The development server also showed the same party following on foot through changes in combat state.

@@ -1,4 +1,4 @@
-"""Append the seven experimental AI commands to a supplied SWG DTII command table.
+"""Install eight experimental AI commands or add Attack to the seven-command trial.
 
 No game data is distributed here. Run the same merge on each installation's
 own client and server baseline. Server handlers and UI resources are separate.
@@ -6,7 +6,8 @@ own client and server baseline. Server handlers and UI resources are separate.
 import struct
 
 
-COMMANDS = ('aiInvite', 'aiFollow', 'aiGuard', 'aiHoldFire', 'aiStatus', 'aiDismiss', 'aiRecall')
+PREVIOUS = ('aiInvite', 'aiFollow', 'aiGuard', 'aiHoldFire', 'aiStatus', 'aiDismiss', 'aiRecall')
+COMMANDS = PREVIOUS + ('aiAttack',)
 HOOKS = {name: 'cmd' + name[0].upper() + name[1:] for name in COMMANDS}
 SCRIPT = 'old_flurry.CrewTravel'
 
@@ -39,6 +40,15 @@ _VALUES = dict(
 _ALLOWED = ('L:standing', 'L:walking', 'L:running', 'L:drivingVehicle', 'L:ridingCreature',
             'S:ridingMount', 'S:mountedCreature', 'S:combat', 'S:peace')
 _BLOCKED = ('L:dead', 'L:incapacitated', 'S:feignDeath')
+
+
+def _command(command, permissions):
+    row = dict(_VALUES, **permissions, commandName=command, scriptHook=HOOKS[command])
+    # Match tellpet's optional target. Dispatch on the player so the server can
+    # check the group and explain a missing, ineligible or out-of-range target.
+    if command == 'aiAttack':
+        row['targetType'] = 2
+    return row
 
 
 def _layout(data):
@@ -77,7 +87,9 @@ def _read(data):
     names, types, count, offset = _layout(data)
     pos = offset + 4
     selected = []
-    known = set()
+    commands = []
+    hashes = {crc(n) for n in COMMANDS}
+    _check(len(hashes) == len(COMMANDS), 'Conflicting AI hashes')
     for _ in range(count):
         row = {}
         for key, kind in zip(names, types):
@@ -92,7 +104,8 @@ def _read(data):
             row[key] = value
         name = row['commandName']
         _check(isinstance(name, str), 'Expected text command name')
-        known.add(crc(name.strip()))
+        if crc(name.strip()) in hashes:
+            commands.append(row)
         if name.strip().lower() == 'tellpet':
             selected.append(row)
     _check(pos == len(data), 'Row count does not match data')
@@ -100,17 +113,21 @@ def _read(data):
     template = selected[0]
     _check(all(template[k] == 1 for k in _ALLOWED) and all(template[k] == 0 for k in _BLOCKED),
            'Review local movement permissions')
-    _check(not known.intersection(map(crc, COMMANDS)), 'AI command name or hash already present')
+    _check(template['target'] == 2 and template['targetType'] == 2, 'Review tellpet targeting')
     permissions = {k: v for k, v in template.items() if k.startswith(('L:', 'S:', 'R:'))}
     _check(set(permissions.values()) <= {0, 1}, 'Invalid movement permissions')
-    return names, types, count, offset, permissions
+    _check(not commands or commands == [_command(name, permissions) for name in PREVIOUS],
+           'AI commands already merged, incomplete, modified, or conflicting')
+    return names, types, count, offset, permissions, len(commands)
 
 
-def _append(original):
-    names, types, count, offset, permissions = _read(original)
+def _append(original, commands=COMMANDS):
+    names, types, count, offset, permissions, installed = _read(original)
+    pending = commands[installed:]
+    _check(pending, 'No commands to append')
     out = bytearray(original)
-    for command in COMMANDS:
-        row = dict(_VALUES, **permissions, commandName=command, scriptHook=HOOKS[command])
+    for command in pending:
+        row = _command(command, permissions)
         for name, kind in zip(names, types):
             value = row[name]
             if kind[0] in 'sp':
@@ -121,7 +138,7 @@ def _append(original):
                 out.extend(struct.pack('<f' if kind[0]=='f' else '<i', value))
     for location in (4, 16, offset-4):
         struct.pack_into('>I', out, location, len(out)-location-4)
-    struct.pack_into('<I', out, offset, count+len(COMMANDS))
+    struct.pack_into('<I', out, offset, count+len(pending))
     return bytes(out)
 
 
@@ -150,4 +167,4 @@ if __name__ == '__main__':
     with args.output.open('xb') as f:
         f.write(candidate)
     verify(original, args.output.read_bytes())
-    print('Added', len(COMMANDS), 'commands. Existing rows preserved.')
+    print('Added', _layout(candidate)[2] - _layout(original)[2], 'commands. Existing rows preserved.')

@@ -1,4 +1,4 @@
-"""Merge the seven AI browser commands into a supplied set of effective client files.
+"""Install eight AI browser commands or add Attack to the seven-command trial.
 
 Requires ai_icon, the sibling rows/ai_rows module and Pillow. No archive, client
 installation, player profile or network is accessed here.
@@ -27,9 +27,11 @@ LABELS = {
     "aiStatus": ("Status", "Check Rannik's current status."),
     "aiDismiss": ("Dismiss", "Release Rannik from your group."),
     "aiRecall": ("Warp to Me", "Recall Rannik to a clear spot beside you outdoors on Tatooine. You must lead his group and he must be on foot. You may be in a parked vehicle. Both must be out of combat. Cooldown is 15 seconds."),
+    "aiAttack": ("Attack", "Order Rannik to attack your selected hostile creature or NPC. You must lead his group. No PvP."),
 }
 SOURCES = {key: "ui_of_" + key.lower() for key in LABELS}
 TEXTURES = frozenset("texture/" + source + ".dds" for source in SOURCES.values())
+OLD_TEXTURES = frozenset("texture/" + SOURCES[name] + ".dds" for name in ai_rows.PREVIOUS)
 STRINGS = {
     TAB: {"command_tab_ai": "AI"},
     NAMES: {name.lower(): label for name, (label, _) in LABELS.items()},
@@ -42,7 +44,7 @@ def _require(ok, message):
         raise ValueError(message)
 
 
-def append_strings(raw, additions):
+def append_strings(raw, additions, required=()):
     """Preserve existing localized string bytes, IDs, CRCs and key order."""
     magic, version, next_id, count = struct.unpack_from("<IBII", raw)
     _require((magic, version) == (0xabcd, 1), "Unrecognized STF header")
@@ -62,6 +64,9 @@ def append_strings(raw, additions):
         key_ids.add(i)
         keys.add(key)
     _require(ids == key_ids and pos == len(raw), "Inconsistent STF keys")
+    _require(set(required) <= keys, "Missing previous AI localization")
+    if not additions:
+        return raw
     next_id = max(next_id, max(ids, default=0) + 1)
     values, names = bytearray(), bytearray()
     for name, value in additions.items():
@@ -94,7 +99,7 @@ def add_tab(raw):
     return raw[:pos] + newline + added + raw[pos:]
 
 
-def add_styles(raw):
+def add_styles(raw, commands=ai_rows.COMMANDS, upgrade=False):
     """Insert into the ground command namespace only. Space has its own namespace."""
     stack, matches = [], []
     for tag in re.finditer(rb"</?Namespace\b[^>]*>", raw, re.I):
@@ -111,24 +116,45 @@ def add_styles(raw):
     low = raw.lower()
     newline = b"\r\n" if raw[pos:].startswith(b"\r\n") else b"\n"
     added = bytearray()
-    for name, source in SOURCES.items():
+    for name in ai_rows.COMMANDS:
+        source = SOURCES[name]
         key = name.lower()
-        _require(key.encode("ascii") not in low, "Conflicting UI icon for " + name)
         style = f"<ImageStyle Name='{key}' Source='{source}' SourceRect='0,0,64,64'/>"
-        added.extend(newline + b"\t\t\t\t" + style.encode("ascii"))
+        block = newline + b"\t\t\t\t" + style.encode("ascii")
+        if upgrade and name in ai_rows.PREVIOUS:
+            _require(raw.startswith(block, pos) and low.count(b"name='" + key.encode("ascii") + b"'") == 1,
+                     "Review previous UI style for " + name)
+            pos += len(block)
+        elif name in commands:
+            _require(key.encode("ascii") not in low, "Conflicting UI icon for " + name)
+            added.extend(block)
     return raw[:pos] + added + raw[pos:]
 
 
 def patch(original):
-    """Return just the six modified client files and seven new textures."""
+    """Return the changed files only. The upgrade requires all seven original textures."""
     _require(tuple(LABELS) == tuple(ai_icon.ACCENTS) == tuple(ai_rows.COMMANDS),
              "Command set, icons and labels must agree")
-    _require(INPUTS <= original.keys() and not TEXTURES.intersection(original),
-             "Missing effective inputs or icon path collision")
-    result = {TABLE: ai_rows.patch(original[TABLE]), SKILL: add_tab(original[SKILL]),
-              STYLES: add_styles(original[STYLES])}
+    _require(INPUTS <= original.keys(), "Missing effective inputs")
+    table = ai_rows.patch(original[TABLE])
+    upgrade = ai_rows._layout(table)[2] == ai_rows._layout(original[TABLE])[2] + 1
+    pending = ("aiAttack",) if upgrade else ai_rows.COMMANDS
+    _require(TEXTURES.intersection(original) == (OLD_TEXTURES if upgrade else set()),
+             "Missing previous texture or icon path collision")
+    result = {TABLE: table, STYLES: add_styles(original[STYLES], pending, upgrade)}
+    if upgrade:
+        _require(original[SKILL].count(b"Name='@ui_command:command_tab_ai'") == 1,
+                 "Expected one existing AI tab")
+        for name in ai_rows.PREVIOUS:
+            _require(original["texture/" + SOURCES[name] + ".dds"] == ai_icon.encode(ai_icon.draw(name)),
+                     "Review previous icon for " + name)
+    else:
+        result[SKILL] = add_tab(original[SKILL])
     for path, additions in STRINGS.items():
-        result[path] = append_strings(original[path], additions)
-    for name, source in SOURCES.items():
-        result["texture/" + source + ".dds"] = ai_icon.encode(ai_icon.draw(name))
+        new = {k:v for k,v in additions.items() if not upgrade or k == "aiattack"}
+        merged = append_strings(original[path], new, additions.keys() - new.keys())
+        if new:
+            result[path] = merged
+    for name in pending:
+        result["texture/" + SOURCES[name] + ".dds"] = ai_icon.encode(ai_icon.draw(name))
     return result
