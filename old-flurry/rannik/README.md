@@ -10,7 +10,7 @@ Rannik is an early server-side NPC prototype for the SWG Source scripting API. H
 
 The [AI command tab](commands/assets/) sits beside Other. Its seven actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss and Warp to Me. Follow aims for 4 m of space. Guard closes that to 2.5 m. Both modes keep the current firing order.
 
-On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, hate, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik stays silent with his weapon while seated.
+On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, hate, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik holds fire while seated.
 
 Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. Status counts attacks accepted by the engine, including misses. The script pauses at 50% recorded NPC damage. A large hit could still exceed the host's XP cutoff. Test rewards separately.
 

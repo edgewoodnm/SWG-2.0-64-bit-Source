@@ -4,6 +4,12 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### QA results from the travel and combat builds
+
+**Working in game.** A group leader used the toolbar invitation, received the duty greeting and saw Rannik board passenger seat 1. The same session reached Anchorhead beyond the original rendezvous area. Rannik was still grouped and on foot nearby. Follow and Guard produced distinct replies. The development server also showed the same party following on foot through changes in combat state.
+
+**Open issue.** Rannik acknowledged Guard during a cu pa encounter but the player saw no assistance. The server counted zero accepted attacks and zero script errors during observation. Guard confirms formation only. A reply does not prove an attack. The next experiment is a separate leader order for one selected attackable PvE target. Group damage and rewards remain unverified. The scoped development option is off by default.
+
 ### PvE assist and combat orders
 
 **Observed before this change.** The leader confirmed that the toolbar invite and passenger boarding worked. A screenshot showed the group greeting and several order replies. After a fight the crew still reported waiting for combat to clear. No group attacks were enabled in that build.
