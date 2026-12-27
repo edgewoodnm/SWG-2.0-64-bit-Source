@@ -140,6 +140,17 @@ public class base_class {
     public static obj_id getGroupLeaderId(obj_id id) { return exists(id) ? get(id).leader : null; }
     public static obj_id getIntendedTarget(obj_id id) { return exists(id) ? get(id).intended : null; }
     public static obj_id getTarget(obj_id id) { return exists(id) ? get(id).target : null; }
+    public static boolean isOnHateList(obj_id id,obj_id target) { return exists(id) && get(id).target==target; }
+    public static boolean pvpCanAttack(obj_id id,obj_id target) {
+        return exists(id) && exists(target) && get(target).attackable && !get(target).vars.containsKey("deny."+id);
+    }
+    public static boolean pvpWouldAttackCauseAlignedEnemyFlag(obj_id id,obj_id target) {
+        return get(target).restricted;
+    }
+    public static int getWeaponType(obj_id id) { return exists(id)?1:0; }
+    public static int getEnhancedSkillStatisticModifierUncapped(obj_id id,String name) {
+        return get(id).bonuses.getOrDefault(name,0)+get(id).wornMods.getOrDefault(name,0);
+    }
 
     public static location getLocation(obj_id id) { return exists(id) ? new location(get(id).pos) : null; }
     public static float getHeightAtLocation(float x,float z) { return World.height; }

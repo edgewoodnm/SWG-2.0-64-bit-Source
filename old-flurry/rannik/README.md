@@ -2,13 +2,17 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Experimental and disabled by default.** A player confirmed invitations, following on foot and skiff boarding on the earlier development build. The current trial extends travel beyond the original rendezvous area, adds leader orders and lets the leader recall Rannik to safe ground. Longer rides, combat recovery and the new controls still need in-game confirmation. Rannik does not attack for a player group.
+**Experimental and disabled by default.** Players confirmed the invitation button, group replies and skiff boarding on the travel build. The new trial adds limited PvE assistance. Actual damage, kill credit, loot and combat recovery still need in-game verification.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 
 ## Group controls
 
-The [AI command tab](commands/assets/) sits beside Other. Its seven actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss and Warp to Me. Follow aims for 4 m of space. Guard closes that to 2.5 m without enabling attacks.
+The [AI command tab](commands/assets/) sits beside Other. Its seven actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss and Warp to Me. Follow aims for 4 m of space. Guard closes that to 2.5 m. Both modes keep the current firing order.
+
+On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, hate, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik stays silent with his weapon while seated.
+
+Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. Status counts attacks accepted by the engine, including misses. The script pauses at 50% recorded NPC damage. A large hit could still exceed the host's XP cutoff. Test rewards separately.
 
 Warp to Me recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on Tatooine and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
 
@@ -30,7 +34,7 @@ The runner compiles into a temporary folder here, runs the checks with assertion
 | `src/script/old_flurry/qa_commando.java` | Trial lifetime, range control, equipment, abilities and a bounded Legacy rehearsal |
 | `BotLoadout.java`, `BotGear.java` | Heavy and Frontman cannon builds, Grenadier variant, set jewelry, stat and exotic choices |
 | `Skynet.java` | NPC membership checks and display label. No persistent guild is created. |
-| `CrewTravel.java`, `PassengerCheck.java` | Invite reservation, roster confirmation, follow, passenger checks, cleanup |
+| `CrewTravel.java`, `PassengerCheck.java` | Invite reservation, roster confirmation, follow, PvE eligibility, passenger checks, cleanup |
 | `drills/` | Independent route and travel simulations. The server trial does not run these. |
 | `tests/` | Assertions and small synthetic API doubles. Keep these out of game builds. |
 

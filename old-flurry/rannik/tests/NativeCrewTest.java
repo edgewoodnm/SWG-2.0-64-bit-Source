@@ -266,7 +266,7 @@ final class NativeCrewTest {
         get(peer).combat=true;
         advance(22);
         check(get(a).group==party && get(a).mount==null && mounts==before && leaves==0 &&
-            get(a).destination==null && api.inspect("status").contains("Waiting for combat"),
+            get(a).destination==null && api.inspect("status").contains("No active PvE target"),
             "a fighting peer pauses boarding and clears stall timers without releasing the reservation");
         get(peer).combat=false;
         advance(3);
@@ -292,12 +292,12 @@ final class NativeCrewTest {
         move(lead,X+12,Z);
         advance(24);
         check(get(a).group==party && get(a).destination==null && joins==1 && leaves==0 &&
-            get(a).pos.x==X && shots.isEmpty(),"solo inviter can fight PvE without losing Rannik");
+            get(a).pos.x>X+5 && shots.isEmpty() && attacks.isEmpty(),"keep following when flagged without an active target");
         get(a).combat=true;
         get(lead).combat=false;
         advance(6);
         check(get(a).group==party && get(a).destination==null && shots.isEmpty() && mounts==0,
-            "a lingering combat flag on Rannik holds travel without any attack");
+            "a lingering combat flag on Rannik does not select a target");
         get(a).combat=false;
         advance(5);
         check(get(a).pos.x>X+5 && get(a).group==party,"solo leader follow resumes on same reservation");
@@ -493,7 +493,7 @@ final class NativeCrewTest {
             "roster updates between script ticks");
         get(lead).combat=true;
         advance(4);
-        check(get(a)!=null && get(a).group==party && api.inspect("status").contains("Waiting for combat")
+        check(get(a)!=null && get(a).group==party && api.inspect("status").contains("No active PvE target")
             && joins==1 && leaves==0 && mounts==0,"combat immediately after native join keeps the original roster");
         get(lead).combat=false;
         advance(2);
@@ -666,16 +666,17 @@ final class NativeCrewTest {
         api.OnHearSpeech(a,lead,"Hey Rakkin, would you like to do the Legacy with me?");
         check(speech.size()==1 && speech.get(0).equals("Sounds like fun."),"spatial personality and alias");
         api.OnHearSpeech(a,lead,"follow me");
-        check(speech.size()==1,"conversational cooldown");
+        check(speech.size()==2,"orders are acknowledged during conversational cooldown");
         advance(3);
         api.OnHearSpeech(a,lead,"protect me");
         advance(3);
-        check(speech.size()==2 && speech.get(1).startsWith("Roger") && Math.abs(base_class.getDistance(a,lead)-2.5)<0.6,
+        check(speech.size()==3 && speech.get(2).startsWith("Roger") && Math.abs(base_class.getDistance(a,lead)-2.5)<0.6,
             "bodyguard spacing");
         hook.cmdAiHoldFire(lead,peer,"",0);
         hook.cmdAiHoldFire(lead,peer,"",0);
         check(qa_commando.num(a,"holdFire")==1 && radio(lead).size()==2 && radio(lead).get(1).contains("Holding fire"),"quiet repeated button");
         hook.cmdAiFollow(lead,null,"",0);
+        check(radio(lead).size()==3,"different same-second clicks each get a reply");
         advance(4);
         check(qa_commando.num(a,"guard")==0 && qa_commando.num(a,"holdFire")==1
             && Math.abs(base_class.getDistance(a,lead)-4)<0.6,"follow does not release hold fire");
@@ -741,6 +742,7 @@ final class NativeCrewTest {
         hook.cmdAiRecall(peer,null,"",0);
         get(peer).combat=true;
         hook.cmdAiRecall(lead,null,"",0);
+        check(radio(lead).get(radio(lead).size()-1).contains("clear of combat"),"explain combat lock on recall");
         get(peer).combat=false;
         noLanding=true;
         hook.cmdAiRecall(lead,null,"",0);
@@ -783,8 +785,133 @@ final class NativeCrewTest {
         check(invites==0 && joins==0 && api.inspect("status").equals("Offline"),
             "no actor or invitation without explicit trial opt-in");
     }
+    private static void damage(obj_id d,int amount) {
+        get(d).vars.put("creditForKills.attackerList."+lead+".xp.rifle",amount);
+        get(d).vars.put("creditForKills.timestamp",base_class.getGameTime());
+        get(d).vars.put("creditForKills.damageTally",amount);
+    }
+    private static obj_id fight() {
+        obj_id d=spawn("object/mobile/womp_rat.iff",X+12,Z);
+        get(d).health=get(d).maxHealth=15000;
+        get(d).attackable=get(d).combat=get(lead).combat=true;
+        get(d).target=lead;
+        get(lead).intended=d;
+        get(lead).weapon=spawn("object/weapon/ranged/rifle/test.iff",X,Z);
+        damage(d,1000);
+        return d;
+    }
+    private static void assistance() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        joined(true);
+        obj_id d=fight();
+        advance(1);
+        check(attacks.equals(java.util.List.of("co_hw_dm_6")) && n("shots")==1,"leader opens, Rannik uses direct heavy fire");
+        check(get(get(a).weapon).vars.containsKey("dctWeaponStats") && !get(get(lead).weapon).vars.containsKey("dctWeaponStats"),
+            "initialize the temporary weapon only");
+        advance(1);
+        check(attacks.equals(java.util.List.of("co_hw_dm_6","co_hw_dm_crit_6")),"alternate heavy special on cooldown");
+        advance(1);
+        check(attacks.size()==2,"both player cooldowns respected");
+        int count=radio(lead).size();
+        hook.cmdAiHoldFire(lead,null,"",0);
+        hook.cmdAiGuard(lead,null,"",0);
+        hook.cmdAiFollow(lead,null,"",0);
+        hook.cmdAiStatus(lead,null,"",0);
+        check(radio(lead).size()==count+4 && radio(lead).equals(radio(peer)) &&
+              radio(lead).get(count+3).contains("Hold fire confirmed"),"rapid combat orders acknowledged in sequence");
+        hook.cmdAiHoldFire(peer,null,"resume",0);
+        api.OnHearSpeech(a,lead,"weapons free");
+        damage(d,1800);
+        advance(4);
+        check(n("holdFire")==1 && attacks.size()==2,"hold persists across orders, peer and ambient speech");
+        api.OnHearSpeech(a,lead,"Rannik: weapons free!");
+        damage(d,2500);
+        advance(1);
+        check(n("holdFire")==0 && attacks.size()==3,"leader releases fire by voice");
+        get(d).health=0;
+        move(lead,X+15,Z);
+        advance(7);
+        check(attacks.size()==3 && get(a).pos.x>X+9 && n("assistState")==0 && get(a).group==party,
+              "corpse and lingering flag allow foot travel without another shot");
+        hook.cmdAiStatus(lead,null,"",0);
+        check(radio(lead).get(radio(lead).size()-1).contains("Attacks: 3"),"leader sees number of accepted attacks");
+        hook.cmdAiDismiss(lead,null,"",0);
+        check(radio(lead).get(radio(lead).size()-1).contains("Standing down"),"dismissal acknowledged in combat");
+        advance(4);
+        check(leaves==1,"release companion during combat");
+        api.inspect("off"); cleaned(); humansIntact();
+
+        joined(false);
+        d=fight();
+        get(lead).intended=null;
+        get(lead).target=d;
+        damage(d,0);
+        advance(5);
+        check(attacks.isEmpty(),"target and combat flag without weapon damage");
+        damage(d,1000);
+        advance(5);
+        int old=attacks.size();
+        advance(8);
+        check(old>0 && old==attacks.size() && n("assistState")==0,"stop on stale damage even if both flags and hate persist");
+        hook.cmdAiHoldFire(lead,null,"",0);
+        hook.cmdAiHoldFire(lead,null,"resume",0);
+        damage(d,2000);
+        advance(1);
+        check(attacks.size()==old+1 && n("holdFire")==0,"explicit slash resume with new hit");
+        api.inspect("off"); cleaned();
+
+        joined(false);
+        d=fight();
+        get(d).vars.put("throwShot",true);
+        advance(4);
+        check(n("shotErrors")==1 && n("assistState")==4 && get(a).group==party,"binding error preserves crew and backs off");
+        get(d).vars.remove("throwShot");
+        advance(12);
+        damage(d,1400);
+        advance(1);
+        check(attacks.size()==1,"resume after engine recovery");
+        api.inspect("off"); cleaned();
+        for (String veto:new String[]{"player","pet","beast","boss","owner","group","damage_redirect","flag","hate","remote",
+                "hidden","mayNotAttack","leaderBlocked","corpse","protected","noncombat","override","friendly",
+                "enemyCredit","unsafe","noAction","stale","noPlayerHit","noLeaderCombat","seat","rejectShot","shield"}) {
+            joined(false);
+            d=fight();
+            switch(veto) {
+                case "player": get(d).player=true; break;
+                case "owner": get(d).master=peer; break;
+                case "group": group(peer,d); break;
+                case "flag": get(d).restricted=true; break;
+                case "hate": get(d).target=peer; break;
+                case "remote": move(d,X+120,Z); break;
+                case "hidden": get(d).visible=false; break;
+                case "mayNotAttack": get(d).vars.put("deny."+a,true); break;
+                case "leaderBlocked": get(d).vars.put("deny."+lead,true); break;
+                case "corpse": get(d).alive=false; break;
+                case "protected": get(d).invulnerable=true; break;
+                case "shield": get(d).buffs.add("bm_shield_master_player"); break;
+                case "noncombat": get(d).combat=false; break;
+                case "override": get(a).bonuses.put("attack_override_by_buff",1); break;
+                case "friendly": get(d).attackable=false; break;
+                case "enemyCredit": get(d).vars.put("creditForKills.npcDamage",500); break;
+                case "unsafe": combat_engine.unsafe=true; break;
+                case "noAction": get(a).action=0; break;
+                case "stale": get(d).vars.put("creditForKills.timestamp",base_class.getGameTime()-10); break;
+                case "noPlayerHit": get(d).vars.remove("creditForKills.attackerList."+lead+".xp.rifle"); break;
+                case "noLeaderCombat": get(lead).combat=false; break;
+                case "seat": get(lead).combat=false; vehicle(lead,X,Z); advance(3);
+                    check(get(a).mount!=null,"seated fixture"); get(lead).combat=true; damage(d,1200); break;
+                default: get(d).vars.put(veto,true);
+            }
+            advance(3);
+            check(attacks.isEmpty() && get(a)!=null && n("shotErrors")==0 && get(a).group==party,"safe veto: "+veto+" "+api.inspect("status"));
+            combat_engine.unsafe=false;
+            api.inspect("off"); cleaned();
+        }
+        System.out.println("PASS assist | active leader damage, 2 heavy specials, 26 vetoes, hold/resume, flag-only travel, recovery");
+    }
     static void run() throws Exception {
         disabledByDefault();
+        assistance();
         recallOrders();
         radioOrders();
         rides();

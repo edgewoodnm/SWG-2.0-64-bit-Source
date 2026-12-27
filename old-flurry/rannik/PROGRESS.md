@@ -4,6 +4,14 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 26, 2026
 
+### PvE assist and combat orders
+
+**Observed before this change.** The leader confirmed that the toolbar invite and passenger boarding worked. A screenshot showed the group greeting and several order replies. After a fight the crew still reported waiting for combat to clear. No group attacks were enabled in that build.
+
+**New experiment.** A lingering combat flag no longer freezes formation. The leader can issue different orders within one second and hear separate acknowledgements. A repeated click on the same movement or fire order is filtered for two seconds. Hold Fire stays active until explicitly released. The Commando can try two single-target specials against a recently damaged independent hostile NPC. New boarding and recall still require combat to clear.
+
+**Evidence.** The full local suite passed 4,628 assertions. The portable suite passed 3,648 Java assertions and 12 Python tests. The two revised scripts loaded on the development server with seven commands registered. No client update was needed. Simulations exercise the dispatch boundary and rejection paths. The engine owns damage, action, misses and rewards. Actual hits, kill credit, dismount behavior, all seven controls and recovery after combat still need player checks.
+
 ### Outdoor rides and seven leader controls
 
 **Observed in game on the earlier skiff build.** A player confirmed Rannik boarded the player-called skiff after the vehicle recognition fix. That test established boarding. A longer trip beyond the original test site and recovery during PvE still need a player test on the updated build.

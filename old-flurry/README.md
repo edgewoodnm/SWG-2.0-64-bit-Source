@@ -13,7 +13,7 @@ Build individual features in your own SWG Source environment. Start with [the it
 | [Buildings](buildings/) | Five player structures, scripts and [updated stairs, terminal placement and cantina geometry](buildings/finishes/) | Integrate the floors, portals, fixtures, doors and housing tables |
 | [Stair study](stairs/) | Stair profiles and smooth collision geometry | Test movement and clearance in your engine |
 | [Optional source fixes](fixes/) | Five independent patches | Check each against your own branch |
-| [Rannik](rannik/) | **Experimental** Commando, travel and group tests | Separate opt-in development project. Passenger seating and group combat are unfinished |
+| [Rannik](rannik/) | **Experimental** Commando, travel and group tests | Opt-in development project. Players confirmed skiff boarding. Single-target PvE assist awaits gameplay testing. |
 
 The [playable Ewok](https://github.com/edgewoodnm/swg-source-playable-ewok) and [Razor Crest passenger ship](https://github.com/edgewoodnm/razor-crest-pob) have separate projects. Mission terminals, shop inventories, pricing, custom instances, encounters and world populations stay outside this collection. Each server chooses how to grant or sell the items.
 

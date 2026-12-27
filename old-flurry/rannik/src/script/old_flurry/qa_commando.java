@@ -554,7 +554,7 @@ public final class qa_commando extends base_script {
             sui.removePid(player,key);
         }
         boolean crew=CrewTravel.actor(self);
-        String prompt=crew?"Dev crew. Stay outdoors on Tatooine. Say Rannik follow, guard, hold fire or status. No attacks or loot.":
+        String prompt=crew?"Tatooine PvE assist. Say Rannik follow, guard, hold fire, weapons free or status. No loot or PvP.":
             "Practice range only. Solo players and group leaders can request an escort.";
         int pid=sui.listbox(self,player,status(self)+"\n"+prompt,
             sui.OK_CANCEL,CALLSIGN+" | "+Skynet.GUILD+" | Dev range",crew?CrewTravel.MENU:COMMANDS,"ofOrders",true,true);
@@ -718,6 +718,33 @@ public final class qa_commando extends base_script {
         put(a,"cast",ability+1);
         put(a,"uses"+ability,num(a,"uses"+ability)+1);
         return true;
+    }
+    // Unlike the range drill, the combat engine spends action and resolves the hit.
+    // The stock NPC path resets its timers, so keep the player recovery times here.
+    public static int crewShot(obj_id a,obj_id enemy) throws InterruptedException {
+        int now=getCalendarTime();
+        if (now<num(a,"global") || num(a,"heavy")!=1) return 0;
+        int ability=now>=num(a,"timer0")?0:1;
+        if (now<num(a,"timer"+ability)) return 0;
+        if (getAction(a)<COSTS[ability]) return -2;
+        String name=ABILITIES[ability];
+        script.combat_engine.combat_data data=script.combat_engine.getCombatData(name);
+        obj_id weapon=getCurrentWeapon(a);
+        if (data==null || data.commandType!=script.library.combat.RIGHT_CLICK_SPECIAL ||
+            data.attackType!=script.library.combat.SINGLE_TARGET || data.attack_rolls!=1 ||
+            data.hitType!=-1 || data.validTarget!=script.library.combat.VALID_TARGET_STANDARD ||
+            data.actionCost!=COSTS[ability] || !name.equals(data.actionName) ||
+            !valid(weapon) || !weapon.equals(ref(a,"gear")) || utils.hasScriptVar(weapon,"objOwner") ||
+            getEnhancedSkillStatisticModifierUncapped(a,"attack_override_by_buff")!=0) return -1;
+        // Transient creature weapons can skip normal weapon conversion. Initialize only our own cannon.
+        if (!utils.hasScriptVar(weapon,"dctWeaponStats")) script.library.weapons.setWeaponData(weapon);
+        if (!utils.hasScriptVar(weapon,"dctWeaponStats")) return -1;
+        // getCombatData returns a private copy. No secondary procs, area attacks or queued fire.
+        data.specialLine="no_proc";
+        faceTo(a,enemy);
+        put(a,"global",now+1);
+        put(a,"timer"+ability,now+COOLDOWNS[ability]);
+        return new script.systems.combat.combat_base().combatStandardAction(name,a,enemy,weapon,"",data,false)?1:-1;
     }
     private static void engage(obj_id a,int slot) throws InterruptedException {
         obj_id d=ref(a,"target"+slot);

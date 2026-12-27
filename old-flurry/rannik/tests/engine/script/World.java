@@ -11,6 +11,8 @@ public final class World {
     public static final Map<obj_id,Entity> entities = new LinkedHashMap<>();
     public static final Map<obj_id,Page> pages = new LinkedHashMap<>();
     public static final List<Shot> shots = new ArrayList<>();
+    // Real-engine dispatch attempts that succeeded, separate from range visuals.
+    public static final List<String> attacks = new ArrayList<>();
     // Each queued result permits exactly one private Legacy defeat check.
     public static final Deque<Integer> rolls = new ArrayDeque<>();
     public static final PriorityQueue<Event> events = new PriorityQueue<>(
@@ -82,6 +84,7 @@ public final class World {
     }
 
     public static void reset() {
+        attacks.clear(); combat_engine.unsafe=false;
         nameMatch=null; noLanding=false; speech.clear();
         bonusLimit=100;
         refuseSlot=null;

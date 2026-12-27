@@ -13,11 +13,13 @@ command. A macro alone cannot add a server handler or a browser tab.
 | --- | --- |
 | /aiInvite | Invite Rannik without targeting him |
 | /aiFollow | Follow the leader at 4 meters |
-| /aiGuard | Stay within 2.5 meters of the leader without initiating an attack |
+| /aiGuard | Stay about 2.5 meters from the leader and respect Hold Fire |
 | /aiHoldFire | Stop attacks and keep following |
 | /aiStatus | Check Rannik's status |
 | /aiDismiss | Release Rannik from the group |
 | /aiRecall | Warp Rannik to a clear spot beside his group leader |
+
+The leader can resume PvE assist with `/aiHoldFire resume` or by saying “Rannik, weapons free” in Spatial. Follow and Guard preserve Hold Fire.
 
 **Warp to Me** moves Rannik only. The group leader can use it outdoors on
 Tatooine on foot or in a parked vehicle. Rannik must be on foot and both must be
