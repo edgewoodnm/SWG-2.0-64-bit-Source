@@ -2,7 +2,7 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Experimental and disabled by default.** Players confirmed the invitation button, group replies and skiff boarding on the travel build. The tester also saw Rannik assist against a creature. The latest changes cover nests, assigned groupmates and leader casualties. Check those in game along with damage, kill credit and rewards.
+**Experimental and disabled by default.** Players confirmed the invitation button, group replies, skiff boarding and creature assistance. The latest server trial updates Attack selection, friendly fire protection, self-healing and action recovery. See the [development log](PROGRESS.md) for measured results and remaining gameplay checks.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 
@@ -10,7 +10,9 @@ Rannik is an early server-side NPC prototype for the SWG Source scripting API. H
 
 The [AI command tab](commands/assets/) sits beside Other. Its eight actions can be dragged to the toolbar. Invite Rannik starts the request for a solo player or party leader. After the roster confirms membership, the original leader can use Follow, Guard, Hold Fire, Status, Dismiss, Warp to Me and Attack. Follow aims for 4 m of space. Guard closes that to 2.5 m. Both modes keep the current firing order.
 
-On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, attack permission, visibility and distance before using either of two single-target heavy attacks. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik holds fire while seated.
+On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal weapon damage to it as leader. He checks recent hits, attack permission, visibility and distance before firing. A lingering combat flag alone allows following. It still prevents a new ride or recall. Rannik holds fire while seated.
+
+Rannik reserves action for Heal 4 and can switch to a cheaper single shot. On foot he attempts to heal at 60% health or below, even under Hold Fire. Use Status to check health, action and the heal count. His player exclusion flag is intended to block friendly weapon damage while leaving NPC combat active.
 
 Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. Status counts attacks accepted by the engine, including misses. Automatic assistance pauses at 50% recorded NPC damage. A large hit could still exceed the host's XP cutoff. Test rewards separately.
 

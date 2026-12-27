@@ -2,6 +2,12 @@
 
 Use an isolated development scene and disposable test characters. This is source for integration. You supply the engine, templates, data tables, build tools and a trusted staff console. The [invitation diff](native/rannik-invite.patch) and [NPC template](native/of_rannik.tpf) are optional development sources. Supply your own base engine and game assets.
 
+## Combat dependencies
+
+Check your branch's `factions.IGNORE_PLAYER`, `setIgnorePlayer` and `ignorePlayer` implementations and the player and pet checks in the primary and area damage paths. Never grant general invulnerability. Verify NPC damage and test friendly healing separately. A targetable reticle alone cannot establish damage.
+
+Check the cost and cooldown of `co_sh_3` (Heal 4, 1,150 action and 12 seconds) and `co_hw_dm_1` (343 action) in addition to both heavy attacks. The on-foot heal uses the combat engine and a shared one-second recovery. The companion owns its action recovery at 300 per second, capped at the pool limit and three seconds per update. Keep native regeneration disabled for this actor to avoid double gains. Check actual HP after the combat delay because acceptance can include a miss.
+
 ## Script and scene
 
 1. Build the six Java files in `src/script/old_flurry` against your matching `script` and `script.library` APIs. Keep the package `script.old_flurry` and attachable script name `old_flurry.qa_commando`. Do not install the doubles from `tests` or any `drills` classes.

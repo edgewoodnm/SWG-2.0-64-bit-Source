@@ -12,6 +12,8 @@ import script.library.instance;
 import script.library.armor;
 import script.library.buff;
 import script.library.hue;
+import script.library.factions;
+import script.library.combat;
 
 /**
  * Transient Dev range, Legacy and opt-in crew trials. Only the separate crew
@@ -162,6 +164,12 @@ public final class qa_commando extends base_script {
         pvpSetAttackableOverride(o,false);
         if (hasScript(o,CREDIT)) detachScript(o,CREDIT);
         boolean dummy=marked(o,DUMMY);
+        // The neutral NPC attackable override alone does not reject player weapons.
+        // Use the engine's primary and splash defender filter, leaving PvE damage on.
+        if (CrewTravel.actor(o)) {
+            factions.setIgnorePlayer(o);
+            if (!utils.hasScriptVar(o,factions.IGNORE_PLAYER)) return false;
+        }
         setInvulnerable(o,dummy);
         return !isObjectPersisted(o) && !hasScript(o,CREDIT) && !hasScript(o,"ai.ai")
             && isInvulnerable(o)==dummy && setObjVar(o,"denyLoot",1) && isolated(o);
@@ -324,6 +332,12 @@ public final class qa_commando extends base_script {
             obj_id w=ref(a,"gear");
             if (!w.equals(getCurrentWeapon(a))) setCurrentWeapon(a,w);
             if (!fit(a,1) || !maintain(a)) return false;
+            // The NPC's native rate can read back correctly without refilling
+            // the bar. Give this transient actor exactly one recovery source.
+            if (crew) {
+                setRegenRate(a,ACTION,0f);
+                put(a,"actionTick",getCalendarTime());
+            }
             attachScript(a,SCRIPT);
             ok=hasScript(a,SCRIPT) && schedule(a,1);
             if (ok && crew) {crewActor=a;crewEnd="Active";callsEnabled=true;}
@@ -719,26 +733,82 @@ public final class qa_commando extends base_script {
         put(a,"uses"+ability,num(a,"uses"+ability)+1);
         return true;
     }
+    private static final int CREW_REGEN=300;
+    private static void recoverAction(obj_id a) throws InterruptedException {
+        int now=getCalendarTime(),last=num(a,"actionTick");
+        if (now<=last) return;
+        put(a,"actionTick",now);
+        if (getRegenRate(a,ACTION)!=0f) {
+            setRegenRate(a,ACTION,0f);
+            return;
+        }
+        int current=getAction(a),limit=getMaxAction(a);
+        // No banking full-pool time or granting a burst after a server stall.
+        if (last>0 && current>=0 && current<limit)
+            setAction(a,Math.min(limit,current+Math.min(3,now-last)*CREW_REGEN));
+    }
+    private static final int LIGHT_COST=343;
+    private static boolean canCast(obj_id a) throws InterruptedException {
+        return CrewTravel.actor(a) && !isDead(a) && !isIncapacitated(a) && getHealth(a)>1
+            && !isIdValid(getMountId(a)) && getState(a,STATE_RIDING_MOUNT)==0
+            && getState(a,STATE_STUNNED)==0 && getState(a,STATE_FROZEN)==0;
+    }
+    private static obj_id crewWeapon(obj_id a) throws InterruptedException {
+        obj_id w=getCurrentWeapon(a);
+        if (!valid(w) || !w.equals(ref(a,"gear")) || utils.hasScriptVar(w,"objOwner") ||
+            getEnhancedSkillStatisticModifierUncapped(a,"attack_override_by_buff")!=0) return null;
+        if (!utils.hasScriptVar(w,"dctWeaponStats")) script.library.weapons.setWeaponData(w);
+        return utils.hasScriptVar(w,"dctWeaponStats")?w:null;
+    }
+    private static boolean healDue(obj_id a,int now) throws InterruptedException {
+        return getHealth(a)*100L<=getMaxHealth(a)*60L && now>=num(a,"timer6") && now>=num(a,"healRetry");
+    }
+    public static void crewRecovery(obj_id a) throws InterruptedException {
+        int now=getCalendarTime();
+        if (!canCast(a) || !healDue(a,now) || now<num(a,"global") || getAction(a)<COSTS[6]) return;
+        // The real self heal has its own action charge, reductions and animation.
+        // Never compensate a rejected cast with a synthetic heal or free action.
+        put(a,"healRetry",now+3);
+        put(a,"healFailed",1);
+        try {
+            String name=ABILITIES[6];
+            script.combat_engine.combat_data data=script.combat_engine.getCombatData(name);
+            obj_id w=crewWeapon(a);
+            if (!valid(w) || data==null || !name.equals(data.actionName) || data.hitType!=combat.HEAL ||
+                data.validTarget!=combat.VALID_TARGET_NONE || data.attackType!=combat.SINGLE_TARGET ||
+                data.commandType!=combat.RIGHT_CLICK_SPECIAL || data.actionCost!=COSTS[6] ||
+                data.attribute!=HEALTH || data.addedDamage!=3500 || !"co_heal".equals(data.specialLine)) return;
+            put(a,"global",now+1);
+            put(a,"timer6",now+COOLDOWNS[6]);
+            if (new script.systems.combat.combat_base().combatStandardAction(name,a,a,w,"",data,false)) {
+                put(a,"heals",num(a,"heals")+1);
+                put(a,"healFailed",0);
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            // A failed cast must not disband the group or interrupt travel.
+            put(a,"healRetry",now+COOLDOWNS[6]);
+        }
+    }
     // Unlike the range drill, the combat engine spends action and resolves the hit.
     // The stock NPC path resets its timers, so keep the player recovery times here.
     public static int crewShot(obj_id a,obj_id enemy) throws InterruptedException {
         int now=getCalendarTime();
-        if (now<num(a,"global") || num(a,"heavy")!=1) return 0;
+        if (now<num(a,"global") || num(a,"heavy")!=1 || !canCast(a)) return 0;
+        if (healDue(a,now)) return getAction(a)<COSTS[6]?-2:0;
         int ability=now>=num(a,"timer0")?0:1;
         if (now<num(a,"timer"+ability)) return 0;
-        if (getAction(a)<COSTS[ability]) return -2;
-        String name=ABILITIES[ability];
+        // Leave room for Heal 4. Rank 1 uses the same recovery as rank 6.
+        int available=getAction(a)-COSTS[6];
+        boolean light=ability==0 && available<COSTS[0];
+        int cost=light?LIGHT_COST:COSTS[ability];
+        if (available<cost) return -2;
+        String name=light?"co_hw_dm_1":ABILITIES[ability];
         script.combat_engine.combat_data data=script.combat_engine.getCombatData(name);
-        obj_id weapon=getCurrentWeapon(a);
+        obj_id weapon=crewWeapon(a);
         if (data==null || data.commandType!=script.library.combat.RIGHT_CLICK_SPECIAL ||
             data.attackType!=script.library.combat.SINGLE_TARGET || data.attack_rolls!=1 ||
             data.hitType!=-1 || data.validTarget!=script.library.combat.VALID_TARGET_STANDARD ||
-            data.actionCost!=COSTS[ability] || !name.equals(data.actionName) ||
-            !valid(weapon) || !weapon.equals(ref(a,"gear")) || utils.hasScriptVar(weapon,"objOwner") ||
-            getEnhancedSkillStatisticModifierUncapped(a,"attack_override_by_buff")!=0) return -1;
-        // Transient creature weapons can skip normal weapon conversion. Initialize only our own cannon.
-        if (!utils.hasScriptVar(weapon,"dctWeaponStats")) script.library.weapons.setWeaponData(weapon);
-        if (!utils.hasScriptVar(weapon,"dctWeaponStats")) return -1;
+            data.actionCost!=cost || !name.equals(data.actionName) || !valid(weapon)) return -1;
         // getCombatData returns a private copy. No secondary procs, area attacks or queued fire.
         data.specialLine="no_proc";
         faceTo(a,enemy);
@@ -1153,8 +1223,10 @@ public final class qa_commando extends base_script {
             return "Actor safety check failed";
         }
         if (!Skynet.member(a) || getLevel(a)!=90) return "Actor identity changed";
+        if (!utils.hasScriptVar(a,factions.IGNORE_PLAYER)) factions.setIgnorePlayer(a);
         if (!fit(a,num(a,"element"))) return "Weapon check failed";
         if (num(a,"checkGear")<=getCalendarTime() && !maintain(a)) return "Equipment check failed";
+        recoverAction(a);
         if (!CrewTravel.step(a)) return "Roster or travel guard";
         return num(a,"off")!=0?"Travel stopped":null;
     }

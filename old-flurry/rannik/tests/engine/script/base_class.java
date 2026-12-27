@@ -6,6 +6,7 @@ import static script.World.get;
 
 /** Engine signatures used by the compiled Dev scripts. This class is test-only. */
 public class base_class {
+    public static final int STATE_STUNNED=12, STATE_FROZEN=17;
     public static final int HEALTH=0, ACTION=2, POSTURE_UPRIGHT=0, POSTURE_PRONE=1;
     public static final int DAMAGE_ELEMENTAL_HEAT=32, DAMAGE_ELEMENTAL_COLD=64,
         DAMAGE_ELEMENTAL_ACID=128, DAMAGE_ELEMENTAL_ELECTRICAL=256;
@@ -13,6 +14,8 @@ public class base_class {
     public static final int COMMAND_PRIORITY_DEFAULT=3, CEC_SUCCESS=0, CEC_SLOT_OCCUPIED=4,
         CEC_NO_SLOT=5, CEC_INVALID_ARRANGEMENT=6, CEC_NOT_FOUND=10;
     public static int getState(obj_id id,int state) {
+        if (state==STATE_STUNNED) return get(id).stunned?1:0;
+        if (state==STATE_FROZEN) return get(id).frozen?1:0;
         if (state==STATE_COMBAT) return get(id).combat?1:0;
         if (state==STATE_RIDING_MOUNT) return isIdValid(getMountId(id))?1:0;
         if (state==STATE_MOUNTED_CREATURE) return isIdValid(getRiderId(id))?1:0;
@@ -89,6 +92,14 @@ public class base_class {
     public static int getHealth(obj_id a){return get(a).health;}
     public static int getMaxHealth(obj_id a){return get(a).maxHealth;}
     public static int getAction(obj_id a){return get(a).action;}
+    public static float getRegenRate(obj_id a,int attr) {
+        if (attr!=2 || get(a).player) throw new AssertionError("unexpected regeneration target");
+        return get(a).actionRate;
+    }
+    public static void setRegenRate(obj_id a,int attr,float rate) {
+        if (attr!=2 || get(a).player || rate!=0f) throw new AssertionError("unexpected regeneration change");
+        get(a).actionRate=rate;
+    }
     public static int getMaxAction(obj_id a){return get(a).maxAction;}
     public static boolean setMaxAttrib(obj_id a,int attr,int amount) {
         if(attr==0)get(a).maxHealth=amount;else if (attr==2)get(a).maxAction=amount;else return false;

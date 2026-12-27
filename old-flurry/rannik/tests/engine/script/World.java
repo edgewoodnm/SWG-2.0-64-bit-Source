@@ -50,6 +50,8 @@ public final class World {
         public String staticName;
         public int staticVersion,sockets,setActivations,consumed;
         public int health,maxHealth,action,maxAction,posture;
+        public boolean stunned,frozen;
+        public float actionRate;
         public String name="",template,slot="";
         public float walkSpeed,runSpeed;
         public int level=1,element,elementValue;

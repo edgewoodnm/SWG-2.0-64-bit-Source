@@ -2,6 +2,18 @@
 
 Rannik is an experimental server-side Commando. Follow [changes to this folder](https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/commits/main/old-flurry/rannik/) for the implementation history. Each update should distinguish offline checks, server observations and remaining work.
 
+## December 27, 2026
+
+### Attack selection, self-healing and action recovery · experimental
+
+Players saw Rannik assist and ride in a skiff, but reported inconsistent Attack orders, friendly weapon damage, no self-heal and an empty action bar. The server now checks a supplied command target against both the intended and look-at selections when available. It validates the chosen object again before firing. Rannik uses the standard player and player-pet exclusion flag. He remains vulnerable to NPCs.
+
+On foot he saves 1,150 action for Heal 4, can fire a cheaper single shot and recovers action on timed updates. Hold Fire still permits self-care. Status reports health, action and successful heals. All eight commands use the existing client resources.
+
+The full local suite passed 5,954 assertions and the portable suite passed 4,974. On an isolated Dev scene the initial native rate reported 300 but action stayed flat. After switching to timed recovery, all three delayed readings gained 600 action. Two heavy shots dealt 2,779 and 2,291 damage. The light shot was accepted but showed no damage on that run. A separate heal took health from 4,000 to 7,500 and action from 5,000 to 3,850. Immediate repeats were blocked. The player exclusion flag was set and invulnerability was off.
+
+These checks used server test actors. Still needed in game are a real toolbar click with split targets, direct and splash player and pet attacks, friendly healing, sustained fights, damage attribution and rewards. Compare an ordinary player with a privileged tester. This trial remains opt-in.
+
 ## December 26, 2026
 
 ### Nests, assigned teammates and leader recovery · experimental

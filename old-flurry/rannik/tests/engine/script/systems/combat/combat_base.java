@@ -9,6 +9,16 @@ public final class combat_base {
     public boolean combatStandardAction(String name,obj_id attacker,obj_id defender,obj_id weapon,
             String params,combat_data data,boolean tangible) {
         World.Entity actor=get(attacker),target=get(defender);
+        if (script.library.factions.ignorePlayer(attacker,defender)) throw new AssertionError("player filter");
+        if ("co_sh_3".equals(name)) {
+            if (actor!=target || actor.player || !actor.alive || actor.incapacitated || actor.mount!=null ||
+                actor.stunned || actor.frozen || actor.weapon!=weapon || actor.action<1150 || data.hitType!=5 ||
+                data.actionCost!=1150 || !"co_heal".equals(data.specialLine)) throw new AssertionError("unsafe self heal");
+            if (actor.vars.containsKey("rejectHeal")) return false;
+            actor.action-=1150;
+            actor.health=Math.min(actor.maxHealth,actor.health+data.addedDamage);
+            return true;
+        }
         boolean nest=!target.mob && target.template.startsWith("object/tangible/lair/base/")
             && target.scripts.contains("systems.npc_lair.lair_destruct") && target.health>0 && !target.disabled
             && target.objVars.containsKey("poi.baseObject") && !target.objVars.containsKey("lairDestroyed");

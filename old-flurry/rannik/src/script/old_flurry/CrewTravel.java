@@ -336,7 +336,9 @@ public final class CrewTravel extends script.base_script {
                 int seat=passengerSeat(a,getMountId(a));
                 line=(seat>0?"Passenger seat "+seat+". Weapons safe.":
                     (isIdValid(ref(a,"assigned"))?"Assigned to a teammate. ":num(a,"guard")==1?"Close guard. ":"Following. ")
-                    +assistStatus(a)+" Attacks: "+num(a,"shots")+".");
+                    +assistStatus(a)+" Attacks: "+num(a,"shots")+".")
+                    +" HP "+getHealth(a)+"/"+getMaxHealth(a)+", action "+getAction(a)+"/"+getMaxAction(a)
+                    +", heals "+num(a,"heals")+"."+(num(a,"healFailed")==1?" Self-heal unavailable.":"");
                 break;
             case DISMISS_ORDER:
                 // Recipients must be checked while still in the confirmed party.
@@ -658,7 +660,7 @@ public final class CrewTravel extends script.base_script {
             String reason=creatureVeto(npc);
             if (reason!=null) return reason;
         } else if (!lair(npc,leader)) return "I only attack neutral PvE nests and camp power targets.";
-        if (!pvpCanAttack(leader,npc)) return "You can't attack that target.";
+        if (!pvpCanAttack(leader,npc) || factions.ignorePlayer(leader,npc)) return "You can't attack that target.";
         if (!pvpCanAttack(a,npc)) return "I'm not allowed to attack that target.";
         if (pvpWouldAttackCauseAlignedEnemyFlag(a,npc) || pvpWouldAttackCauseAlignedEnemyFlag(leader,npc))
             return "That would flag us. No PvP.";
@@ -681,14 +683,16 @@ public final class CrewTravel extends script.base_script {
         put(a,"buttonAfter",0);
         String reply;
         try {
-            obj_id npc=selected(leader);
-            // Only the leader's selection or the object supplied by the native command.
-            // Ignore raw argument strings. Never surprise the leader by substituting a target.
-            if (isIdValid(target) && isIdValid(npc) && !target.equals(npc)) {
+            // The toolbar can submit look-at while the combat system still has an
+            // intended target. Validate exactly the clicked object, never retarget
+            // an unsafe click to another enemy or accept an unrelated stale ID.
+            obj_id intended=getIntendedTarget(leader),look=getTarget(leader);
+            obj_id npc=isIdValid(intended)?intended:look;
+            if (isIdValid(target) && isIdValid(npc) && !target.equals(intended) && !target.equals(look)) {
                 clearAssist(a);
                 reply="Target changed. Select one target and press Attack again.";
             } else {
-                if (!isIdValid(npc)) npc=target;
+                if (isIdValid(target)) npc=target;
                 reply=orderedFire(a,leader,npc,true);
             }
         } catch (RuntimeException | LinkageError failure) {
@@ -917,6 +921,8 @@ public final class CrewTravel extends script.base_script {
                 && vehicle.mountPermissionCheck(current,a,false)) return true;
         }
         if ((isIdValid(current) || isIdValid(ref(a,"vehicle"))) && !leaveSeat(a)) return true;
+        // Independent of fire orders, including Hold Fire and leader incapacitation.
+        crewRecovery(a);
         if (casualty) {
             clearWait(a);
             if (backingOff(a)) return true;

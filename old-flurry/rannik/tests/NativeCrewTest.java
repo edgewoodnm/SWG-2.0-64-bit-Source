@@ -876,7 +876,7 @@ final class NativeCrewTest {
         api.inspect("off"); cleaned();
         for (String veto:new String[]{"player","pet","beast","boss","owner","group","damage_redirect","flag","nonMob","remote",
                 "hidden","mayNotAttack","leaderBlocked","corpse","protected","incap","override","friendly",
-                "enemyCredit","unsafe","noAction","stale","noPlayerHit","noLeaderCombat","seat","rejectShot","shield"}) {
+                "enemyCredit","unsafe","noAction","stale","noPlayerHit","noLeaderCombat","seat","rejectShot","shield","ignorePlayer"}) {
             joined(false);
             d=fight();
             switch(veto) {
@@ -898,6 +898,7 @@ final class NativeCrewTest {
                 case "enemyCredit": get(d).vars.put("creditForKills.npcDamage",500); break;
                 case "unsafe": combat_engine.unsafe=true; break;
                 case "noAction": get(a).action=0; break;
+                case "ignorePlayer": script.library.factions.setIgnorePlayer(d); break;
                 case "stale": get(d).vars.put("creditForKills.timestamp",base_class.getGameTime()-10); break;
                 case "noPlayerHit": get(d).vars.remove("creditForKills.attackerList."+lead+".xp.rifle"); break;
                 case "noLeaderCombat": get(lead).combat=false; break;
@@ -909,13 +910,13 @@ final class NativeCrewTest {
             check(attacks.isEmpty() && get(a)!=null && n("shotErrors")==0 && get(a).group==party,"safe veto: "+veto+" "+api.inspect("status"));
             if (!java.util.List.of("enemyCredit","stale","noPlayerHit","noLeaderCombat").contains(veto)) {
                 hook.cmdAiAttack(lead,d,"",0);
-                advance(2);
+                advance("noAction".equals(veto)?1:2);
                 check(attacks.isEmpty() && get(a)!=null && n("shotErrors")==0,"direct order veto: "+veto);
             }
             combat_engine.unsafe=false;
             api.inspect("off"); cleaned();
         }
-        System.out.println("PASS assist | active leader damage, 2 heavy specials, 26 vetoes, hold/resume, flag-only travel, recovery");
+        System.out.println("PASS assist | active leader damage, heavy specials, targeting vetoes, hold/resume, flag-only travel, recovery");
     }
     private static obj_id lair(boolean creature) {
         obj_id parent=spawn("object/tangible/lair/npc_lair.iff",X+12,Z);
@@ -1233,8 +1234,96 @@ final class NativeCrewTest {
         api.inspect("off"); cleaned();
         System.out.println("PASS attack button | leader-only first strike, target lock, authority, hold, time limit, no PvP");
     }
+    private static void combatRecovery() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        joined(true);
+        obj_id d=fight(),pet=spawn("object/mobile/pet.iff",X,Z);
+        get(pet).master=peer;
+        check(script.library.factions.ignorePlayer(lead,a) && script.library.factions.ignorePlayer(peer,a)
+            && script.library.factions.ignorePlayer(pet,a) && script.library.factions.ignorePlayer(a,lead)
+            && !script.library.factions.ignorePlayer(d,a) && !script.library.factions.ignorePlayer(a,d)
+            && !get(a).invulnerable,"player and pet filter preserves hostile NPC damage");
+        get(lead).combat=get(d).combat=false;
+        get(lead).intended=a;
+        get(lead).target=d;
+        hook.cmdAiAttack(lead,d,"",0);
+        check(ref("ordered")==d && attacks.size()==1,"toolbar look-at wins over stale companion selection");
+        get(lead).intended=d;
+        get(lead).target=peer;
+        hook.cmdAiAttack(lead,peer,"",0);
+        check(ref("ordered")==null && attacks.size()==1,"never fall back from a clicked player to an enemy");
+        advance(1);
+        hook.cmdAiAttack(lead,d,"",0);
+        check(ref("ordered")==d && attacks.size()==2,"explicit intended target accepted in combat targeting mode");
+        hook.cmdAiHoldFire(lead,null,"",0);
+        get(a).health=4000;
+        get(a).action=3000;
+        advance(1);
+        check(get(a).health==7500 && get(a).action==2150 && n("heals")==1 && attacks.size()==2,
+            "Hold Fire allows native self heal and charges exactly once");
+        get(a).health=3000;
+        advance(11);
+        check(n("heals")==1 && get(a).health==3000,"no healing before 12 seconds");
+        advance(1);
+        check(n("heals")==2 && get(a).health==6500,"self heal comes back on cooldown");
+        hook.cmdAiStatus(lead,null,"",0);
+        check(radio(lead).get(radio(lead).size()-1).contains("heals 2"),"group can check successful casts");
+        advance(60);
+        check(get(a).action==get(a).maxAction && attacks.size()==2,"action caps and Hold Fire persists");
+        api.inspect("off"); cleaned(); humansIntact();
+
+        joined(false);
+        d=fight();
+        get(a).action=0;
+        hook.cmdAiAttack(lead,d,"",0);
+        for(int i=0;i<4;i++) hook.cmdAiAttack(lead,d,"",0);
+        check(get(a).action==0 && get(a).actionRate==0,"no action from repeated clicks or a second regen source");
+        advance(4);
+        check(get(a).action==1200,"four ticks restore stock action on the NPC alone");
+        check(attacks.isEmpty() && n("assistState")==5 && ref("ordered")==d,"a dry cannon waits without losing target");
+        advance(2);
+        check(attacks.equals(java.util.List.of("co_hw_dm_1")) && get(a).action>=1150,
+              "affordable single-target shot resumes with a self-heal reserve");
+        get(a).health=4000;
+        advance(1);
+        check(n("heals")==1 && get(a).health==7500 && get(a).action>=0,"low-action heal has priority");
+        advance(19);
+        check(attacks.size()>=6 && attacks.contains("co_hw_dm_6") && get(a).action>=1150,
+            "sustained combat recovers to full-strength shots");
+        hook.cmdAiHoldFire(lead,null,"",0);
+        int before=attacks.size();
+        advance(6);
+        check(attacks.size()==before && n("orderEnd")==0,"no delayed attack after ceasefire");
+        api.inspect("off"); cleaned();
+
+        joined(false);
+        get(a).health=3000;
+        get(a).stunned=true;
+        advance(3);
+        get(a).stunned=false;
+        get(a).frozen=true;
+        advance(3);
+        check(n("heals")==0 && get(a).health==3000,"no self heal while stunned or frozen");
+        get(a).frozen=false;
+        get(a).vars.put("rejectHeal",true);
+        advance(1);
+        check(n("healFailed")==1 && n("heals")==0 && get(a).health==3000 && get(a).group==party,
+              "engine rejection gives no free health and keeps party");
+        get(a).vars.remove("rejectHeal");
+        advance(12);
+        check(n("heals")==1 && get(a).health==6500,"rejected heal retries after cooldown");
+        vehicle(lead,X,Z);
+        advance(4);
+        check(get(a).mount!=null,"mounted recovery fixture");
+        get(a).health=3000;
+        advance(15);
+        check(n("heals")==1 && get(a).health==3000,"no casting from the passenger seat");
+        api.inspect("off"); cleaned();
+        System.out.println("PASS crew combat recovery | toolbar, player filter, PvE, heal priority, action management and seats");
+    }
     static void run() throws Exception {
         disabledByDefault();
+        combatRecovery();
         attackButton();
         assistance();
         lairTargets();
