@@ -36,7 +36,8 @@ public final class CrewTravel {
     }
     // This trial is for a known set of local, human testers. The engine decides capacity.
     private static obj_id[] humans(obj_id a,obj_id leader,boolean joined) throws InterruptedException {
-        boolean confirmed=joined && num(a,"phase")==FOLLOWING;
+        // The group service can commit a join between ticks, just before the driver starts PvE.
+        boolean confirmed=joined && (num(a,"phase")==FOLLOWING || num(a,"phase")==JOINING);
         if (!eligible(leader,confirmed)) return null;
         obj_id g=getGroupObject(leader);
         if (!isIdValid(g)) return joined?null:new obj_id[]{leader};
@@ -134,12 +135,14 @@ public final class CrewTravel {
             return "Crew stopping. Waiting for safe dismount and roster removal.";
         }
         switch (num(a,"phase")) {
-            case READY: return "Crew ready. Target Rannik and use /invite. Passenger seat feedback enabled.";
+            case READY: return getState(a,STATE_COMBAT)!=0 ? "Crew waiting for combat to clear before inviting."
+                : "Crew ready. Target Rannik and use /invite. Passenger seat feedback enabled.";
             case INVITING: return "Crew invitation requested.";
             case JOINING: return "Crew waiting for confirmed membership.";
             default: int seat=passengerSeat(a,getMountId(a));
                 return "Crew | "+(seat>0?"Passenger seat "+seat:
                 num(a,"combatWait")==1?"Waiting for combat to clear":
+                num(a,"pathRetry")>getCalendarTime()?"Path blocked | retrying on foot":
                 utils.hasScriptVar(a,BLOCK)?"On foot | "+utils.getStringScriptVar(a,BLOCK):"Following on foot")
                 +" | Humans "+num(a,"pcCount");
         }
@@ -148,11 +151,14 @@ public final class CrewTravel {
         if (!near(positionOf(a)) || factions.isDeclared(a)) return false;
         obj_id g=getGroupObject(a),leader=ref(a,"leader");
         int phase=num(a,"phase"), now=getCalendarTime();
-        if (phase<FOLLOWING && getState(a,STATE_COMBAT)!=0) return false;
+        // A nearby impact can put an idle actor in combat before anyone has invited him.
+        // Stay available but do not start a join, attack, board, or disturb a human's actions.
         if (phase==READY) return !isIdValid(g) && !isIdValid(getMountId(a));
+        if ((phase==INVITING || (phase==JOINING && !isIdValid(g))) && getState(a,STATE_COMBAT)!=0) return false;
         if (phase==RELEASING || (phase==FOLLOWING && !isIdValid(g))) {
             put(a,"phase",RELEASING);
             if (detached(a)) {
+                resetMotion(a);
                 for (int i=0;i<num(a,"pcCount");i++) link(a,"pc"+i,null);
                 link(a,"leader",null);
                 link(a,"group",null);
@@ -180,7 +186,7 @@ public final class CrewTravel {
             return queueCommand(a,JOIN,leader,"",COMMAND_PRIORITY_DEFAULT);
         }
         if (phase==JOINING && !isIdValid(g)) return now<num(a,"deadline") && eligible(leader,false);
-        if (!isIdValid(g) || !sameGroup(a,g) || !eligible(leader,phase==FOLLOWING) || !g.equals(getGroupObject(leader))) return false;
+        if (!isIdValid(g) || !sameGroup(a,g) || !eligible(leader,true) || !g.equals(getGroupObject(leader))) return false;
         obj_id[] members=humans(a,leader,true);
         if (!sameRoster(a,members)) return false;
         if (phase==JOINING) {
@@ -193,7 +199,8 @@ public final class CrewTravel {
     }
 
     private static int passengerSeat(obj_id a,obj_id v) throws InterruptedException {
-        if (!valid(v) || !v.equals(getMountId(a)) || a.equals(getRiderId(v))) return 0;
+        if (!valid(v) || !v.equals(getMountId(a)) || a.equals(getRiderId(v))
+            || a.equals(getObjectInSlot(v,"rider"))) return 0;
         for (int i=1;i<=7;i++) if (a.equals(getObjectInSlot(v,"rider"+i))) return i;
         return 0;
     }
@@ -217,9 +224,16 @@ public final class CrewTravel {
         obj_id v=getMountId(a);
         if (isIdValid(v)) {
             // Dismounting the driver can eject everyone. Only touch our numbered seat.
-            if (passengerSeat(a,v)==0) return false;
+            int seat=passengerSeat(a,v);
+            if (seat==0) return false;
             dismountCreature(a);
             if (isIdValid(getMountId(a))) return false;
+        }
+        // A driver exit may have cleared the mount reference first. Wait for the slots too.
+        obj_id previous=ref(a,"vehicle");
+        if (valid(previous)) {
+            if (previous.equals(getContainedBy(a)) || a.equals(getObjectInSlot(previous,"rider"))) return false;
+            for (int i=1;i<=7;i++) if (a.equals(getObjectInSlot(previous,"rider"+i))) return false;
         }
         link(a,"driver",null);
         link(a,"vehicle",null);
@@ -268,8 +282,8 @@ public final class CrewTravel {
                 && eligible(driver,true) && driver.equals(getRiderId(current)) && driver.equals(getObjectInSlot(current,"rider"))
                 && current.equals(getMountId(driver)) && g.equals(getGroupObject(driver))
                 && vehicle.mountPermissionCheck(current,a,false)) return true;
-            if (!leaveSeat(a)) return false;
         }
+        if ((isIdValid(current) || isIdValid(ref(a,"vehicle"))) && !leaveSeat(a)) return true;
         if (waiting) {
             clearWait(a);
             resetMotion(a);

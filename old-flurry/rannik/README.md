@@ -1,4 +1,4 @@
-# Rannik Â· Experimental Commando companion
+# Rannik · Experimental Commando companion
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 

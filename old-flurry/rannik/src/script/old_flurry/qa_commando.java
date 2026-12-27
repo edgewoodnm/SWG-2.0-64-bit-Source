@@ -24,6 +24,12 @@ public final class qa_commando extends base_script {
     // A mounted rider can be missing from the spatial NPC query. Validate the short-lived
     // reference on each console operation, just like every actor found through the query.
     private static obj_id crewActor;
+    // Last local crew event only. Never retain player names, IDs or coordinates.
+    private static volatile String crewEnd="No crew trial";
+    private static void endReason(obj_id a,String reason) throws InterruptedException {
+        if ("Active".equals(crewEnd) && a.equals(crewActor))
+            crewEnd=reason+" | phase "+num(a,"phase")+" | HP "+getHealth(a)+" | combat "+getState(a,STATE_COMBAT);
+    }
     private static final String DUMMY = "object/mobile/tcg_target_dummy.iff";
     private static final String MARKER = "object/static/structure/general/of_dev_steps.iff";
     private static final String SHIRT = "object/tangible/wearables/shirt/shirt_s03.iff";
@@ -318,7 +324,7 @@ public final class qa_commando extends base_script {
             if (!fit(a,1) || !maintain(a)) return false;
             attachScript(a,SCRIPT);
             ok=hasScript(a,SCRIPT) && schedule(a,1);
-            if (ok && crew) crewActor=a;
+            if (ok && crew) {crewActor=a;crewEnd="Active";}
             return ok;
         } finally {
             if (!ok) destroyObject(a);
@@ -331,6 +337,7 @@ public final class qa_commando extends base_script {
     private static String control(String action) throws InterruptedException {
         if (!WORLD.equals(getCurrentSceneName()) || action==null) return "Wrong scene or action";
         String op=action.trim();
+        if ("last".equals(op)) return crewEnd;
         // Cover both corners of the Legacy route and the range even while paused at the west camp.
         obj_id[] list=getNPCsInRange(new location(3640,5,-4725,WORLD),575);
         if (list==null) return "Range unavailable";
@@ -341,12 +348,12 @@ public final class qa_commando extends base_script {
             bot=o;
             count++;
             if (o.equals(crewActor)) crewFound=true;
-            if ("off".equals(op)) retire(o);
+            if ("off".equals(op)) {endReason(o,"Staff stop");retire(o);}
         }
         if (!crewFound && marked(crewActor,ACTOR) && CrewTravel.actor(crewActor)) {
             bot=crewActor;
             count++;
-            if ("off".equals(op)) retire(bot);
+            if ("off".equals(op)) {endReason(bot,"Staff stop");retire(bot);}
         }
         if ("off".equals(op)) {
             for(obj_id o:list) if (marked(o,DUMMY) && Skynet.independentNpc(o) && !marked(ref(o,"source"),ACTOR)) destroyObject(o);
@@ -429,12 +436,14 @@ public final class qa_commando extends base_script {
         stop(a);
         put(a,"anchor",0);
         put(a,"stalls",0);
+        if (num(a,"pathRetry")!=0) put(a,"pathRetry",0);
     }
-    // Stop and re-path, try a short side step, then end the trial rather than warp through a wall.
+    // Crew retries on foot after a pause. Unattended range and solo drills still stop on repeated stalls.
     public static boolean approach(obj_id a,float x,float z,float radius,boolean run) throws InterruptedException {
         float distance=dist(a,x,z);
         if(distance<=radius) {resetMotion(a);return true;}
         int now=getCalendarTime();
+        if (now<num(a,"pathRetry")) return false;
         location p=getLocation(a);
         if (num(a,"anchor")==0 || now-num(a,"anchor")>=5) {
             if (num(a,"anchor")!=0) {
@@ -444,7 +453,12 @@ public final class qa_commando extends base_script {
             put(a,"lastX",Math.round(p.x*10));
             put(a,"lastZ",Math.round(p.z*10));
             put(a,"anchor",now);
-            if (num(a,"stalls")>=3) {put(a,"off",1);stop(a);return false;}
+            if (num(a,"stalls")>=3) {
+                resetMotion(a);
+                if (CrewTravel.actor(a)) put(a,"pathRetry",now+5);
+                else put(a,"off",1);
+                return false;
+            }
             if (num(a,"stalls")>0) {
                 stop(a);
                 put(a,"repaths",num(a,"repaths")+1);
@@ -1071,17 +1085,32 @@ public final class qa_commando extends base_script {
         if (t+1==FIRST[q+1]) put(a,"chapters",q+1);
         put(a,"task",t+1);
     }
+    private static String crewStop(obj_id a) throws InterruptedException {
+        if (num(a,"off")!=0) return "Stop requested";
+        if (!enabled()) return "Trial disabled";
+        if (num(a,"expiry")<=getCalendarTime()) return "Trial expired";
+        if (isDead(a) || isIncapacitated(a) || getHealth(a)<=1) return "Down or incapacitated";
+        if (!safe(a)) {
+            if (hasScript(a,CREDIT)) return "Kill credit script attached";
+            if (hasScript(a,"ai.ai")) return "Autonomous AI attached";
+            if (!isolated(a)) return "Group or inventory isolation failed";
+            return "Actor safety check failed";
+        }
+        if (!Skynet.member(a) || getLevel(a)!=90) return "Actor identity changed";
+        if (!fit(a,num(a,"element"))) return "Weapon check failed";
+        if (num(a,"checkGear")<=getCalendarTime() && !maintain(a)) return "Equipment check failed";
+        if (!CrewTravel.step(a)) return "Roster or travel guard";
+        return num(a,"off")!=0?"Travel stopped":null;
+    }
     public int ofCommandoTick(obj_id a,dictionary data) throws InterruptedException {
         if (data==null || !marked(a,ACTOR) || data.getInt("seq")!=num(a,"sequence")) return SCRIPT_CONTINUE;
         if (CrewTravel.actor(a)) {
-            boolean keep=false;
+            String reason="Crew tick interrupted";
             try {
-                keep=num(a,"off")==0 && enabled() && num(a,"expiry")>getCalendarTime() && safe(a)
-                    && Skynet.member(a) && getLevel(a)==90 && getHealth(a)>1 && fit(a,num(a,"element"))
-                    && (num(a,"checkGear")>getCalendarTime() || maintain(a)) && CrewTravel.step(a);
+                reason=crewStop(a);
             } finally {
-                if (!keep || num(a,"off")!=0) retire(a);
-                if (marked(a,ACTOR) && !schedule(a,1)) retire(a);
+                if (reason!=null) {endReason(a,reason);retire(a);}
+                if (marked(a,ACTOR) && !schedule(a,1)) {endReason(a,"Timer failed");retire(a);}
             }
             return SCRIPT_CONTINUE;
         }
@@ -1100,6 +1129,7 @@ public final class qa_commando extends base_script {
         return SCRIPT_CONTINUE;
     }
     public int OnDestroy(obj_id self) throws InterruptedException {
+        if (self.equals(crewActor) && "Active".equals(crewEnd)) crewEnd="Destroyed outside crew tick";
         if (marked(self,ACTOR)) {removeTarget(self,1);removeTarget(self,2);}
         return SCRIPT_CONTINUE;
     }

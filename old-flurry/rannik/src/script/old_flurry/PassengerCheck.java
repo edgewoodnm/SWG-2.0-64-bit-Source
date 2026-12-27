@@ -38,7 +38,7 @@ public final class PassengerCheck {
         if (!driver.equals(getRiderId(mount)) || !mount.equals(getMountId(driver))) return "driver changed";
         float range=getDistance(bot,mount);
         if (!(range>=0 && range<=5)) return "park within 5 m";
-        if (!isInWorldCell(bot) || !isInWorldCell(mount) || !getMountsEnabled()
+        if (!isInWorldCell(bot) || !isInWorldCell(mount) || !getMountsEnabled() || !getMountsMultiSeaterEnabled()
             || pet_lib.isInRestrictedScene(bot)) return "mounts restricted here";
         if (!canSee(bot,mount)) return "no line of sight";
         if (!hasScript(mount,"ai.pet")) return "vehicle script missing";

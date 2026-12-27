@@ -305,6 +305,106 @@ final class NativeCrewTest {
         humansIntact();
         System.out.println("PASS crew guards | invitation authority, full group, lost join, full seat, combat, PvP, logout, kick and leash");
     }
+    private static void convoyRecovery() throws Exception {
+        start(false);
+        get(a).combat=true;
+        get(a).health-=175;
+        int hp=get(a).health;
+        advance(20);
+        check(get(a)!=null && api.inspect("status").contains("waiting for combat") &&
+            get(a).health==hp && !get(a).invulnerable && shots.isEmpty() && leaves==0 &&
+            invites==0 && mounts==0 && "Active".equals(api.inspect("last")),
+            "an idle actor survives a nonlethal ground hit with no retaliation or free heal");
+        get(a).combat=false;
+        advance(2);
+        check(api.inspect("status").contains("Crew ready"),"ready after nearby fire clears");
+        click(lead,0);
+        advance(6);
+        party=get(lead).group;
+        check(get(a).group==party && party!=null && joins==1,"same actor can accept an invitation afterward");
+        obj_id ride=vehicle(lead,X,Z);
+        advance(3);
+        passenger(ride,lead);
+        api.inspect("off");
+        cleaned();
+        check(api.inspect("last").startsWith("Staff stop"),"record explicit shutdown");
+        start(false);
+        get(a).combat=true;
+        get(a).health=1;
+        cleaned();
+        check(api.inspect("last").startsWith("Down or incapacitated") && api.inspect("last").contains("combat 1"),
+            "a real down still stops the trial and leaves an explanation");
+
+        joined(false);
+        get(a).stuck=true;
+        obj_id skiff=vehicle(lead,X+16,Z);
+        advance(18);
+        check(get(a)!=null && get(a).group==party && get(a).destination==null &&
+            get(a).pos.x==X && leaves==0 && mounts==0,
+            "a blocked route to the skiff must not retire the passenger");
+        move(skiff,X+2,Z);
+        advance(1.1f);
+        passenger(skiff,lead);
+        check(mounts==1,"boarding still runs during a path retry delay");
+        get(a).stuck=false;
+        move(skiff,X+22,Z);
+        advance(9);
+        passenger(skiff,lead);
+        check(get(a).pos.x==X+22 && mounts==1 && dismounts==0,"same seat through movement and gear refresh");
+        get(a).combat=true;
+        advance(4);
+        check(get(a).mount==null && get(a).group==party && get(lead).mount==skiff &&
+            get(skiff).driver==lead && dismounts==1 && leaves==0 && mounts==1,
+            "a combat-blocked passenger leaves only his own seat and holds the group");
+        get(a).combat=false;
+        advance(3);
+        passenger(skiff,lead);
+        check(mounts==2 && dismounts==1,"reboard once permission returns");
+        api.inspect("off");
+        cleaned();
+
+        joined(false);
+        get(a).stuck=true;
+        move(lead,X+16,Z);
+        advance(18);
+        check(api.inspect("status").contains("Path blocked") && get(a).pos.x==X && leaves==0,
+            "blocked walking route pauses without warping");
+        get(a).stuck=false;
+        advance(9);
+        check(get(a).pos.x>X+10 && get(a).group==party && joins==1,"recover on foot without a new invitation");
+        skiff=vehicle(lead,X+16,Z);
+        advance(2);
+        passenger(skiff,lead);
+        get(a).mount=null; // exercise delayed slot removal during driver exit
+        advance(2);
+        check(get(a).group==party && mounts==1 && dismounts==0 && get(a).destination==null,
+            "never reboard or path while an old seat is still occupied");
+        get(a).container=null;
+        get(a).slot="";
+        advance(2);
+        passenger(skiff,lead);
+        check(mounts==2 && leaves==0,"boarding resumes when the stale slot clears");
+        api.inspect("off");
+        cleaned();
+
+        start(false);
+        joinDelay=1.25f;
+        click(lead,0);
+        advance(3.5f);
+        party=get(lead).group;
+        check(party!=null && get(a).group==party && !api.inspect("status").contains("Following"),
+            "roster updates between script ticks");
+        get(lead).combat=true;
+        advance(4);
+        check(get(a)!=null && get(a).group==party && api.inspect("status").contains("Waiting for combat")
+            && joins==1 && leaves==0 && mounts==0,"combat immediately after native join keeps the original roster");
+        get(lead).combat=false;
+        advance(2);
+        check(api.inspect("status").contains("Following on foot"),"follow resumes after immediate combat");
+        api.inspect("off");
+        cleaned();
+        System.out.println("PASS crew convoy recovery | blocked approach, moving skiff, passenger combat and roster timing");
+    }
     private static void races() throws Exception {
         start(true);
         click(lead,0);
@@ -434,5 +534,6 @@ final class NativeCrewTest {
         guards();
         races();
         exclusive();
+        convoyRecovery();
     }
 }

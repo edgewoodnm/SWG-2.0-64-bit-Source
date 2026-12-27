@@ -29,6 +29,7 @@ Pass one lowercase action to `inspect`. These are staff actions, not player chat
 | `legacy-heavy`, `legacy-frontman`, `legacy-grenadier` | Start the bounded rehearsal if the route matches |
 | `crew`, `crew-heavy`, `crew-frontman`, `crew-grenadier` | Start one group and passenger trial. The default is heavy. |
 | `status` | Read the current state or refusal |
+| `last` | Read the last crew stop reason, if available, until the next trial or script reload |
 | `pause`, `resume` | Suspend or resume a non-crew trial. Pausing crew retires it. |
 | `off` | Request cleanup. Confirm dismount and roster removal before restarting. |
 
@@ -39,5 +40,12 @@ Pass one lowercase action to `inspect`. These are staff actions, not player chat
 3. Verify the same human still owns the driver slot, the NPC occupies a numbered passenger slot, and the NPC's mount reference points back to that vehicle. Drive a short distance and check another client's view. A nearby NPC following on foot is a failed test.
 4. Repeat with a full vehicle, permission denied, a leader change and combat. Check for refused boarding, stale reservations, group combat on hold and any impact on other passengers. Check ordinary player invites as a regression test.
 5. Request `off` and wait for the roster and seat to clear. If cleanup stalls, inspect the group and mount before removing anything. Confirm no stranded NPCs, items, loot claims or player changes. Trials expire after 30 minutes. Check expiry independently.
+
+### Passenger and PvE checks
+
+* Before inviting, test a nonlethal ground impact nearby. An idle combat flag should temporarily prevent acceptance without removing the actor. Wait for combat to clear, then invite the same actor. Check `last` if he disappears.
+* Block the route to a parked skiff for at least 18 seconds. After three stalled movement checks the companion should pause for five seconds, then retry on foot. Bring a permitted vehicle into range during the pause. Rannik should still check its passenger seats each tick.
+* Start a short PvE fight immediately after the roster shows Rannik. He should pause travel and retain his group. An invitation that has yet to reach the group service still requires an idle party. PvP, a changed roster or leaving the trial area can still end the trial.
+* Repeat as the driver with Rannik seated. He can stay aboard while the driver fights if the game still permits the ride. If combat prevents Rannik himself from riding, verify that only his numbered seat clears and that he boards again after combat. A stale seat must clear before another boarding attempt.
 
 To revert, end the trial, confirm cleanup, remove the opt-in setting and restore your previous script package, template registry and native build together. Keep your own rollback copies before integration.
