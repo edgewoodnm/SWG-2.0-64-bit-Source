@@ -11,3 +11,9 @@ Each diff is independent. Run `git apply --check` with the path to the chosen pa
 | [Worn item ownership](owner.patch) | Server Java. Check owner validity before removing worn effects, including swaps and transfers. |
 
 All five diffs passed a context check against local reference sources with whitespace tolerance. Build and exercise your branch separately. These patches are excluded from automatic staging.
+
+## Missing character titles
+
+[titles.py](titles.py) implements the 40 Old Flurry title mappings from the December 26 client update. Supply your own decoded `string/en/skl_t.stf` labels and the title keys enabled in your skill table to `additions(labels, enabled_titles)`. Merge just the returned keys into a copy with your string table editor, keeping existing entries and IDs. The helper uses English prefixes. Localize them if needed. The corresponding skills must already exist on the server.
+
+Run `python -B test_titles.py` here. The tests use artificial labels. In game, check a character with a Classic or Legacy title from another character's view and confirm that a pre-existing title still displays correctly.
