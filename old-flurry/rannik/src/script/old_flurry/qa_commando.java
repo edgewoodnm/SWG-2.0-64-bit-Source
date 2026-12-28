@@ -789,32 +789,76 @@ public final class qa_commando extends base_script {
             put(a,"healRetry",now+COOLDOWNS[6]);
         }
     }
-    // Unlike the range drill, the combat engine spends action and resolves the hit.
-    // The stock NPC path resets its timers, so keep the player recovery times here.
+    static final String FIRE="co_hw_dot_fire_5", BURN_DOWN="co_ae_hw_dot_fire_5";
+    // Read the actual defender effect. An accepted cast may miss or be resisted.
+    static boolean needsHeat(obj_id a,obj_id target) throws InterruptedException {
+        if (!valid(target) || !isMob(target) || isPlayer(target)) return false;
+        if (!buff.hasBuff(target,FIRE)) return true;
+        return a.equals(buff.getBuffCaster(target,FIRE)) &&
+            (buff.getBuffStackCount(target,FIRE)<10 || buff.getBuffTimeRemaining(target,FIRE)<=5f);
+    }
+    static String fireReport(obj_id a) throws InterruptedException {
+        obj_id t=ref(a,"lastBurn");
+        if (!valid(t) || !isMob(t) || isPlayer(t) || !buff.hasBuff(t,FIRE) || !a.equals(buff.getBuffCaster(t,FIRE))) return "";
+        return (num(a,"lastArea")==1?" Burn Down!":" It Burns!")+" Heat "+buff.getBuffStackCount(t,FIRE)+"/10.";
+    }
+    // The range drill simulates damage. Crew actions use engine costs, hit rolls,
+    // resistances, buff ownership, stack limits, expiry and periodic damage.
     public static int crewShot(obj_id a,obj_id enemy) throws InterruptedException {
+        return crewShot(a,enemy,null);
+    }
+    static int crewShot(obj_id a,obj_id enemy,obj_id assisting) throws InterruptedException {
         int now=getCalendarTime();
         if (now<num(a,"global") || num(a,"heavy")!=1 || !canCast(a)) return 0;
         if (healDue(a,now)) return getAction(a)<COSTS[6]?-2:0;
-        int ability=now>=num(a,"timer0")?0:1;
-        if (now<num(a,"timer"+ability)) return 0;
-        // Leave room for Heal 4. Rank 1 uses the same recovery as rank 6.
+        if (!valid(enemy) || isPlayer(enemy)) return -1;
         int available=getAction(a)-COSTS[6];
+        boolean beam=now>=num(a,"timer0"), lethal=now>=num(a,"timer1");
+        // Open with Focused Beam and, when affordable, Lethal Beam. Then give
+        // the shared two-second burn priority, weaving beams between applications.
+        boolean opening=num(a,"timer0")==0 || (num(a,"timer1")==0 && available>=COSTS[1]);
+        boolean burn=!opening && now>=num(a,"timer4") && needsHeat(a,enemy);
+        CrewTravel area=null;
+        int ability;
+        if (burn && available>=COSTS[4]) {
+            if (isIdValid(assisting) && available>=COSTS[5])
+                area=CrewTravel.burnDown(a,assisting,enemy);
+            ability=area==null?4:5;
+        } else if (lethal && available>=COSTS[1] && num(a,"timer0")!=0) ability=1;
+        else if (beam) ability=0;
+        else return burn || lethal?-2:0;
+        // Leave room for Heal 4. Both Focused Beam ranks use timer0.
         boolean light=ability==0 && available<COSTS[0];
         int cost=light?LIGHT_COST:COSTS[ability];
         if (available<cost) return -2;
-        String name=light?"co_hw_dm_1":ABILITIES[ability];
-        script.combat_engine.combat_data data=script.combat_engine.getCombatData(name);
         obj_id weapon=crewWeapon(a);
-        if (data==null || data.commandType!=script.library.combat.RIGHT_CLICK_SPECIAL ||
-            data.attackType!=script.library.combat.SINGLE_TARGET || data.attack_rolls!=1 ||
-            data.hitType!=-1 || data.validTarget!=script.library.combat.VALID_TARGET_STANDARD ||
-            data.actionCost!=cost || !name.equals(data.actionName) || !valid(weapon)) return -1;
-        // getCombatData returns a private copy. No secondary procs, area attacks or queued fire.
+        if (!valid(weapon)) return -1;
+        String name=light?"co_hw_dm_1":ABILITIES[ability];
+        if (burn) {
+            if (getWeaponElementalType(weapon)!=DAMAGE_ELEMENTAL_HEAT || getWeaponElementalValue(weapon)!=25) return -1;
+            name=script.library.heavyweapons.getHeavyWeaponDotName(a,weapon,area==null);
+            if (!(area==null?FIRE:BURN_DOWN).equals(name)) return -1;
+        }
+        script.combat_engine.combat_data data=script.combat_engine.getCombatData(name);
+        if (data==null || data.commandType!=combat.RIGHT_CLICK_SPECIAL ||
+            data.attackType!=(area==null?combat.SINGLE_TARGET:combat.TARGET_AREA) || data.attack_rolls!=1 ||
+            data.hitType!=-1 || data.validTarget!=combat.VALID_TARGET_STANDARD ||
+            data.actionCost!=cost || !name.equals(data.actionName)) return -1;
+        if (burn && (!FIRE.equals(data.buffNameTarget) || !ABILITIES[ability].equals(data.specialLine) ||
+            data.addedDamage!=(area==null?1000:600) || data.percentAddFromWeapon!=0.5f ||
+            (area!=null && (data.coneLength!=5f || data.maxRange!=64f)))) return -1;
+        // Only this cast's copy changes. Defender buffs resolve before the proc gate.
         data.specialLine="no_proc";
         faceTo(a,enemy);
         put(a,"global",now+1);
-        put(a,"timer"+ability,now+COOLDOWNS[ability]);
-        return new script.systems.combat.combat_base().combatStandardAction(name,a,enemy,weapon,"",data,false)?1:-1;
+        put(a,"timer"+(burn?4:ability),now+COOLDOWNS[ability]);
+        script.systems.combat.combat_base engine=area==null?new script.systems.combat.combat_base():area;
+        if (!engine.combatStandardAction(name,a,enemy,weapon,"",data,false)) return -1;
+        if (burn) {
+            link(a,"lastBurn",enemy);
+            put(a,"lastArea",area==null?0:1);
+        }
+        return 1;
     }
     private static void engage(obj_id a,int slot) throws InterruptedException {
         obj_id d=ref(a,"target"+slot);

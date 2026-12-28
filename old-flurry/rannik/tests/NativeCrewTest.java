@@ -814,7 +814,7 @@ final class NativeCrewTest {
         advance(1);
         check(attacks.equals(java.util.List.of("co_hw_dm_6","co_hw_dm_crit_6")),"alternate heavy special on cooldown");
         advance(1);
-        check(attacks.size()==2,"both player cooldowns respected");
+        check(attacks.size()==3 && attacks.get(2).equals("co_hw_dot_fire_5"),"weave Heat while both beams recover");
         int count=radio(lead).size();
         hook.cmdAiHoldFire(lead,null,"",0);
         hook.cmdAiGuard(lead,null,"",0);
@@ -826,18 +826,18 @@ final class NativeCrewTest {
         api.OnHearSpeech(a,lead,"weapons free");
         damage(d,1800);
         advance(4);
-        check(n("holdFire")==1 && attacks.size()==2,"hold persists across orders, peer and ambient speech");
+        check(n("holdFire")==1 && attacks.size()==3,"hold persists across orders, peer and ambient speech");
         api.OnHearSpeech(a,lead,"Rannik: weapons free!");
         damage(d,2500);
         advance(1);
-        check(n("holdFire")==0 && attacks.size()==3,"leader releases fire by voice");
+        check(n("holdFire")==0 && attacks.size()==4,"leader releases fire by voice");
         get(d).health=0;
         move(lead,X+15,Z);
         advance(7);
-        check(attacks.size()==3 && get(a).pos.x>X+9 && n("assistState")==0 && get(a).group==party,
+        check(attacks.size()==4 && get(a).pos.x>X+9 && n("assistState")==0 && get(a).group==party,
               "corpse and lingering flag allow foot travel without another shot");
         hook.cmdAiStatus(lead,null,"",0);
-        check(radio(lead).get(radio(lead).size()-1).contains("Attacks: 3"),"leader sees number of accepted attacks");
+        check(radio(lead).get(radio(lead).size()-1).contains("Attacks: 4"),"leader sees number of accepted attacks");
         hook.cmdAiDismiss(lead,null,"",0);
         check(radio(lead).get(radio(lead).size()-1).contains("Standing down"),"dismissal acknowledged in combat");
         advance(4);
@@ -1089,15 +1089,19 @@ final class NativeCrewTest {
             get(second).target=peer;
             damage(peer,second,1200);
             advance(2);
-            check(attacks.size()==3 && get(a).facing==second,"living member's personal damage takes over after the kill");
+            check(attacks.size()==4 && attacks.get(2).equals("co_hw_dot_fire_5") &&
+                attacks.get(3).equals("co_hw_dm_6") && get(a).facing==second,
+                "living member's personal damage takes over after the kill");
             get(lead).alive=true;
             get(lead).incapacitated=false;
             obj_id third=fight();
             damage(peer,second,1800);
             advance(1);
-            check(ref("enemy")==third && attacks.size()==3,"revived leader takes priority even during cooldown");
-            advance(2);
-            check(attacks.size()==4 && get(a).facing==third && joins==1 && leaves==0,
+            check(ref("enemy")==third && attacks.size()==5 && get(a).facing==third,"revived leader takes priority for Heat");
+            advance(1);
+            check(attacks.size()==5,"recovery does not reset cooldowns");
+            advance(1);
+            check(attacks.size()==6 && get(a).facing==third && joins==1 && leaves==0,
                 "next legal shot follows the same leader after recovery");
             api.inspect("off"); cleaned(); humansIntact();
         }
@@ -1234,6 +1238,87 @@ final class NativeCrewTest {
         api.inspect("off"); cleaned();
         System.out.println("PASS attack button | leader-only first strike, target lock, authority, hold, time limit, no PvP");
     }
+    private static void observeHeat(obj_id target,obj_id caster,int count,int seconds) {
+        String key="buff.co_hw_dot_fire_5.";
+        get(target).vars.put(key+"caster",caster);
+        get(target).vars.put(key+"stacks",count);
+        get(target).vars.put(key+"until",now+seconds);
+    }
+    private static void crewHeat() throws Exception {
+        final String single="co_hw_dot_fire_5", area="co_ae_hw_dot_fire_5";
+        CrewTravel hook=new CrewTravel();
+        for (String scenario:new String[]{"pair","pet","noncombat","player","owned","immune","other","credit",
+                "distance","stale","hidden","flag","untouched","unseen","ordered","action","foreign","max","heal"}) {
+            joined(true);
+            obj_id other=fight(), d=fight();
+            move(other,X+15,Z);
+            obj_id bystander=spawn("object/mobile/womp_rat.iff",X+12,Z);
+            get(bystander).attackable=true;
+            get(d).vars.put("splash",new obj_id[]{d,lead,peer,null,bystander,other,other,a});
+            if (scenario.equals("ordered")) {
+                hook.cmdAiAttack(lead,d,"",0);
+                advance(1);
+            } else advance(2);
+            check(attacks.equals(java.util.List.of("co_hw_dm_6","co_hw_dm_crit_6")),"heavy open "+scenario);
+            switch (scenario) {
+                case "pet": get(other).vars.put("pet",true); break;
+                case "owned": get(other).master=peer; break;
+                case "noncombat": get(other).combat=false; break;
+                case "player": get(other).player=true; break;
+                case "immune": get(other).invulnerable=true; break;
+                case "other": get(other).target=peer; break;
+                case "credit": get(other).vars.put("creditForKills.npcDamage",700); break;
+                case "distance": move(other,X+18,Z); break;
+                case "stale": get(other).vars.put("creditForKills.timestamp",0); break;
+                case "hidden": get(other).visible=false; break;
+                case "flag": get(other).restricted=true; break;
+                case "untouched": damage(other,0); break;
+                case "unseen": get(d).vars.put("splash",new obj_id[]{other}); break;
+                case "action": get(a).action=950; break;
+                case "foreign": observeHeat(d,peer,4,10); break;
+                case "max": observeHeat(d,a,10,6); break;
+                case "heal": get(a).health=4000; break;
+            }
+            int before=get(a).action;
+            advance(1);
+            if (java.util.Set.of("foreign","max","heal","unseen").contains(scenario)) {
+                check(attacks.size()==2 && n("shots")==2,"skip invalid or unnecessary burn "+scenario);
+                if (scenario.equals("heal")) check(n("heals")==1,"self-heal takes priority over burn");
+                if (scenario.equals("max")) {
+                    damage(d,2000);
+                    advance(1);
+                    check(attacks.size()==3 && attacks.get(2).equals(area),"refresh own cap with five seconds left");
+                }
+            } else {
+                boolean pair=scenario.equals("pair");
+                check(attacks.size()==3 && attacks.get(2).equals(pair?area:single),"safe Heat choice "+scenario+" "+attacks);
+                check(get(a).action==before+300-(pair?180:85) && get(a).action>=1150,"native burn cost "+scenario);
+                obj_id[] hit=(obj_id[])get(d).vars.get("hitList");
+                check(java.util.Arrays.equals(hit,pair?new obj_id[]{d,other}:new obj_id[]{d}),"exact allowlist "+scenario);
+                if (pair) {
+                    check(qa_commando.fireReport(a).isEmpty(),"no stack reported on a resisted cast");
+                    observeHeat(d,a,3,15);
+                    hook.cmdAiStatus(lead,null,"",0);
+                    check(radio(lead).get(radio(lead).size()-1).contains("Burn Down! Heat 3/10"),"owned Heat readback");
+                    get(other).master=peer;
+                    damage(d,1500);
+                    advance(1);
+                    check(attacks.size()==4 && attacks.get(3).equals("co_hw_dm_6"),"beam inside shared recovery");
+                    damage(d,2000);
+                    advance(1);
+                    check(attacks.size()==5 && attacks.get(4).equals(single),"shared 2s timer and switch to single");
+                    observeHeat(d,peer,6,10);
+                    check(qa_commando.fireReport(a).isEmpty(),"never claim a teammate's stacks");
+                    hook.cmdAiHoldFire(lead,null,"",0);
+                    advance(6);
+                    check(attacks.size()==5,"no more applications after Hold Fire");
+                }
+            }
+            if (scenario.equals("player")) get(other).player=false;
+            api.inspect("off"); cleaned();
+        }
+        System.out.println("PASS crew Heat | rank five, ownership, cooldown, target allowlist, action and self-heal");
+    }
     private static void combatRecovery() throws Exception {
         CrewTravel hook=new CrewTravel();
         joined(true);
@@ -1282,8 +1367,8 @@ final class NativeCrewTest {
         check(get(a).action==1200,"four ticks restore stock action on the NPC alone");
         check(attacks.isEmpty() && n("assistState")==5 && ref("ordered")==d,"a dry cannon waits without losing target");
         advance(2);
-        check(attacks.equals(java.util.List.of("co_hw_dm_1")) && get(a).action>=1150,
-              "affordable single-target shot resumes with a self-heal reserve");
+        check(attacks.equals(java.util.List.of("co_hw_dm_1","co_hw_dot_fire_5")) && get(a).action>=1150,
+              "affordable single-target shot and Heat resume with a self-heal reserve");
         get(a).health=4000;
         advance(1);
         check(n("heals")==1 && get(a).health==7500 && get(a).action>=0,"low-action heal has priority");
@@ -1323,6 +1408,7 @@ final class NativeCrewTest {
     }
     static void run() throws Exception {
         disabledByDefault();
+        crewHeat();
         combatRecovery();
         attackButton();
         assistance();

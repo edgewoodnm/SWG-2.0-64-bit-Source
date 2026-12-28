@@ -14,7 +14,7 @@ import script.library.combat;
 import static script.old_flurry.qa_commando.*;
 
 /** Native party and ground passenger trial. Reservation state belongs only to this NPC. */
-public final class CrewTravel extends script.base_script {
+public final class CrewTravel extends script.systems.combat.combat_base {
     public static final String TEMPLATE="object/creature/npc/base/of_rannik.iff";
     public static final String[] MENU={"Invite Rannik to my group","Dismiss Rannik","Status"};
     // Wire CRCs of the engine group commands. Match these to your command table.
@@ -336,7 +336,7 @@ public final class CrewTravel extends script.base_script {
                 int seat=passengerSeat(a,getMountId(a));
                 line=(seat>0?"Passenger seat "+seat+". Weapons safe.":
                     (isIdValid(ref(a,"assigned"))?"Assigned to a teammate. ":num(a,"guard")==1?"Close guard. ":"Following. ")
-                    +assistStatus(a)+" Attacks: "+num(a,"shots")+".")
+                    +assistStatus(a)+" Attacks: "+num(a,"shots")+"."+fireReport(a))
                     +" HP "+getHealth(a)+"/"+getMaxHealth(a)+", action "+getAction(a)+"/"+getMaxAction(a)
                     +", heals "+num(a,"heals")+"."+(num(a,"healFailed")==1?" Self-heal unavailable.":"");
                 break;
@@ -758,7 +758,7 @@ public final class CrewTravel extends script.base_script {
             put(a,"assistState",3);
             return;
         }
-        supportingFire(a,npc,false);
+        supportingFire(a,npc,false,leader);
     }
     private static int weaponDamage(obj_id fighter,obj_id npc) throws InterruptedException {
         obj_id gun=getCurrentWeapon(fighter);
@@ -774,18 +774,71 @@ public final class CrewTravel extends script.base_script {
         int age=getGameTime()-utils.getIntScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP);
         return age>=0 && age<=4 && utils.hasScriptVar(npc,xp.VAR_COMBAT_TIMESTAMP);
     }
-    private static void supportingFire(obj_id a,obj_id npc,boolean defending) throws InterruptedException {
+    private static boolean creditSafe(obj_id npc,boolean defending) throws InterruptedException {
         // The stock XP system can withhold rewards above 65% NPC contribution.
         // Pause before taking another shot once NPCs have done half the damage.
         int tally=utils.getIntScriptVar(npc,xp.VAR_DAMAGE_TALLY), bots=utils.getIntScriptVar(npc,xp.VAR_NPC_DAMAGE);
         // A proven incoming attack may precede the first return shot.
-        if (bots<0 || tally<0 || (tally==0?(!defending || bots!=0):2L*bots>=tally)) {
+        return bots>=0 && tally>=0 && (tally==0?defending && bots==0:2L*bots<tally);
+    }
+    private static void supportingFire(obj_id a,obj_id npc,boolean defending,obj_id assisting) throws InterruptedException {
+        if (!creditSafe(npc,defending)) {
             put(a,"assistState",2);
             return;
         }
-        int result=crewShot(a,npc);
+        int result=crewShot(a,npc,assisting);
         put(a,"assistState",result==-2?5:result<0?6:num(a,"cover")==1?9:1);
         if (result>0) put(a,"shots",num(a,"shots")+1);
+    }
+    // A fresh dispatcher per area cast. A marked attack, a nest, a defensive
+    // reaction, or a fight continued for a downed leader never grants splash.
+    private obj_id gunner,ally,primary,extra;
+    private boolean assistCurrent() throws InterruptedException {
+        if (!actor(gunner) || num(gunner,"phase")!=FOLLOWING || num(gunner,"holdFire")!=0 ||
+            num(gunner,"orderEnd")!=0 || !eligible(ally,true) || isIdValid(getMountId(ally)) ||
+            getState(ally,STATE_COMBAT)==0 || !primary.equals(selected(ally))) return false;
+        obj_id g=getGroupObject(ally);
+        return isIdValid(g) && g.equals(getGroupObject(gunner)) && sameGroup(gunner,g) &&
+            sameRoster(gunner,humans(gunner,ref(gunner,"leader"),true));
+    }
+    private boolean engaged(obj_id npc) throws InterruptedException {
+        return valid(npc) && isMob(npc) && veto(gunner,ally,npc)==null && reach(gunner,ally,npc)==null
+            && getState(npc,STATE_COMBAT)!=0 && weaponDamage(ally,npc)>0 && creditSafe(npc,false)
+            && needsHeat(gunner,npc);
+    }
+    private boolean secondTarget(obj_id npc) throws InterruptedException {
+        if (!isIdValid(npc) || primary.equals(npc) || !engaged(npc)) return false;
+        float gap=getDistance(primary,npc);
+        return gap>=0 && gap<=5f && newFight(npc) && (ally.equals(getTarget(npc)) || ally.equals(getHateTarget(npc)));
+    }
+    static CrewTravel burnDown(obj_id a,obj_id fighter,obj_id target) throws InterruptedException {
+        CrewTravel shot=new CrewTravel();
+        shot.gunner=a;
+        shot.ally=fighter;
+        shot.primary=target;
+        if (!shot.assistCurrent() || !shot.engaged(target)) return null;
+        obj_id[] nearby=pvpGetTargetsInRange(a,target,5f);
+        if (nearby!=null) for (obj_id n:nearby) if (shot.secondTarget(n)) {
+            shot.extra=n;
+            return shot;
+        }
+        return null;
+    }
+    // Intersect the native defender list with the two approved targets. Never
+    // hand an unfiltered area list to the hit engine, even if targeting changes.
+    @Override public obj_id[] getCombatDefenders(obj_id self,obj_id target,script.combat_engine.weapon_data weapon,
+            script.combat_engine.combat_data data,boolean special) throws InterruptedException {
+        if (gunner==null || !gunner.equals(self) || !primary.equals(target) || !special ||
+            data.attackType!=combat.TARGET_AREA || !BURN_DOWN.equals(data.actionName) || !"no_proc".equals(data.specialLine))
+            return null;
+        obj_id[] candidates=super.getCombatDefenders(self,target,weapon,data,special);
+        if (candidates==null || !assistCurrent() || !engaged(primary) || !secondTarget(extra)) return null;
+        boolean first=false,second=false;
+        for (obj_id n:candidates) {
+            if (primary.equals(n)) first=true;
+            if (extra.equals(n)) second=true;
+        }
+        return first && second?new obj_id[]{primary,extra}:null;
     }
     // Combat support belongs to this bot. It never changes party leadership, the
     // command issuer or the saved membership list. Clear all samples on recovery.
@@ -891,9 +944,9 @@ public final class CrewTravel extends script.base_script {
         }
         if (continuing==null) { link(a,"finish",null); clearAssist(a); }
         if (num(a,"holdFire")!=0) return;
-        if (continuing!=null) supportingFire(a,current,false);
-        else if (priority!=null) supportingFire(a,priority,false);
-        else if (attacker!=null) supportingFire(a,attacker,true);
+        if (continuing!=null) supportingFire(a,current,false,null);
+        else if (priority!=null) supportingFire(a,priority,false,supporter);
+        else if (attacker!=null) supportingFire(a,attacker,true,null);
         else put(a,"assistState",10);
     }
     private static boolean travel(obj_id a,obj_id g,obj_id leader,obj_id[] members) throws InterruptedException {

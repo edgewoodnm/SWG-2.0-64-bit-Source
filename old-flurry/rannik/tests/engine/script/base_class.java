@@ -164,6 +164,14 @@ public class base_class {
     public static boolean pvpCanAttack(obj_id id,obj_id target) {
         return exists(id) && exists(target) && get(target).attackable && !get(target).vars.containsKey("deny."+id);
     }
+    public static obj_id[] pvpGetTargetsInRange(obj_id attacker,obj_id center,float range) {
+        // A fixture may supply even stale, duplicate or unsafe results. The crew must filter them.
+        if (get(center).vars.containsKey("splash")) {
+            obj_id[] supplied=(obj_id[])get(center).vars.get("splash");
+            return supplied==null?null:supplied.clone();
+        }
+        return nearby(getLocation(center),range,e -> e.mob && e.id!=attacker && pvpCanAttack(attacker,e.id));
+    }
     public static boolean pvpWouldAttackCauseAlignedEnemyFlag(obj_id id,obj_id target) {
         return get(target).restricted;
     }

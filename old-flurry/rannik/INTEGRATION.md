@@ -8,6 +8,19 @@ Check your branch's `factions.IGNORE_PLAYER`, `setIgnorePlayer` and `ignorePlaye
 
 Check the cost and cooldown of `co_sh_3` (Heal 4, 1,150 action and 12 seconds) and `co_hw_dm_1` (343 action) in addition to both heavy attacks. The on-foot heal uses the combat engine and a shared one-second recovery. The companion owns its action recovery at 300 per second, capped at the pool limit and three seconds per update. Keep native regeneration disabled for this actor to avoid double gains. Check actual HP after the combat delay because acceptance can include a miss.
 
+### Lava Cannon requirements
+
+Check that `heavyweapons.getHeavyWeaponDotName` resolves a level 90 Heat weapon to the two rank-five rows below. Both wrappers use the two-second `co_dm_dot` recovery group. The NPC enforces this shared timer and the one-second global recovery even when the resolved command row has no cooldown.
+
+| Ability | Resolved combat row | Action | Targets |
+| --- | --- | ---: | --- |
+| It Burns! | `co_hw_dot_fire_5` | 85 | One creature |
+| Burn Down! | `co_ae_hw_dot_fire_5` | 180 | Target area of 5 m, restricted to two engaged creatures |
+
+Both rows apply `co_hw_dot_fire_5`. Verify that the buff table gives 15 seconds and ten stacks. The engine owns hit rolls, resistance, stack expiry and damage. Check `buff.getBuffCaster`, `getBuffStackCount` and `getBuffTimeRemaining` against your server. The per-cast `no_proc` override relies on defender buffs resolving before the proc gate.
+
+`CrewTravel` extends `script.systems.combat.combat_base`. Keep the virtual `getCombatDefenders` call in the immediate attack path. Burn Down! intersects the engine's validated list with a previously approved pair and rechecks both before the hit. If either is missing, cancel that cast. Never substitute unrestricted area dispatch.
+
 ## Script and scene
 
 1. Build the six Java files in `src/script/old_flurry` against your matching `script` and `script.library` APIs. Keep the package `script.old_flurry` and attachable script name `old_flurry.qa_commando`. Do not install the doubles from `tests` or any `drills` classes.
@@ -85,7 +98,8 @@ Pass one lowercase action to `inspect` through an authenticated staff tool.
 * Start a short PvE fight on foot after the roster confirms membership. Select an independent hostile NPC, stay near Rannik and land repeated weapon hits. Status should count accepted attacks. Confirm actual health loss and check the combat log separately. Switch to a corpse and walk away while still flagged. He should follow without shooting. A pending invite still requires an idle party. PvP, a changed roster, entering an interior or leaving Tatooine can still end the trial.
 * Press Hold Fire, Guard, Follow and Status in quick succession. Check the four replies and no further attacks. Resume with `/aiHoldFire resume` or say “Rannik, weapons free” nearby. A second player and an unaddressed remark must never release the hold.
 * Test `/aiAttack` from a fresh party against one undamaged, attackable NPC. Try a second target without reissuing the command. Check that fire stays on the original NPC and that death, lost permission, lost sight or Hold Fire cancels it. Try a nonleader, a pet, a friendly target and a player. Confirm no combat starts. Verify dismounts and the immediate re-use of Hold Fire. Test the previous seven commands and a seven-to-eight table upgrade.
-* Check `co_hw_dm_6` and `co_hw_dm_crit_6` in your own command, combat and skill tables. Confirm the combat engine supplies per-call copies, handles action charges and consumes the temporary weapon cache. Never install the synthetic API files from tests. Verify no splash, no pet or PvP targets, no passenger shots, and normal reward behavior. A high NPC share can cost the player credit.
+* Check `co_hw_dm_6` and `co_hw_dm_crit_6` in your command, combat and skill tables. Confirm that the engine supplies per-call copies and handles action charges. Verify single-target fire on an explicit order, no passenger shots and normal reward behavior. A high NPC share can cost the player credit.
+* For automatic assist, land weapon hits on two hostile creatures within five meters of each other. Keep one selected while the second attacks you. Verify Burn Down! on the pair with a third untouched creature, pet and player nearby. Move the second enemy out of range and verify It Burns! on the primary. Compare Status to the actual defender buff. After Hold Fire, check that new casts stop while the existing effect runs out.
 * Repeat as the driver with Rannik seated. He can stay aboard while the driver fights if the game still permits the ride. If combat prevents Rannik himself from riding, verify that only his numbered seat clears and that he boards again after combat. A stale seat must clear before another boarding attempt.
 
 To revert, end the trial, confirm cleanup, remove the opt-in setting and restore the previous scripts, template registry, command tables, client resources and native builds together. Include any startup overrides in that restore.

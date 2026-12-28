@@ -2,7 +2,7 @@
 
 Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
 
-**Experimental and disabled by default.** Players confirmed the invitation button, group replies, skiff boarding and creature assistance. The latest server trial updates Attack selection, friendly fire protection, self-healing and action recovery. See the [development log](PROGRESS.md) for measured results and remaining gameplay checks.
+**Experimental and disabled by default.** Players confirmed the invitation button, group replies, skiff boarding and creature assistance. The latest trial adds stacking Heat and a two-target Burn Down! to the Lava Cannon rotation. See the [development log](PROGRESS.md) for measured results and remaining gameplay checks.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 
@@ -14,7 +14,15 @@ On foot, Rannik starts ready to assist. Select a normal hostile NPC and deal wea
 
 Rannik reserves action for Heal 4 and can switch to a cheaper single shot. On foot he attempts to heal at 60% health or below, even under Hold Fire. Use Status to check health, action and the heal count. His player exclusion flag is intended to block friendly weapon damage while leaving NPC combat active.
 
-Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. Status counts attacks accepted by the engine, including misses. Automatic assistance pauses at 50% recorded NPC damage. A large hit could still exceed the host's XP cutoff. Test rewards separately.
+Hold Fire stays in effect until the leader types `/aiHoldFire resume` or says “Rannik, weapons free” nearby in Spatial. It stops new attacks. Fire already applied can keep ticking until it expires. Automatic assistance pauses at 50% recorded NPC damage. A large hit or remaining ticks could still exceed the host's XP cutoff. Test rewards separately.
+
+### Fight with the Lava Cannon
+
+Rannik opens with Focused Beam and uses Lethal Beam when he has enough action. He then weaves beam shots between rank-five Heat applications. He reserves 1,150 action for healing.
+
+* **It Burns!** applies fire to one creature. The Attack button always stays on your marked target. Lairs and power objectives receive direct shots only.
+* **Burn Down!** can hit two enemies during automatic assist. Hit both with your weapon, then keep one selected. The second must be fighting you within five meters of the first, with recent combat credit. The same rule applies to the teammate Rannik is assisting. A nearby bystander alone never triggers this attack.
+* **Status** counts accepted attacks, including misses. It shows the active Heat stack count on the last primary burn target only while Rannik owns that effect. The two burns share a two-second cooldown and the same 15-second effect, capped at ten stacks. At the cap Rannik waits until the last five seconds to refresh. He leaves another Commando's active fire stack alone.
 
 Warp to Me recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on Tatooine and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
 

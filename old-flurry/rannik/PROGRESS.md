@@ -4,6 +4,14 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 27, 2026
 
+### Lava Cannon and stacking Heat · experimental
+
+The crew trial now uses the game's **It Burns!** and **Burn Down!** attacks between beam shots. The two abilities share one recovery timer. Rannik reads the target's active effect to report his own Heat stacks. A direct Attack order locks to one target. During automatic assist, Burn Down! can reach one additional enemy already engaged by the same teammate. The [integration guide](INTEGRATION.md) covers the engine hooks and restrictions.
+
+The local suite passed 6,393 assertions. The portable build passed 5,413 assertions and 16 command tests. The tests include rejected splash targets, ownership, refreshing at the stack cap, shared recovery, limited action, Hold Fire and healing priority. The two server classes loaded on Dev with all eight commands registered. No new client resources are required.
+
+The paired fight still needs a player test. Check nearby bystanders, the combat log, damage attribution and rewards. Existing fire damage can continue after Hold Fire or after automatic assistance pauses for credit.
+
 ### Attack selection, self-healing and action recovery · experimental
 
 Players saw Rannik assist and ride in a skiff, but reported inconsistent Attack orders, friendly weapon damage, no self-heal and an empty action bar. The server now checks a supplied command target against both the intended and look-at selections when available. It validates the chosen object again before firing. Rannik uses the standard player and player-pet exclusion flag. He remains vulnerable to NPCs.
