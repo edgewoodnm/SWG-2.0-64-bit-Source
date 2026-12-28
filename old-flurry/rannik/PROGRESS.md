@@ -10,7 +10,9 @@ The crew trial now uses the game's **It Burns!** and **Burn Down!** attacks betw
 
 The local suite passed 6,393 assertions. The portable build passed 5,413 assertions and 16 command tests. The tests include rejected splash targets, ownership, refreshing at the stack cap, shared recovery, limited action, Hold Fire and healing priority. The two server classes loaded on Dev with all eight commands registered. No new client resources are required.
 
-The paired fight still needs a player test. Check nearby bystanders, the combat log, damage attribution and rewards. Existing fire damage can continue after Hold Fire or after automatic assistance pauses for credit.
+In a Dev range test, a temporary level 90 NPC with a Heat Lava Cannon ran the same single-target crew routine against a second test NPC. The opening shots cost 2,060 and 2,574 action. A repeated attempt during the same server second spent zero. Four accepted It Burns! casts cost 85 each and produced three observed stacks belonging to the shooter. With no new shots, the target fell from 37,692 to 36,642 HP between seconds 11 and 15. The two NPCs and their test weapon were removed.
+
+Burn Down! on a pair still needs a player test. Check nearby bystanders, the combat log, damage attribution and rewards. Existing fire damage can continue after Hold Fire or after automatic assistance pauses for credit.
 
 ### Attack selection, self-healing and action recovery · experimental
 
