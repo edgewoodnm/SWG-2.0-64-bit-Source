@@ -228,7 +228,9 @@ public class base_class {
     public static boolean pvpWouldAttackCauseAlignedEnemyFlag(obj_id id,obj_id target) {
         return get(target).restricted;
     }
-    public static int getWeaponType(obj_id id) { return exists(id)?1:0; }
+    public static int getWeaponType(obj_id id) {
+        return exists(id)?(int)get(id).vars.getOrDefault("nativeWeaponType",1):0;
+    }
     public static int getEnhancedSkillStatisticModifierUncapped(obj_id id,String name) {
         return get(id).bonuses.getOrDefault(name,0)+get(id).wornMods.getOrDefault(name,0);
     }

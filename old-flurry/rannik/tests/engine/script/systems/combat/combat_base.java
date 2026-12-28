@@ -59,7 +59,11 @@ public class combat_base extends base_script {
             data.addedDamage!=(area?600:1000) || data.percentAddFromWeapon!=0.5f ||
             data.coneLength!=(area?5f:0f) || data.maxRange!=(area?64f:0f)))
             throw new AssertionError("wrong cannon burn "+name);
-        if (!burn && !"".equals(data.buffNameTarget)) throw new AssertionError("unexpected cannon buff");
+        if ("co_riddle_armor".equals(name)) {
+            if (!target.mob || data.actionCost!=200 || data.percentAddFromWeapon!=0.75f ||
+                data.addedDamage!=0 || !"armor_break".equals(data.buffNameTarget))
+                throw new AssertionError("invalid Riddle Armor cast");
+        } else if (!burn && !"".equals(data.buffNameTarget)) throw new AssertionError("unexpected cannon buff");
         if (target.vars.containsKey("throwShot")) throw new IllegalStateException("injected combat engine fault");
         if (target.vars.containsKey("rejectShot")) return false;
         weapon_data stats=new weapon_data();

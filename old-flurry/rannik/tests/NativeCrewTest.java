@@ -1187,6 +1187,190 @@ final class NativeCrewTest {
         }
         System.out.println("PASS defensive threats | fresh rising hate, active target, range, PvE, hold and stale samples");
     }
+    // Simulate the defender's native credit ledger. Its timestamp is the first hit,
+    // never the latest hit, and NPC damage is part of the same running total.
+    private static void ledger(obj_id d,int human,int npc) {
+        get(d).vars.putIfAbsent("creditForKills.timestamp",base_class.getGameTime());
+        get(d).vars.put("creditForKills.attackerList."+lead+".xp.rifle",human);
+        get(d).vars.put("creditForKills.damageTally",human+npc);
+        get(d).vars.put("creditForKills.npcDamage",npc);
+    }
+    private static void incoming(obj_id victim,obj_id d,float hate) {
+        get(victim).combat=get(victim).attackable=true;
+        get(victim).vars.put("hateList",new obj_id[]{d});
+        get(victim).vars.put("hate",hate);
+        get(d).target=victim;
+        get(d).vars.put("hateTarget",victim);
+    }
+    private static void sustainAfterRide() throws Exception {
+        check(bikes()==0 && get(a).mount==null && get(lead).mount==null,"test begins after dismount");
+        obj_id d=fight();
+        move(d,get(lead).pos.x+12,get(lead).pos.z);
+        get(d).level=81;
+        get(d).maxHealth=get(d).health=90000;
+        // This weapon overrides the native pistol type with heavy. Heavy damage
+        // is stored under rifle in the stock XP table.
+        obj_id gun=get(lead).weapon;
+        get(gun).vars.put("nativeWeaponType",2);
+        get(gun).objVars.put(script.library.xp.WEAPON_TYPE,3);
+        int first=base_class.getGameTime(),start=attacks.size(),npc=0,prior=start,last=-1,armor=-1;
+        get(d).vars.clear();
+        for (int tick=0;tick<20;tick++) {
+            ledger(d,(tick+1)*1500,npc);
+            advance(1);
+            check(get(a)!=null && get(a).group==party && n("shotErrors")==0 && get(a).action>=1150,
+                "keep the party and heal reserve during sustained "+scene+" combat");
+            if (attacks.size()>prior) {
+                check(attacks.size()==prior+1 && get(a).facing==d,"one action on the proven target per tick");
+                if ("co_riddle_armor".equals(attacks.get(prior))) {
+                    check(tick>=3 && (armor<0 || tick-armor>=13),"Riddle Armor obeys opening and recovery");
+                    armor=tick;
+                }
+                last=tick;
+                npc+=800;
+                prior=attacks.size();
+            }
+        }
+        check((int)get(d).vars.get("creditForKills.timestamp")==first && last>=15 && prior-start>=10,
+            "first-hit timestamp survives a long "+scene+" engagement "+attacks);
+        check(armor>=0 && attacks.subList(start,prior).contains("co_hw_dot_fire_5"),
+            "weave armor and the Lava Cannon burn after dismount "+scene+" "+attacks);
+        get(d).health=0;
+        get(lead).combat=get(d).combat=false;
+        get(lead).intended=null;
+        advance(24);
+        check(attacks.size()==prior && get(a).group==party,"stop firing when the fight ends");
+    }
+    private static void sustainedAssist() throws Exception {
+        joined(true);
+        obj_id v=vehicle(lead,X,Z);
+        get(v).room=false;
+        advance(7);
+        check(bikes()==1 && get(a).mount==ref("bike"),"Tatooine Swoop before sustained assist");
+        driverExit(v);
+        advance(2);
+        sustainAfterRide();
+        api.inspect("off"); cleaned(); humansIntact();
+
+        joined(false);
+        obj_id d=fight();
+        ledger(d,3000,0);
+        advance(1);
+        check(attacks.size()==1,"credit fixture opener");
+        ledger(d,3000,3000);
+        advance(2);
+        check(attacks.size()==1 && n("assistState")==2,"pause at exactly half NPC damage");
+        ledger(d,3200,3500);
+        advance(3);
+        check(attacks.size()==1,"more NPC damage keeps credit protection active");
+        ledger(d,5300,3500);
+        advance(2);
+        check(attacks.size()>1 && get(a).facing==d,"resume on fresh direct damage below the threshold");
+        api.inspect("off"); cleaned();
+
+        for (String mode:new String[]{"active","steady","hold","dead","protected"}) {
+            joined(false);
+            d=fight();
+            ledger(d,10000,0);
+            incoming(lead,d,10);
+            advance(1);
+            check(attacks.size()==1,"opened the leader's verified fight");
+            if ("hold".equals(mode)) new CrewTravel().cmdAiHoldFire(lead,null,"",0);
+            if ("dead".equals(mode)) get(d).health=0;
+            if ("protected".equals(mode)) get(d).invulnerable=true;
+            int beforeGap=0;
+            for (int i=1;i<=9;i++) {
+                get(lead).vars.put("hate","steady".equals(mode)?10:10+i);
+                if (i==6) beforeGap=attacks.size();
+                advance(1);
+            }
+            if ("active".equals(mode))
+                check(attacks.size()>beforeGap && get(a).facing==d,"rising threat sustains fire across six seconds without a hit");
+            else if ("steady".equals(mode)) {
+                int stopped=attacks.size();
+                advance(10);
+                check(attacks.size()==stopped && (int)get(lead).vars.get("hate")==10,"unchanged hate and old damage expire");
+            } else check(attacks.size()==1,"stop despite rising hate on "+mode);
+            api.inspect("off"); cleaned();
+        }
+        System.out.println("PASS sustained assist | both planets, weapon override, live credit share, incoming pressure and ceasefire");
+    }
+    private static void groupDefense() throws Exception {
+        for (String scenario:new String[]{"leader","peer","steady","neutral","other","player","pet","hold","protected","dead"}) {
+            joined(true);
+            obj_id d=fight(),victim="peer".equals(scenario)?peer:lead;
+            get(d).vars.clear();
+            get(lead).intended=get(lead).target=get(peer).intended=get(peer).target=null;
+            get(lead).combat=false;
+            incoming(victim,d,10);
+            switch (scenario) {
+                case "neutral": get(d).combat=false; get(d).target=null; get(d).vars.remove("hateTarget"); break;
+                case "other": get(d).target=peer; get(d).vars.put("hateTarget",peer); break;
+                case "player": get(d).player=true; break;
+                case "pet": get(d).master=lead; break;
+                case "hold": new CrewTravel().cmdAiHoldFire(lead,null,"",0); break;
+                case "protected": get(d).invulnerable=true; break;
+                case "dead": get(d).health=0; break;
+            }
+            advance(1);
+            check(attacks.isEmpty(),"no response to a first hate sample "+scenario);
+            get(victim).vars.put("hate","steady".equals(scenario)?10:25);
+            advance(1);
+            boolean defend="leader".equals(scenario) || "peer".equals(scenario);
+            if (defend) check(attacks.size()==1 && get(a).facing==d,"defend "+scenario+" before return fire");
+            else check(attacks.isEmpty(),"decline unsafe or unproven defense "+scenario);
+            check(get(a).group==party && get(party).leader==lead && n("shotErrors")==0,
+                "defense preserves authority "+scenario);
+            api.inspect("off"); cleaned(); humansIntact();
+        }
+        System.out.println("PASS group defense | leader and peer under fire, no ambient pulls, no player or pet attacks");
+    }
+    private static void orderInterruptions() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        for (String mode:new String[]{"sight","range","hold","veto","deadline"}) {
+            joined(true);
+            obj_id d=fight();
+            get(d).vars.clear();
+            get(d).combat=get(lead).combat=false;
+            hook.cmdAiAttack(lead,d,"",0);
+            int deadline=n("orderEnd");
+            check(ref("ordered")==d && attacks.size()==1 && deadline==base_class.getCalendarTime()+30,
+                "start one bounded order "+mode);
+            get(lead).intended=peer;
+            if ("range".equals(mode)) move(d,X+75,Z);
+            else get(d).visible=false;
+            advance(2);
+            check(attacks.size()==1 && ref("ordered")==d && n("orderEnd")==deadline,
+                "pause without retargeting or extending the order "+mode);
+            if ("hold".equals(mode)) {
+                hook.cmdAiHoldFire(lead,null,"",0);
+                check(ref("ordered")==null && n("orderEnd")==0,"Hold Fire cancels a blocked order immediately");
+            } else if ("veto".equals(mode)) {
+                get(d).invulnerable=true;
+                advance(1);
+                check(ref("ordered")==null && attacks.size()==1,"veto cancels even while sight is blocked");
+                get(d).invulnerable=false;
+            }
+            get(d).visible=true;
+            move(d,X+12,Z);
+            advance(2);
+            if ("hold".equals(mode) || "veto".equals(mode))
+                check(attacks.size()==1 && ref("ordered")==null,"no delayed shot on release "+mode);
+            else {
+                check(attacks.size()>1 && get(a).facing==d && n("orderEnd")==deadline,
+                    "resume the same command after brief "+mode+" interruption");
+                if ("deadline".equals(mode)) {
+                    advance(27);
+                    int count=attacks.size();
+                    check(n("orderEnd")==0 && ref("ordered")==null,"original deadline remains in force");
+                    advance(5);
+                    check(attacks.size()==count,"no automatic extension");
+                }
+            }
+            api.inspect("off"); cleaned(); humansIntact();
+        }
+        System.out.println("PASS command interruption | distance, sight, hold, target veto and maximum lifetime");
+    }
     private static void attackButton() throws Exception {
         CrewTravel hook=new CrewTravel();
         joined(true);
@@ -1540,6 +1724,8 @@ final class NativeCrewTest {
         driverExit(skiff);
         advance(2);
         check(bikes()==0 && get(a).mount==null,"ready to fight on foot");
+        sustainAfterRide();
+        int beforeOrder=attacks.size();
         obj_id d=fight();
         move(d,-906,2260);
         get(d).level=90;
@@ -1549,7 +1735,8 @@ final class NativeCrewTest {
         get(lead).weapon=null;
         hook.cmdAiAttack(lead,d,"",0);
         advance(4);
-        check(attacks.size()>=3 && attacks.contains("co_hw_dot_fire_5") && get(a).group==party,"sustained Mustafar fire");
+        check(attacks.size()>=beforeOrder+3 && attacks.subList(beforeOrder,attacks.size()).contains("co_hw_dot_fire_5")
+            && get(a).group==party,"sustained Mustafar fire");
         get(lead).pos.cell=spawn("object/cell.iff",-920,2260);
         advance(5);
         check(get(a)==null && get(lead).group==party && get(peer).group==party,"interior ends field crew only");
@@ -1572,6 +1759,9 @@ final class NativeCrewTest {
     static void run() throws Exception {
         disabledByDefault();
         mustafar();
+        sustainedAssist();
+        groupDefense();
+        orderInterruptions();
         privateRide();
         crewHeat();
         combatRecovery();

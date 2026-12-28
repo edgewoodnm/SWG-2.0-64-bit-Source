@@ -326,7 +326,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 link(a,"assigned",null);
                 put(a,"guard",1);
                 line=(alt?"Staying close.":"Roger. Close escort.")+(isIdValid(ref(a,"ordered"))?" Target locked.":
-                    num(a,"holdFire")==1?" Holding fire.":" Use Attack to send me in.");
+                    num(a,"holdFire")==1?" Holding fire.":" I'll assist and cover the group.");
                 break;
             case HOLD_ORDER:
                 put(a,"holdFire",1);
@@ -713,6 +713,12 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         link(a,"enemy",null);
         link(a,"shooter",null);
         put(a,"lastDamage",0);
+        put(a,"blockedShotAt",0);
+        put(a,"inbound",0);
+        put(a,"lastHitAt",0);
+        put(a,"assistSince",0);
+        link(a,"second",null);
+        put(a,"secondUntil",0);
         put(a,"assistUntil",0);
         put(a,"assistState",0);
     }
@@ -729,6 +735,8 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             case 8: return "Target marked. Waiting on cooldown.";
             case 9: return "Leader down. Covering a group member.";
             case 10: return "Leader down. Standing by for the group.";
+            case 11: return "Defending the group.";
+            case 12: return "Target locked. Waiting for a clear shot.";
             default: return num(a,"combatWait")==1?"No active PvE target. Still following.":"PvE assist ready.";
         }
     }
@@ -840,9 +848,20 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         else if (!first && now>=num(a,"orderEnd")) reason="Attack order expired.";
         else {
             reason=veto(a,leader,npc);
-            if (reason==null) reason=reach(a,leader,npc);
+            if (reason==null) {
+                reason=reach(a,leader,npc);
+                // Only an already accepted order can wait through a brief obstruction.
+                if (!first && reason!=null) {
+                    if (num(a,"blockedShotAt")==0) put(a,"blockedShotAt",now);
+                    if (now-num(a,"blockedShotAt")<5) {
+                        put(a,"assistState",12);
+                        return assistStatus(a);
+                    }
+                }
+            }
         }
         if (reason!=null) { clearAssist(a); return reason; }
+        put(a,"blockedShotAt",0);
         if (first) {
             clearAssist(a);
             link(a,"ordered",npc);
@@ -856,21 +875,39 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         put(a,"assistState",result>0?7:result==-2?5:8);
         return assistStatus(a);
     }
-    private static void assist(obj_id a,obj_id leader) throws InterruptedException {
+    private static void assist(obj_id a,obj_id leader,obj_id[] members) throws InterruptedException {
         if (num(a,"orderEnd")!=0) {
             orderedFire(a,leader,ref(a,"ordered"),false);
             return;
         }
-        if (num(a,"holdFire")!=0 || getState(leader,STATE_COMBAT)==0 ||
+        if (num(a,"holdFire")!=0 ||
             isIdValid(getMountId(leader)) || isIdValid(getMountId(a)) || !outside(a) ||
             num(a,"phase")!=FOLLOWING || num(a,"heavy")!=1) {
             clearAssist(a);
             return;
         }
+        if (getState(leader,STATE_COMBAT)!=0 && assistTarget(a,leader)) return;
+        if (getState(leader,STATE_COMBAT)==0) clearAssist(a);
+        // An incoming attack is independent of selection. Never scan neutral spawns.
+        // Check the assigned escort first, then the other living members and Rannik.
+        for (int i=-1;i<=members.length;i++) {
+            obj_id ally=i<0?leader:i==members.length?a:members[i];
+            if (i>=0 && ally.equals(leader)) continue;
+            if (getState(ally,STATE_COMBAT)==0 || isIdValid(getMountId(ally))) continue;
+            if (!ally.equals(a) && (!eligible(ally,true) || getDistance(a,ally)>12 || !canSee(a,ally))) continue;
+            obj_id authority=ally.equals(a)?leader:ally;
+            obj_id attacker=threat(a,ally,"guardThreat"+i,authority);
+            if (attacker==null || !creditSafe(attacker,true)) continue;
+            supportingFire(a,attacker,true,null);
+            if (num(a,"assistState")==1) put(a,"assistState",11);
+            return;
+        }
+    }
+    private static boolean assistTarget(obj_id a,obj_id leader) throws InterruptedException {
         obj_id npc=selected(leader);
-        if (veto(a,leader,npc)!=null) { clearAssist(a); return; }
+        if (veto(a,leader,npc)!=null) { clearAssist(a); return false; }
         int dealt=weaponDamage(leader,npc);
-        if (dealt<0) { clearAssist(a); return; }
+        if (dealt<0) { clearAssist(a); return false; }
         int now=getCalendarTime();
         boolean same=npc.equals(ref(a,"enemy")) && leader.equals(ref(a,"shooter"));
         int previous=same?num(a,"lastDamage"):0;
@@ -878,16 +915,31 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             clearAssist(a);
             link(a,"enemy",npc);
             link(a,"shooter",leader);
+            put(a,"assistSince",now);
         }
-        if (dealt>previous && (same || newFight(npc))) put(a,"assistUntil",now+4);
+        // The server timestamps the first hit only. Later increases are stronger
+        // evidence. Brief gaps between hits need a still-active, reciprocal fight.
+        if (dealt>previous && (same || newFight(npc))) {
+            put(a,"assistUntil",now+4);
+            put(a,"lastHitAt",now);
+        }
+        if (isMob(npc) && getState(npc,STATE_COMBAT)!=0 && leader.equals(getHateTarget(npc))
+                && pvpCanAttack(npc,leader)) {
+            float incoming=getHate(leader,npc);
+            int value=incoming>0 && Float.isFinite(incoming)?Float.floatToIntBits(incoming):0;
+            if (same && dealt>0 && num(a,"lastHitAt")>0 && now-num(a,"lastHitAt")<=8 &&
+                    value>num(a,"inbound")) put(a,"assistUntil",now+4);
+            put(a,"inbound",value);
+        }
         put(a,"lastDamage",dealt);
         put(a,"assistState",0);
-        if (dealt<=0 || now>=num(a,"assistUntil")) return;
+        if (dealt<=0 || now>=num(a,"assistUntil")) return false;
         if (reach(a,leader,npc)!=null) {
             put(a,"assistState",3);
-            return;
+            return false;
         }
         supportingFire(a,npc,false,leader);
+        return num(a,"assistState")!=2;
     }
     private static int weaponDamage(obj_id fighter,obj_id npc) throws InterruptedException {
         obj_id gun=getCurrentWeapon(fighter);
@@ -895,7 +947,8 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         // The NPC's combat list tracks pet and weapon damage separately. A stale
         // flag, merely targeting, or a pet putting its owner on hate is insufficient.
         // Damage can be recorded before NPC aggro or without hate for an ignored GM.
-        String kind=xp.getWeaponXpType(getWeaponType(gun));
+        int type=hasObjVar(gun,xp.WEAPON_TYPE)?getIntObjVar(gun,xp.WEAPON_TYPE):getWeaponType(gun);
+        String kind=xp.getWeaponXpType(type);
         if (kind==null || kind.isEmpty() || xp.PET_DAMAGE.equals(kind) || xp.CREATUREHANDLER.equals(kind)) return -1;
         return utils.getIntScriptVar(npc,xp.VAR_ATTACKER_LIST+"."+fighter+".xp."+kind);
     }
@@ -938,7 +991,25 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     private boolean secondTarget(obj_id npc) throws InterruptedException {
         if (!isIdValid(npc) || primary.equals(npc) || !engaged(npc)) return false;
         float gap=getDistance(primary,npc);
-        return gap>=0 && gap<=5f && newFight(npc) && (ally.equals(getTarget(npc)) || ally.equals(getHateTarget(npc)));
+        if (!(gap>=0 && gap<=5f) || !(ally.equals(getTarget(npc)) || ally.equals(getHateTarget(npc)))) return false;
+        if (newFight(npc)) return true;
+        // A second mob's first-hit timestamp expires, too. Keep a bounded sample
+        // on the shooter and require the same ally's own damage to increase.
+        if (!ally.equals(ref(gunner,"shooter")) || !primary.equals(ref(gunner,"enemy"))) return false;
+        int now=getCalendarTime(),damage=weaponDamage(ally,npc);
+        if (!npc.equals(ref(gunner,"second"))) {
+            if (now<num(gunner,"secondUntil")) return false;
+            link(gunner,"second",npc);
+            put(gunner,"secondDamage",damage);
+            put(gunner,"secondUntil",0);
+            return false;
+        }
+        int old=num(gunner,"secondDamage");
+        if (damage!=old) {
+            put(gunner,"secondDamage",damage);
+            put(gunner,"secondUntil",damage>old?now+4:0);
+        }
+        return now<num(gunner,"secondUntil");
     }
     public static CrewTravel burnDown(obj_id a,obj_id fighter,obj_id target) throws InterruptedException {
         CrewTravel shot=new CrewTravel();
@@ -996,14 +1067,17 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         return value>0 && now<until;
     }
     private static obj_id threat(obj_id a,obj_id p,String key) throws InterruptedException {
+        return threat(a,p,key,p);
+    }
+    private static obj_id threat(obj_id a,obj_id p,String key,obj_id authority) throws InterruptedException {
         // Only an incoming attack on this survivor. Never scan the surrounding mobs.
         obj_id[] enemies=getHateList(p);
         int seen=0;
         if (enemies!=null) for (int i=0;i<enemies.length && i<32 && seen<4;i++) {
             obj_id n=enemies[i];
             if (!valid(n) || !isMob(n) || isPlayer(n) || getState(n,STATE_COMBAT)==0
-                || !p.equals(getHateTarget(n)) || veto(a,p,n)!=null || !pvpCanAttack(n,p)
-                || reach(a,p,n)!=null || getDistance(a,n)>24) continue;
+                || !p.equals(getHateTarget(n)) || veto(a,authority,n)!=null || !pvpCanAttack(n,p)
+                || reach(a,authority,n)!=null || getDistance(a,n)>24) continue;
             float hate=getHate(p,n);
             if (!(hate>0) || !Float.isFinite(hate)) continue;
             // For positive finite floats this encoding preserves order and fractional increases.
@@ -1149,7 +1223,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         formation(a,positionOf(escort),isIdValid(first)?2.0f:num(a,"guard")==1?2.5f:4.0f);
         if (num(a,"off")==0 && (waiting || num(a,"orderEnd")!=0 || isIdValid(ref(a,"enemy")))) {
             if (backingOff(a)) return true;
-            try { assist(a,escort); }
+            try { assist(a,escort,members); }
             catch (RuntimeException | LinkageError failure) {
                 // A bad engine binding must fail closed without dissolving the party.
                 trouble(a);

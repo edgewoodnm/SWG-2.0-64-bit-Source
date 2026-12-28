@@ -35,6 +35,11 @@ public final class combat_engine {
             data.specialLine=area?"co_ae_hw_dot":"co_hw_dot";
             if (area) {data.attackType=3; data.coneLength=5f; data.maxRange=64f;}
         }
+        else if ("co_riddle_armor".equals(name)) {
+            data.actionCost=200; data.percentAddFromWeapon=0.75f;
+            data.buffNameTarget="armor_break"; data.specialLine="co_riddle_armor";
+            data.animDefault="fire_area_light";
+        }
         else if ("co_sh_3".equals(name)) {
             data.hitType=5; data.validTarget=-1; data.actionCost=1150;
             data.addedDamage=3500; data.specialLine="co_heal";

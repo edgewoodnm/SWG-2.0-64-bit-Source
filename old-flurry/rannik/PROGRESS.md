@@ -2,6 +2,18 @@
 
 Rannik is an experimental server-side Commando. Follow [changes to this folder](https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/commits/main/old-flurry/rannik/) for the implementation history. Each update should distinguish offline checks, server observations and remaining work.
 
+## December 28, 2026
+
+### Sustained assist and group defense · experimental
+
+**Player report from Mustafar.** Rannik mounted his own Swoop and followed. He fired on Attack orders but only occasionally helped when the leader fired without an order. This report predates the combat changes below.
+
+**What changed.** Automatic assist now reads the weapon type used for XP credit, including overrides. It checks new damage after the first hit and can bridge brief pauses while an enemy actively fights the escort. It also checks fresh damage on a second engaged creature for Burn Down! and can fit Riddle Armor between shots. If no assisted target takes priority, Rannik can defend the group against a verified incoming NPC attack. Direct orders retain their original target and deadline through a brief loss of range or sight.
+
+**Offline checks.** All six server sources compiled against the development API with Java 11. The portable suite passed 6,120 assertions and the command suites passed 16 tests. The new cases cover sustained fights after dismount on both planets, credit limits, rising and steady threat, blocked shots, target protection and Hold Fire. This change uses the existing commands and needs no client update.
+
+**Still to verify in game.** Repeat a longer Mustafar fight after dismount without pressing Attack. Compare accepted shots, actual damage, Heat, armor reduction and player credit. Check defense with a groupmate under attack, then test Hold Fire and nearby bystanders. Riding across lava and reliable firing animations remain unverified.
+
 ## December 27, 2026
 
 ### Outdoor Mustafar, Swoop escort and Lava Cannon playback · experimental

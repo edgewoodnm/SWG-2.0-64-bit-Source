@@ -866,6 +866,8 @@ public final class qa_commando extends base_script {
             ability=area==null?4:5;
         } else if (lethal && available>=COSTS[1] && num(a,"timer0")!=0) ability=1;
         else if (beam) ability=0;
+        else if (isIdValid(assisting) && isMob(enemy) && num(a,"assistSince")>0 && now-num(a,"assistSince")>=4 &&
+                now>=num(a,"timer7") && available>=COSTS[7]+COSTS[4]) ability=7;
         else return burn || lethal?-2:0;
         // Leave room for Heal 4. Both Focused Beam ranks use timer0.
         boolean light=ability==0 && available<COSTS[0];
@@ -887,6 +889,8 @@ public final class qa_commando extends base_script {
         if (burn && (!FIRE.equals(data.buffNameTarget) || !ABILITIES[ability].equals(data.specialLine) ||
             data.addedDamage!=(area==null?1000:600) || data.percentAddFromWeapon!=0.5f ||
             (area!=null && (data.coneLength!=5f || data.maxRange!=64f)))) return -1;
+        if (ability==7 && (!"armor_break".equals(data.buffNameTarget) || !"co_riddle_armor".equals(data.specialLine)
+            || data.percentAddFromWeapon!=0.75f || data.addedDamage!=0)) return -1;
         // Only this cast's copy changes. Defender buffs resolve before the proc gate.
         data.specialLine="no_proc";
         cannonPlayback(data);
