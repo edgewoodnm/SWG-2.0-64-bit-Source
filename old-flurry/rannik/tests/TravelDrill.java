@@ -3,6 +3,8 @@ package script.old_flurry;
 import script.obj_id;
 import script.World;
 import static script.World.get;
+import static script.World.RANGE_X;
+import static script.World.RANGE_Z;
 import static script.old_flurry.GroundTravel.*;
 import static script.old_flurry.GroundTravel.Action.*;
 import static script.old_flurry.RangeTest.check;
@@ -12,7 +14,7 @@ final class TravelDrill {
     private static RannikPlan invited(String zone) {
         RannikPlan bot=new RannikPlan();
         check(!bot.startGround(zone,0,0),"no solo ride");
-        check(bot.invite(7,21,true,true),"travel invitation");
+        check(bot.invite(7,true,true),"travel invitation");
         bot.confirm(7,11,true,true);
         bot.arrive(7,11,true);
         check(bot.startGround(zone,0,0) && !bot.startGround(zone,33,0),"start at verified arrival once");
@@ -54,7 +56,8 @@ final class TravelDrill {
         check(b.travel(trip(5,z,lead,second))==CALL_SKIFF && second.freeSeats==1,"revocation returns only bot seat");
         Vehicle mine=g.vehicle();
         check(b.travel(trip(6,z,lead))==FOLLOW && g.vehicle()==mine,"one personal ride");
-        check(b.dismiss()==21 && !g.active() && g.vehicle()==null,"dismissal clears personal ride and saves checkpoint");
+        b.dismiss();
+        check(!g.active() && g.vehicle()==null,"dismissal clears personal ride");
 
         b=invited(z);
         Vehicle wrong=seat(20,8,11,z,false), far=seat(40,7,12,z,false), pvp=seat(41,7,13,z,false);
@@ -89,7 +92,7 @@ final class TravelDrill {
         check(own.lavaSafe && SKIFF.equals(own.template) && own.freeSeats==0,"private lava skiff");
         RannikPlan.Scene assist=new RannikPlan.Scene();
         assist.hostile=assist.leaderTarget=true;
-        check(b.assist("mustafar",assist)==RannikPlan.Move.HOLD,"no mounted attack");
+        check(b.assist(assist)==RannikPlan.Move.HOLD,"no mounted attack");
         own.hit(Integer.MAX_VALUE);
         check(own.condition()==100 && human.condition()==0,"explosion protection only on private skiff");
         RannikPlan other=invited(z);
@@ -117,9 +120,9 @@ final class TravelDrill {
             "follow gap ends over lava, close on a surveyed bank without dismounting");
         Frame bank=trip(10,z); bank.leaderMount=0; bank.leaderX=75; bank.leaderZ=54;
         check(b.travel(bank)==DISEMBARK && g.vehicle()==null && b.state==FOLLOW_ASSIST,"resume follow on foot");
-        check(b.assist("mustafar",assist)==RannikPlan.Move.ASSIST_LEADER,"PvE assist after landing");
+        check(b.assist(assist)==RannikPlan.Move.ASSIST_LEADER,"PvE assist after landing");
         assist.playerTarget=true;
-        check(b.assist("mustafar",assist)==RannikPlan.Move.HOLD,"PvP veto after landing");
+        check(b.assist(assist)==RannikPlan.Move.HOLD,"PvP veto after landing");
         check(b.board(7,33,true,true) && !g.active() && b.travel(trip(11,z))==HOLD,"ground cleanup before flight");
 
         b=invited(z);
@@ -189,9 +192,9 @@ final class TravelDrill {
     private static void passengerRules() throws Exception {
         RangeTest.setup("heavy");
         obj_id bot=RangeTest.a;
-        obj_id lead=World.player(11,3876,-4749), driver=World.player(12,3879,-4749);
+        obj_id lead=World.player(11,RANGE_X,RANGE_Z), driver=World.player(12,RANGE_X+3,RANGE_Z);
         obj_id party=World.group(lead,driver);
-        obj_id v=World.spawn(SKIFF,3879,-4749);
+        obj_id v=World.spawn(SKIFF,RANGE_X+3,RANGE_Z);
         get(v).room=true;
         get(v).scripts.add("ai.pet");
         get(v).driver=get(v).master=driver;
@@ -229,9 +232,9 @@ final class TravelDrill {
         get(bot).restricted=true;
         check(!PassengerCheck.allows(bot,party,lead,driver,v),"restricted scene");
         get(bot).restricted=false;
-        World.move(v,3882,-4749);
+        World.move(v,RANGE_X+6,RANGE_Z);
         check(!PassengerCheck.allows(bot,party,lead,driver,v),"too far for taming command");
-        World.move(v,3881,-4749);
+        World.move(v,RANGE_X+5,RANGE_Z);
         check(PassengerCheck.allows(bot,party,lead,driver,v) && get(v).driver==driver
             && get(driver).mount==v && get(bot).mount==null && get(v).room,"read-only check at five meters");
         get(bot).group=null;

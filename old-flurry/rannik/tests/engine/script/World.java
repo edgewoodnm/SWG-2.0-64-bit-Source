@@ -14,8 +14,8 @@ public final class World {
     public static final List<Shot> shots = new ArrayList<>();
     // Real-engine dispatch attempts that succeeded, separate from range visuals.
     public static final List<String> attacks = new ArrayList<>();
-    // Each queued result permits exactly one private Legacy defeat check.
-    public static final Deque<Integer> rolls = new ArrayDeque<>();
+    public static final int RANGE_X=1000, RANGE_Z=2000;
+    public static final String RANGE_MARKER="object/static/fixture/range_marker.iff";
     public static final PriorityQueue<Event> events = new PriorityQueue<>(
         Comparator.comparingDouble((Event event) -> event.time).thenComparingLong(event -> event.order));
     public static final Map<String,String> config = new HashMap<>();
@@ -66,6 +66,14 @@ public final class World {
         public boolean alive=true,connected=true,inWorld=true,visible=true,mob=true,authoritative=true;
         public boolean stuck,invulnerable,persisted,player,incapacitated,attackable,sawAttack,running;
         public location pos,destination;
+        public final Map<String,obj_id> cells=new LinkedHashMap<>();
+        public int roomIndex, relocations;
+        public obj_id instanceController;
+        private float instanceRadius;
+        public boolean permissionsPublic=true;
+        public final Set<obj_id> allowed=new HashSet<>(), banned=new HashSet<>();
+        public final List<location> routes=new ArrayList<>();
+        public final List<Integer> crossings=new ArrayList<>();
         public final Set<String> scripts = new LinkedHashSet<>();
         public final Map<String,Object> vars = new HashMap<>(), objVars = new HashMap<>(), bindings = new LinkedHashMap<>();
         public final List<String> messages = new ArrayList<>();
@@ -99,8 +107,11 @@ public final class World {
         bonusLimit=100;
         refuseSlot=null;
         refuseSet=false;
-        entities.clear(); pages.clear(); events.clear(); shots.clear(); config.clear(); rolls.clear();
+        entities.clear(); pages.clear(); events.clear(); shots.clear(); config.clear();
         config.put("GameServer.enableRannikTrial","true");
+        config.put("GameServer.rannikRangeX",Integer.toString(RANGE_X));
+        config.put("GameServer.rannikRangeZ",Integer.toString(RANGE_Z));
+        config.put("GameServer.rannikRangeMarker",RANGE_MARKER);
         config.put("GameServer.maxObjectSkillModBonus","100");
         config.put("GameServer.maxSocketSkillModBonus","35");
         scene="tatooine"; height=5; now=1000; nextId=100_000; nextPage=1; sequence=0; removedBags=0;
@@ -111,9 +122,33 @@ public final class World {
     }
     public static Entity get(obj_id id) { return entities.get(id); }
 
+    // Each synthetic copy has a circular map footprint. New actors inherit
+    // the same spatial controller and buildout name as the humans there.
+    public static void bindInstance(obj_id controller,String area,float radius) {
+        Entity copy=get(controller);
+        copy.vars.put("buildoutArea",area);
+        copy.instanceController=controller;
+        copy.instanceRadius=radius;
+    }
+    private static void bindSpawn(Entity actor) {
+        location pos=actor.pos;
+        if (get(pos.cell)!=null) {
+            Entity building=get(get(pos.cell).container);
+            if (building==null) return;
+            pos=building.pos;
+        }
+        for (Entity area:entities.values()) {
+            if (area.instanceRadius<=0 || !area.pos.area.equals(pos.area) ||
+                Math.hypot(area.pos.x-pos.x,area.pos.z-pos.z)>area.instanceRadius) continue;
+            if (actor.instanceController!=null) throw new AssertionError("overlapping synthetic instance areas");
+            actor.instanceController=area.id;
+            actor.vars.put("buildoutArea",area.vars.get("buildoutArea"));
+        }
+    }
     private static Entity add(long id,String template,location pos) {
         Entity e = new Entity();
         e.id=obj_id.getObjId(id); e.template=template; e.pos=new location(pos);
+        bindSpawn(e);
         if (entities.putIfAbsent(e.id,e) != null) throw new IllegalArgumentException("duplicate id "+id);
         return e;
     }
@@ -346,12 +381,31 @@ public final class World {
         bike.pos=new location(actor.pos);
         if (step>=distance-actor.followNear) actor.closing=false;
     }
+    // Identity-rotated fixtures model adjacent portals. Crossing a portal
+    // consumes normal movement time and can be blocked independently by the fixture.
+    private static boolean cross(Entity e,location from,location to) {
+        Entity old=get(from.cell),next=get(to.cell);
+        if (old==null && next==null) return false;
+        Entity b=get((old==null?next:old).container);
+        if (b==null || b.cells.isEmpty() || (next!=null && next.container!=b.id) ||
+                Math.abs((old==null?0:old.roomIndex)-(next==null?0:next.roomIndex))!=1) return false;
+        if (next!=null && (!base_class.permissionsIsAllowed(b.id,e.id)
+                || !base_class.permissionsIsAllowed(next.id,e.id))) return false;
+        int sign=old==null?-1:next==null?1:0;
+        from.x+=sign*b.pos.x;
+        from.y+=sign*b.pos.y;
+        from.z+=sign*b.pos.z;
+        from.cell=to.cell;
+        e.crossings.add(next==null?0:next.roomIndex);
+        return true;
+    }
     private static void travel(double time) {
         for (Entity e:entities.values()) {
             location from=e.pos,to=e.destination;
             // Neither pathTo(rider) nor pathTo(occupied Swoop) moves the pair.
             if (to==null || e.stuck || !e.alive || !e.inWorld || e.mount!=null || (e.privateBike && e.driver!=null)) continue;
             float distance=base_class.getDistance(from,to);
+            if (distance<0 && cross(e,from,to)) distance=base_class.getDistance(from,to);
             if (distance<0) continue;
             double step=(time-now)*(e.running ? e.runSpeed : e.walkSpeed);
             if (distance <= step) { e.pos=to; e.destination=null; }

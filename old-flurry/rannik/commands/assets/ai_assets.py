@@ -1,6 +1,6 @@
 """Install eight AI browser commands or add Attack to the seven-command trial.
 
-Requires ai_icon, the sibling rows/ai_rows module and Pillow. No archive, client
+Requires ai_icon, ai_tooltips, the sibling rows/ai_rows module and Pillow. No archive, client
 installation, player profile or network is accessed here.
 """
 from pathlib import Path
@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rows"))
 import ai_rows
 import ai_icon
+import ai_tooltips
 
 TABLE = "datatables/command/command_table.iff"
 SKILL = "ui/ui_skill.inc"
@@ -20,13 +21,13 @@ NAMES = "string/en/cmd_n.stf"
 HELP = "string/en/cmd_d.stf"
 INPUTS = frozenset((TABLE, SKILL, STYLES, TAB, NAMES, HELP))
 LABELS = {
-    "aiInvite": ("Invite Rannik", "Invite Rannik to your group. No target is needed."),
+    "aiInvite": ("Invite Rannik", ai_tooltips.AFTER["aiinvite"]),
     "aiFollow": ("Follow", "Have Rannik follow the group leader at 4 meters."),
     "aiGuard": ("Guard", "Keep Rannik close to the group leader at 2.5 meters. This does not start an attack."),
     "aiHoldFire": ("Hold Fire", "Stop Rannik's attacks while he keeps following the group leader."),
     "aiStatus": ("Status", "Check Rannik's current status."),
     "aiDismiss": ("Dismiss", "Release Rannik from your group."),
-    "aiRecall": ("Warp to Me", "Recall Rannik to a clear spot beside you outdoors on Tatooine. You must lead his group and he must be on foot. You may be in a parked vehicle. Both must be out of combat. Cooldown is 15 seconds."),
+    "aiRecall": ("Warp to Me", ai_tooltips.AFTER["airecall"]),
     "aiAttack": ("Attack", "Order Rannik to attack your selected hostile creature or NPC. You must lead his group. No PvP."),
 }
 SOURCES = {key: "ui_of_" + key.lower() for key in LABELS}
@@ -152,7 +153,10 @@ def patch(original):
         result[SKILL] = add_tab(original[SKILL])
     for path, additions in STRINGS.items():
         new = {k:v for k,v in additions.items() if not upgrade or k == "aiattack"}
-        merged = append_strings(original[path], new, additions.keys() - new.keys())
+        raw = original[path]
+        if upgrade and path == HELP:
+            raw = ai_tooltips.update(raw, original=True)
+        merged = append_strings(raw, new, additions.keys() - new.keys())
         if new:
             result[path] = merged
     for name in pending:

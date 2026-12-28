@@ -6,7 +6,7 @@ import static script.old_flurry.RangeTest.*;
 
 /** Exercise the actual crew actor through radial replies, queued commands and observed engine state. */
 final class NativeCrewTest {
-    private static final int X=3876, Z=-4749;
+    private static final int X=RANGE_X, Z=RANGE_Z;
     private static obj_id lead,peer,party;
 
     private static void start(boolean existing) throws Exception {
@@ -392,16 +392,20 @@ final class NativeCrewTest {
         advance(2);
         passenger(v,lead);
         get(peer).pos.area="naboo";
+        advance(5);
+        passenger(v,lead);
+        check(leaves==0 && dismounts==0,"a teammate on another planet cannot unseat the escort");
+        api.inspect("off");
         cleaned();
         humansIntact();
-        check(get(lead).mount==v && dismounts==1,"leaving Tatooine safely releases a remote seat");
+        check(get(lead).mount==v && dismounts==1,"staff stop safely releases the seat");
 
         joined(true);
         move(lead,-1000,2000);
         get(lead).pos.cell=spawn("object/cell.iff",-1000,2000);
         cleaned();
         humansIntact();
-        check(leaves==1,"interiors remain outside the travel trial");
+        check(leaves==1,"an unregistered interior cell still ends the travel trial");
         System.out.println("PASS outdoor Tatooine crew | long ride, reboard, convoy, remote release and scene guards");
     }
     private static void convoyRecovery() throws Exception {
@@ -537,6 +541,10 @@ final class NativeCrewTest {
         get(peer).group=null;
         get(substitute).group=party;
         check(base_class.getGroupSize(party)==3,"same-size roster change");
+        advance(4);
+        check(get(a)!=null && get(a).group==party && leaves==0 && joins==1 &&
+            ref("leader")==lead,"a confirmed group can replace a teammate");
+        api.inspect("off");
         cleaned();
         check(leaves==1 && get(substitute).group==party && get(lead).group==party && get(peer).group==null,
             "member identity checked without moving either human");
@@ -650,7 +658,7 @@ final class NativeCrewTest {
         advance(2);
         check(invites==0 && get(a).group==null,"no PvP or combat invites");
         check(hook.cmdRannikInvite(lead,null,"  rAnNik ",0)==base_class.SCRIPT_OVERRIDE,"reserve by exact name");
-        hook.cmdAiInvite(peer,null,"",0);
+        hook.cmdAiInvite(lead,null,"",0);
         advance(1.5f);
         check(invites==1 && joins==0 && get(a).pos.x==X,"no teleport before group confirmation");
         advance(7);
@@ -665,8 +673,8 @@ final class NativeCrewTest {
         api.OnHearSpeech(a,lead,"follow me");
         api.OnHearSpeech(a,lead,"Rannik should not follow me");
         check(speech.isEmpty() && radio(lead).size()==1 && qa_commando.num(a,"guard")==0,"other players and chatter ignored");
-        api.OnHearSpeech(a,lead,"Hey Rakkin, would you like to do the Legacy with me?");
-        check(speech.size()==1 && speech.get(0).equals("Sounds like fun."),"spatial personality and alias");
+        api.OnHearSpeech(a,lead,"Hey Rakkin, hello!");
+        check(speech.size()==1 && speech.get(0).equals("Rannik here. What's the plan?"),"spatial personality and alias");
         api.OnHearSpeech(a,lead,"follow me");
         check(speech.size()==2,"orders are acknowledged during conversational cooldown");
         advance(3);
@@ -777,7 +785,7 @@ final class NativeCrewTest {
     private static void disabledByDefault() throws Exception {
         reset();
         config.remove("GameServer.enableRannikTrial");
-        spawn(MARKER,3860,-4740);
+        spawn(MARKER,RANGE_X-16,RANGE_Z+9);
         obj_id player=player(71,X,Z);
         CrewTravel hook=new CrewTravel();
         check(hook.cmdRannikInvite(player,null,"Rannik",0)==base_class.SCRIPT_CONTINUE,
@@ -1700,7 +1708,7 @@ final class NativeCrewTest {
         check(qa_commando.crewForCommand()==null && invites==0,"no field dispatch without opt-in");
         config.put("GameServer.enableRannikTrial","true");
         check(api.inspect("standby").equals("Crew on call"),"operator arms field");
-        for (String op:new String[]{"crew","legacy-heavy","heavy","grenade"})
+        for (String op:new String[]{"crew","heavy","grenade"})
             check(api.inspect(op).startsWith("Wrong"),"no remote range "+op);
         hook.cmdAiInvite(peer,null,"",0);
         check(api.inspect("status").equals("Offline"),"no peer dispatch");
@@ -1739,7 +1747,7 @@ final class NativeCrewTest {
             && get(a).group==party,"sustained Mustafar fire");
         get(lead).pos.cell=spawn("object/cell.iff",-920,2260);
         advance(5);
-        check(get(a)==null && get(lead).group==party && get(peer).group==party,"interior ends field crew only");
+        check(get(a)==null && get(lead).group==party && get(peer).group==party,"malformed interior ends field crew only");
         get(lead).pos.cell=null;
         hook.cmdRannikInvite(lead,null,"rannik",0);
         a=named("[AI] Rannik <SKYNT>");
@@ -1752,7 +1760,7 @@ final class NativeCrewTest {
         hook.cmdAiInvite(lead,null,"",0);
         check(api.inspect("status").equals("Offline"),"staff shutdown");
         reset();
-        spawn(MARKER,3860,-4740);
+        spawn(MARKER,RANGE_X-16,RANGE_Z+9);
         check(api.inspect("standby").equals("Crew on call"),"range rearmed");
         System.out.println("PASS Mustafar outdoor dispatch, ground checks, level 90 firing, release and isolation");
     }
@@ -1780,5 +1788,9 @@ final class NativeCrewTest {
         races();
         exclusive();
         convoyRecovery();
+        PlanetAccessTest.run();
+        InteriorEscortTest.run();
+        StockInstanceTest.run();
+        PartyLifecycleTest.run();
     }
 }

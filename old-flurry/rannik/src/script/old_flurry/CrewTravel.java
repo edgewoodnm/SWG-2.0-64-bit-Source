@@ -26,25 +26,175 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     private static final String SWOOP="object/mobile/vehicle/speederbike_swoop.iff";
     private static final float BIKE_SPEED=21.9f;
 
+    // Only the existing instance controller can identify an admitted party.
+    // Never reserve a new instance, grant a key, or add an NPC to its player list.
+    private static boolean stockMap(String scene,String name) {
+        if (name==null) return false;
+        if ("dungeon1".equals(scene))
+            return "heroic_axkva_min".equals(name) || "heroic_ig88".equals(name) ||
+                "heroic_star_destroyer".equals(name) || "heroic_exar_kun".equals(name);
+        if ("adventure1".equals(scene)) return "heroic_tusken_army".equals(name);
+        if (!"mustafar".equals(scene)) return false;
+        switch (name) {
+            case "uplink_cave": case "old_republic_facility": case "decrepit_droid_factory":
+            case "working_droid_factory": case "mustafar_droid_army": case "mustafar_volcano":
+            case "sher_kar_cave": case "obiwan_crystal_cave": return true;
+            default: return false;
+        }
+    }
+    private static boolean dedicated(String scene) {
+        return "adventure1".equals(scene) || "dungeon1".equals(scene);
+    }
+    private static obj_id stockRoom(obj_id o) throws InterruptedException {
+        String s=getCurrentSceneName();
+        if ((!dedicated(s) && !"mustafar".equals(s)) || !valid(o) ||
+            !stockMap(s,script.library.locations.getBuildoutAreaName(o))) return null;
+        obj_id c=script.library.instance.getAreaInstanceController(o);
+        return valid(c)?c:null;
+    }
+    private static obj_id roomOf(obj_id o) throws InterruptedException {
+        return stockRoom(o);
+    }
+    private static boolean memberOf(obj_id p,obj_id room) throws InterruptedException {
+        if (!valid(p) || !isPlayer(p) || !valid(room) || !room.equals(roomOf(p))) return false;
+        String members=script.library.instance.getPlayerList(room);
+        return members!=null && script.library.instance.isPlayerInPlayerList(p,members);
+    }
+    private static boolean permittedBoss(obj_id a,obj_id p,obj_id target) throws InterruptedException {
+        obj_id room=roomOf(p);
+        return valid(room) && room.equals(ref(a,"admission")) && room.equals(roomOf(a))
+            && room.equals(roomOf(target)) && memberOf(p,room) && room.equals(stockRoom(p));
+    }
+    private static boolean ordinary(obj_id o) throws InterruptedException {
+        if (dedicated(getCurrentSceneName())) return false;
+        if (stockMap(getCurrentSceneName(),script.library.locations.getBuildoutAreaName(o))) return false;
+        return !isIdValid(script.library.instance.getAreaInstanceController(o));
+    }
+    private static boolean sameVisit(obj_id a,obj_id b) throws InterruptedException {
+        obj_id room=roomOf(a);
+        if (!isIdValid(room)) return !isIdValid(roomOf(b)) && ordinary(a) && ordinary(b);
+        return room.equals(roomOf(b));
+    }
+    private static obj_id building(location p) throws InterruptedException {
+        if (p==null || !valid(p.cell)) return null;
+        obj_id b=getContainedBy(p.cell);
+        if (!valid(b)) return null;
+        String template=getTemplateName(b),name=getCellName(p.cell);
+        return template!=null && template.startsWith("object/building/") && name!=null && !name.isEmpty()
+            && p.cell.equals(getCellId(b,name)) ? b : null;
+    }
+    private static boolean allowed(obj_id who,location place) throws InterruptedException {
+        if (!isIdValid(place.cell)) return true;
+        obj_id b=building(place);
+        return valid(b) && valid(who) && permissionsIsAllowed(b,who) && permissionsIsAllowed(place.cell,who);
+    }
+    private static boolean groundOrCell(obj_id o) throws InterruptedException {
+        if (!valid(o) || !isInWorld(o)) return false;
+        location p=getLocation(o);
+        if (p==null || !getCurrentSceneName().equals(p.area) || !Float.isFinite(p.x)
+            || !Float.isFinite(p.y) || !Float.isFinite(p.z)) return false;
+        if (!isIdValid(p.cell)) return outside(o);
+        return valid(building(p));
+    }
+    public static boolean crewPlace(obj_id o) throws InterruptedException {
+        if (!groundOrCell(o)) return false;
+        obj_id room=roomOf(o);
+        if (isIdValid(room)) return !isPlayer(o) || memberOf(o,room);
+        return ordinary(o);
+    }
+    public static boolean bindVisit(obj_id a,obj_id p) throws InterruptedException {
+        if (!crewPlace(a) || !crewPlace(p) || !sameVisit(a,p) || !allowed(a,getLocation(a))) return false;
+        obj_id room=roomOf(p);
+        if (isIdValid(room)) link(a,"admission",room);
+        return true;
+    }
+    private static boolean visitCurrent(obj_id a,obj_id p) throws InterruptedException {
+        obj_id room=ref(a,"admission");
+        if (isIdValid(room)) return room.equals(roomOf(a)) && memberOf(p,room);
+        return ordinary(positionOf(a)) && ordinary(positionOf(p));
+    }
+    private static boolean mayCall(obj_id p) throws InterruptedException {
+        obj_id anchor=positionOf(p);
+        if (!crewPlace(anchor)) return false;
+        if (isIdValid(roomOf(anchor))) return p.equals(anchor) && allowed(p,getLocation(p));
+        return outside(anchor);
+    }
+    private static boolean sameCell(obj_id first,obj_id other) throws InterruptedException {
+        obj_id x=getLocation(first).cell,y=getLocation(other).cell;
+        return isIdValid(x)?x.equals(y):!isIdValid(y);
+    }
+    private static boolean sameFiringArea(obj_id a,obj_id p,obj_id target) throws InterruptedException {
+        return crewPlace(a) && crewPlace(p) && crewPlace(target) && visitCurrent(a,p)
+            && sameVisit(a,target) && sameCell(a,p) && sameCell(a,target)
+            && allowed(a,getLocation(a)) && allowed(p,getLocation(p));
+    }
+    private static location localSpot(obj_id leader,float radius) throws InterruptedException {
+        location p=getLocation(leader);
+        if (!isIdValid(p.cell)) return beside(leader,radius);
+        if (!allowed(leader,p)) return null;
+        for (float r:new float[]{radius,1.25f}) for (int i=0;i<8;i++) {
+            double theta=i*Math.PI/4;
+            location point=new location(p.x+r*(float)Math.sin(theta),p.y,p.z-r*(float)Math.cos(theta),p.area,p.cell);
+            if (isValidInteriorLocation(point) && canSee(leader,point)) return point;
+        }
+        return null;
+    }
+    // Preserve cell-local coordinates and let native portal routing take the NPC
+    // through the actual doorway. Never setLocation across an ordinary doorway.
+    private static boolean walkInside(obj_id a,obj_id p,float radius) throws InterruptedException {
+        location dest=getLocation(p),here=getLocation(a);
+        if (!isIdValid(here.cell) && !isIdValid(dest.cell)) {
+            if (num(a,"doorRetry")!=0) {resetMotion(a);put(a,"doorRetry",0);}
+            return false;
+        }
+        boolean together=sameCell(a,p);
+        if (!together) clearAssist(a);
+        if (!allowed(a,dest) || !allowed(p,dest)) {
+            resetMotion(a);
+            put(a,"doorRetry",0);
+            if (getCalendarTime()>=num(a,"doorNotice")) {
+                sendSystemMessage(p,"Rannik is waiting for access at the doorway.",null);
+                put(a,"doorNotice",getCalendarTime()+15);
+            }
+            return true;
+        }
+        if (together && Math.abs(dist(a,dest.x,dest.z)-radius)<=0.7f && Math.abs(here.y-dest.y)<1.5f) {
+            resetMotion(a);
+            put(a,"doorRetry",0);
+            return true;
+        }
+        int now=getCalendarTime();
+        if (now<num(a,"doorRetry") && (isIdValid(dest.cell)?dest.cell.equals(ref(a,"doorCell")):!isIdValid(ref(a,"doorCell")))) return true;
+        location goal=localSpot(p,radius);
+        if (goal==null && !together) goal=new location(dest.x,dest.y,dest.z,dest.area,dest.cell);
+        if (goal==null) { resetMotion(a);return true; }
+        setMovementRun(a);
+        pathTo(a,goal);
+        link(a,"doorCell",dest.cell);
+        put(a,"doorRetry",now+2);
+        return true;
+    }
+
+
     public static boolean actor(obj_id a) throws InterruptedException {
         return valid(a) && !isPlayer(a) && TEMPLATE.equals(getTemplateName(a)) && num(a,"crew")==1;
     }
     public static boolean expectGroup(obj_id a) throws InterruptedException {
         return actor(a) && num(a,"phase")>=JOINING;
     }
-    // Only Tatooine has a standing range. Mustafar dispatches directly to a valid group.
+    // Only Tatooine has a standing range. Other crews dispatch beside their own leader.
     private static boolean atSite(obj_id o) throws InterruptedException {
-        return !onMustafar() && outside(o) && dist(o,3876,-4749)<=80;
+        return atRange(o,80);
     }
     public static location rendezvous(obj_id leader) throws InterruptedException {
-        return onMustafar() && roster(null,leader,false,true)!=null?beside(positionOf(leader),3f):null;
+        return roster(null,leader,false,true)!=null?localSpot(positionOf(leader),3f):null;
     }
     private static obj_id positionOf(obj_id who) throws InterruptedException {
         obj_id v=getMountId(who);
         return isIdValid(v)?v:who;
     }
     private static boolean present(obj_id p) throws InterruptedException {
-        return valid(p) && isPlayer(p) && isPlayerConnected(p) && !factions.isDeclared(p) && outside(positionOf(p));
+        return valid(p) && isPlayer(p) && isPlayerConnected(p) && !factions.isDeclared(p) && crewPlace(positionOf(p));
     }
     private static boolean down(obj_id p) throws InterruptedException {
         return isDead(p) || isIncapacitated(p);
@@ -61,6 +211,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         boolean confirmed=joined && (num(a,"phase")==FOLLOWING || num(a,"phase")==JOINING);
         // A casualty is still a member, but cannot join, command, drive or be recalled.
         boolean serving=joined && num(a,"phase")==FOLLOWING;
+        if (!joined && !mayCall(leader)) return null;
         if (!(serving?present(leader):eligible(leader,confirmed)) || (!remote && !atSite(positionOf(leader)))) return null;
         obj_id g=getGroupObject(leader);
         if (!isIdValid(g)) return joined?null:new obj_id[]{leader};
@@ -72,7 +223,20 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         obj_id[] result=new obj_id[count];
         int n=0;
         boolean sawLeader=false,sawBot=false;
+        int remoteCount=0;
+        java.util.HashSet<obj_id> seen=new java.util.HashSet<>();
         for (obj_id member:members) {
+            if (!isIdValid(member) || !seen.add(member)) return null;
+            if (serving && !leader.equals(member) && !a.equals(member)) {
+                // A distant party member may have no local object. They cannot be
+                // assigned, receive orders, drive the escort or contribute a target.
+                if (!valid(member)) {remoteCount++;continue;}
+                if (!isPlayer(member) || factions.isDeclared(member)) return null;
+                location pos=getLocation(positionOf(member));
+                if (!isPlayerConnected(member) || pos==null || !getCurrentSceneName().equals(pos.area)) {
+                    remoteCount++;continue;
+                }
+            }
             if (!valid(member) || !g.equals(getGroupObject(member))) return null;
             if (member.equals(a)) {
                 if (!joined || sawBot) return null;
@@ -80,12 +244,39 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 continue;
             }
             if (n>=count || !(serving?present(member):eligible(member,confirmed)) || (!remote && !atSite(positionOf(member)))) return null;
-            for (int i=0;i<n;i++) if (member.equals(result[i])) return null;
+            if ((!joined && !mayCall(member)) || !sameVisit(positionOf(leader),positionOf(member))) return null;
             result[n++]=member;
             if (leader.equals(member)) sawLeader=true;
         }
-        return n==count && sawLeader && sawBot==joined?result:null;
+        if (n+remoteCount!=count || !sawLeader || sawBot!=joined) return null;
+        return remoteCount==0?result:java.util.Arrays.copyOf(result,n);
     }
+    // Freeze only the invitation. After confirmation the group ID, its live
+    // leader and this actor identify the assignment. Never modify a human roster.
+    private static void refreshMembers(obj_id a,obj_id leader,obj_id[] members) throws InterruptedException {
+        boolean promoted=!leader.equals(ref(a,"leader"));
+        if (!promoted && sameRoster(a,members)) return;
+        endCover(a); // threat samples are indexed by the old roster
+        obj_id assigned=ref(a,"assigned"),shooter=ref(a,"shooter");
+        boolean keepGuard=false,keepFire=false;
+        for (obj_id member:members) {
+            if (member.equals(assigned)) keepGuard=true;
+            if (member.equals(shooter)) keepFire=true;
+        }
+        if (promoted || !keepGuard) link(a,"assigned",null);
+        if (promoted || (isIdValid(shooter) && !keepFire)) clearAssist(a);
+        if (promoted) {
+            link(a,"leader",leader);
+            put(a,"buttonAfter",0);
+            put(a,"replyAfter",0);
+            reservationChanged(a);
+        }
+        int previous=num(a,"pcCount");
+        for (int i=0;i<members.length;i++) link(a,"pc"+i,members[i]);
+        for (int i=members.length;i<previous;i++) link(a,"pc"+i,null);
+        put(a,"pcCount",members.length);
+    }
+
     private static boolean sameRoster(obj_id a,obj_id[] members) throws InterruptedException {
         if (members==null || members.length!=num(a,"pcCount")) return false;
         for (int i=0;i<members.length;i++) {
@@ -101,7 +292,14 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         return num(a,"soloInvite")==1 && num(a,"phase")<FOLLOWING
             || (isIdValid(expected) && expected.equals(g));
     }
-    private static void reserve(obj_id a,obj_id player,obj_id[] members) throws InterruptedException {
+    private static boolean reserve(obj_id a,obj_id player,obj_id[] members) throws InterruptedException {
+        synchronized (qa_commando.class) {
+            if (!canReserve(a,player)) return false;
+            record(a,player,members);
+            return true;
+        }
+    }
+    private static void record(obj_id a,obj_id player,obj_id[] members) throws InterruptedException {
         obj_id g=getGroupObject(player);
         link(a,"leader",player);
         link(a,"group",g);
@@ -111,6 +309,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         put(a,"phase",INVITING);
         put(a,"acceptAt",getCalendarTime()+2);
         put(a,"deadline",getCalendarTime()+TIMEOUT);
+        reservationChanged(a);
     }
     // Only installed temporarily on an issuing player by the server command table.
     // Preserve native player-name resolution, targeting and all nonmatching commands.
@@ -118,24 +317,33 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         if (params==null || params.length()>32 || !"rannik".equalsIgnoreCase(params.trim())
             || isIdValid(target) || !valid(self) || !isPlayer(self)
             || isIdValid(getPlayerIdFromFirstName("rannik"))) return SCRIPT_CONTINUE;
-        obj_id a=crewForCommand();
-        if (!isIdValid(a) && roster(null,self,false,true)!=null) a=callCrew(self);
-        if (!isIdValid(a)) return SCRIPT_CONTINUE;
-        if (num(a,"phase")!=READY || isIdValid(getGroupObject(a)) || isIdValid(getMountId(a))
-            || !(onMustafar()?outside(a):atSite(a)) || getState(a,STATE_COMBAT)!=0 || factions.isDeclared(a) || getHealth(a)<=1) {
-            sendSystemMessage(self,"Rannik is busy. He can only join one group at a time.",null);
+        return dispatch(self);
+    }
+    private static int dispatch(obj_id self) throws InterruptedException {
+        synchronized (qa_commando.class) {
+            if (!valid(self) || !isPlayer(self)) return SCRIPT_CONTINUE;
+            if (isIdValid(crewForCommand(self))) {
+                sendSystemMessage(self,"You already have a Rannik assignment in progress.",null);
+                return SCRIPT_OVERRIDE;
+            }
+            obj_id[] members=roster(null,self,false,true);
+            if (members==null) {
+                sendSystemMessage(self,"Invite as leader with everyone outdoors on the same planet or in one supported instance, out of combat and PvP.",null);
+                return SCRIPT_OVERRIDE;
+            }
+            obj_id a=callCrew(self);
+            if (!isIdValid(a)) return SCRIPT_CONTINUE;
+            if (num(a,"phase")!=READY || isIdValid(getGroupObject(a)) || isIdValid(getMountId(a))
+                || !(num(a,"privateDispatch")==1?crewPlace(a):atSite(a)) || getState(a,STATE_COMBAT)!=0
+                || factions.isDeclared(a) || getHealth(a)<=1 || !reserve(a,self,members)) {
+                sendSystemMessage(self,"Rannik is unavailable. Check your group and try again.",null);
+                return SCRIPT_OVERRIDE;
+            }
+            put(a,"named",1);
+            // Dispatch after the engine detaches the temporary command hook.
+            put(a,"dispatch",1);
             return SCRIPT_OVERRIDE;
         }
-        obj_id[] members=roster(a,self,false,true);
-        if (members==null) {
-            sendSystemMessage(self,"Invite as leader with everyone outdoors on the same planet, out of combat and PvP.",null);
-            return SCRIPT_OVERRIDE;
-        }
-        reserve(a,self,members);
-        put(a,"named",1);
-        // Dispatch on the next NPC tick, after the engine detaches this temporary hook.
-        put(a,"dispatch",1);
-        return SCRIPT_OVERRIDE;
     }
     public static boolean namedFor(obj_id a,obj_id player) throws InterruptedException {
         return num(a,"phase")==INVITING && num(a,"named")==1 && num(a,"dispatch")==0
@@ -143,10 +351,10 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     }
     // The three channels share one decision path. Never forward or retain player text.
     private static final int FOLLOW_ORDER=1, GUARD_ORDER=2, HOLD_ORDER=3, STATUS_ORDER=4,
-        DISMISS_ORDER=5, LEGACY=6, HEROICS=7, HELLO=8, RECALL=9, RESUME=10, ATTACK=11;
+        DISMISS_ORDER=5, HEROICS=7, HELLO=8, RECALL=9, RESUME=10, ATTACK=11;
     public int cmdAiInvite(obj_id self,obj_id target,String params,float time) throws InterruptedException {
-        if (cmdRannikInvite(self,null,"rannik",time)==SCRIPT_CONTINUE && isPlayer(self))
-            sendSystemMessage(self,"Rannik is unavailable. Try clear ground outdoors on Tatooine or Mustafar.",null);
+        if (dispatch(self)==SCRIPT_CONTINUE && valid(self) && isPlayer(self))
+            sendSystemMessage(self,"Rannik is unavailable. Check your group and try clear ground outdoors.",null);
         return SCRIPT_OVERRIDE;
     }
     public int cmdAiFollow(obj_id p,obj_id t,String args,float time) throws InterruptedException {
@@ -154,7 +362,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     }
     public int cmdAiGuard(obj_id p,obj_id t,String args,float time) throws InterruptedException {
         if ("target".equalsIgnoreCase(args==null?"":args.trim())) {
-            obj_id a=crewForCommand();
+            obj_id a=crewForCommand(p);
             if (isIdValid(a) && authorized(a,p)) assign(a,p,t,true);
             else if (isPlayer(p)) sendSystemMessage(p,"Only the group leader can assign Rannik.",null);
             return SCRIPT_OVERRIDE;
@@ -186,7 +394,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             +(num(a,"holdFire")==1?" Holding fire.":""));
     }
     public int cmdAiAttack(obj_id p,obj_id t,String args,float time) throws InterruptedException {
-        obj_id a=crewForCommand();
+        obj_id a=crewForCommand(p);
         if (!isIdValid(a) || !authorized(a,p)) {
             if (isPlayer(p)) sendSystemMessage(p,"Only Rannik's current group leader can order an attack.",null);
         } else attackOrder(a,p,t,true);
@@ -203,11 +411,14 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         return button(p,DISMISS_ORDER);
     }
     public int cmdAiRecall(obj_id p,obj_id t,String args,float time) throws InterruptedException {
+        if (valid(p) && isPlayer(p) && !isIdValid(crewForCommand(p)) && isIdValid(roomOf(p)) && memberOf(p,roomOf(p)))
+            return cmdAiInvite(p,t,args,time);
         return button(p,RECALL);
     }
     private static String recall(obj_id a,obj_id p) throws InterruptedException {
-        if (!outside(a) || isIdValid(getMountId(a)) || isIdValid(ref(a,"vehicle")))
+        if (isIdValid(getMountId(a)) || isIdValid(ref(a,"vehicle")))
             return "I'm still seated. Dismount first.";
+        if (num(a,"pcCount")!=getPCGroupSize(getGroupObject(a))) return "Get the group together first.";
         if (getState(a,STATE_COMBAT)!=0) return "Wait until we're clear of combat.";
         for (int i=0;i<num(a,"pcCount");i++) if (!eligible(ref(a,"pc"+i),false))
             return "Wait until the group is clear of combat.";
@@ -216,7 +427,14 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         obj_id anchor=positionOf(p);
         if (!anchor.equals(p) && (!anchor.equals(ref(a,"parked")) || now-num(a,"parkTime")>2
             || dist(anchor,num(a,"parkX")/10f,num(a,"parkZ")/10f)>0.5f)) return "Park for a second, then call me.";
-        location spot=beside(anchor,anchor.equals(p)?(num(a,"guard")==1?2.5f:4f):3f);
+        boolean inside=isIdValid(ref(a,"admission"));
+        if (!visitCurrent(a,p) || !crewPlace(a) || !allowed(a,getLocation(anchor)) ||
+            (!inside && (!outside(a) || !outside(anchor)))) return "Meet me outside or in the same instance.";
+        for (int i=0;i<num(a,"pcCount");i++) {
+            obj_id member=ref(a,"pc"+i);
+            if (!mayCall(member) || !sameVisit(anchor,positionOf(member))) return "Get the group together first.";
+        }
+        location spot=localSpot(anchor,anchor.equals(p)?(num(a,"guard")==1?2.5f:4f):3f);
         if (spot==null) return "I need a clear landing spot.";
         resetMotion(a);
         if (!setLocation(a,spot)) return "Couldn't reach you. Try open ground.";
@@ -224,7 +442,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         return "Back on your six.";
     }
     private static int button(obj_id p,int order) throws InterruptedException {
-        obj_id a=crewForCommand();
+        obj_id a=crewForCommand(p);
         if (!isIdValid(a) || !authorized(a,p)) {
             if (isPlayer(p)) sendSystemMessage(p,"Only Rannik's current group leader can give him orders.",null);
         } else decide(a,p,order,true,true);
@@ -232,7 +450,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     }
     public int cmdRannikGroupChat(obj_id p,obj_id target,String text,float time) throws InterruptedException {
         if (text!=null && text.length()<=128 && isPlayer(p)) {
-            obj_id a=crewForCommand();
+            obj_id a=crewForCommand(p);
             if (isIdValid(a)) listen(a,p,text,true);
         }
         return SCRIPT_CONTINUE;
@@ -253,8 +471,6 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             case "status": case "report": return STATUS_ORDER;
             case "warp to me": case "recall": return RECALL;
             case "dismiss": case "stand down": return DISMISS_ORDER;
-            case "legacy": case "lets do legacy": case "lets do the legacy":
-            case "would you like to do the legacy with me": case "want to do legacy": return LEGACY;
             case "heroics": case "lets do heroics": case "want to do heroics": return HEROICS;
             case "": case "hi": case "hello": case "hey": return HELLO;
             default: return 0;
@@ -307,7 +523,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         if (button) {
             put(a,"button",order);
             put(a,"buttonAfter",now+2);
-        } else if (order==LEGACY || order==HEROICS || order==HELLO) {
+        } else if (order==HEROICS || order==HELLO) {
             if (now<num(a,"replyAfter")) return;
         } else {
             put(a,"buttonAfter",0);
@@ -351,7 +567,6 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 try { speak(a,getGroupObject(a),group,"Standing down. Save me a seat."); }
                 finally { put(a,"phase",RELEASING); }
                 return;
-            case LEGACY: line=alt?"You lead. I'll bring the cannon.":"Sounds like fun."; break;
             case HEROICS: line=alt?"I was hoping you'd ask.":"Let's go!"; break;
             default: line=alt?"What do you need?":"Rannik here. What's the plan?";
         }
@@ -371,12 +586,18 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             put(a,"off",1);
             return;
         }
-        if (phase==READY) reserve(a,player,members);
+        if (phase==READY && !reserve(a,player,members)) {
+            // The engine has already stored this invitation. Retire an idle
+            // actor with a disputed reservation rather than accepting it later.
+            if (num(a,"phase")==READY) put(a,"off",1);
+            return;
+        }
         put(a,"acceptedInvite",1);
     }
     public static void order(obj_id a,obj_id player,int row) throws InterruptedException {
         if (!actor(a) || !Skynet.member(a) || row<0 || row>=MENU.length) return;
         if (row==1 && player.equals(ref(a,"leader"))) {
+            if (num(a,"phase")==FOLLOWING && !authorized(a,player)) return;
             if (num(a,"phase")==FOLLOWING) put(a,"phase",RELEASING);
             else put(a,"off",1);
             sendSystemMessage(player,"Rannik is standing down.",null);
@@ -389,7 +610,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 sendSystemMessage(player,"Only a nearby solo player or group leader can invite. Keep the whole test group nearby and out of combat and PvP.",null);
                 return;
             }
-            reserve(a,player,members);
+            if (!reserve(a,player,members)) return;
             // Only the human who chose the Invite row may issue this single targeted command.
             if (!queueCommand(player,INVITE,a,"",COMMAND_PRIORITY_DEFAULT)) put(a,"off",1);
         }
@@ -418,18 +639,18 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     public static boolean step(obj_id a) throws InterruptedException {
         obj_id g=getGroupObject(a),leader=ref(a,"leader");
         int phase=num(a,"phase"), now=getCalendarTime();
-        boolean localDispatch=onMustafar() && num(a,"named")==1 && (phase==INVITING || phase==JOINING);
-        if (factions.isDeclared(a) || !(phase>=FOLLOWING || localDispatch ? outside(positionOf(a)) : atSite(positionOf(a)))) return false;
+        boolean localDispatch=num(a,"privateDispatch")==1 && num(a,"named")==1 && (phase==INVITING || phase==JOINING);
+        if (factions.isDeclared(a) || !(phase>=FOLLOWING || localDispatch ? crewPlace(positionOf(a)) : atSite(positionOf(a)))) return false;
         // A nearby impact can put an idle actor in combat before anyone has invited him.
         // Stay available but do not start a join, attack, board, or disturb a human's actions.
-        if (phase==READY) return !isIdValid(g) && !isIdValid(getMountId(a));
+        if (phase==READY) return num(a,"privateDispatch")==0 && !isIdValid(g) && !isIdValid(getMountId(a));
         if ((phase==INVITING || (phase==JOINING && !isIdValid(g))) && getState(a,STATE_COMBAT)!=0) return false;
         if (phase==RELEASING || (phase==FOLLOWING && !isIdValid(g))) {
             put(a,"phase",RELEASING);
             if (detached(a)) {
                 resetMotion(a);
                 // Never leave an unassigned trial actor waiting at a remote dismount point.
-                if (!atSite(a)) {
+                if (num(a,"privateDispatch")==1 || !atSite(a)) {
                     put(a,"off",1);
                     return true;
                 }
@@ -438,6 +659,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 for (int i=0;i<num(a,"pcCount");i++) link(a,"pc"+i,null);
                 link(a,"leader",null);
                 link(a,"group",null);
+                reservationChanged(a);
                 put(a,"leaving",0);
                 put(a,"leaveTime",0);
                 put(a,"pcCount",0);
@@ -483,15 +705,24 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             return queueCommand(a,JOIN,leader,"",COMMAND_PRIORITY_DEFAULT);
         }
         if (phase==JOINING && !isIdValid(g)) return now<num(a,"deadline") && eligible(leader,false);
-        if (!isIdValid(g) || !sameGroup(a,g) || !present(leader) || !g.equals(getGroupObject(leader))) return false;
+        if (phase==FOLLOWING && isIdValid(g) && sameGroup(a,g) && exists(g))
+            leader=getGroupLeaderId(g);
+        if (!isIdValid(g) || !sameGroup(a,g) || !present(leader) || !visitCurrent(a,leader) || !g.equals(getGroupObject(leader))) return false;
         obj_id[] members=humans(a,leader,true);
-        if (!sameRoster(a,members)) return false;
+        if (members==null) return false;
+        if (phase==FOLLOWING) {
+            refreshMembers(a,leader,members);
+            // Renew a healthy assignment. Unclaimed trials and lost groups still expire.
+            if (num(a,"expiry")-now<60) put(a,"expiry",now+1800);
+        } else if (!sameRoster(a,members)) return false;
         if (phase==JOINING) {
             if (now>=num(a,"deadline")) return false;
             link(a,"group",g);
+            reservationChanged(a);
             put(a,"phase",FOLLOWING);
+            if (!sameCell(positionOf(a),positionOf(leader))) return false;
             if (num(a,"named")==1 && distToLeader(a,leader)>5) {
-                location spot=beside(positionOf(leader),3f);
+                location spot=localSpot(positionOf(leader),3f);
                 if (spot==null || getState(a,STATE_COMBAT)!=0 || !eligible(leader,false)
                     || !setLocation(a,spot)) {
                     sendSystemMessage(leader,"No clear rendezvous. Move to open ground before trying again.",null);
@@ -500,7 +731,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 }
             }
             put(a,"greetAt",now+2);
-            sendSystemMessage(leader,"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Dismiss before changing planets.",null);
+            sendSystemMessage(leader,isIdValid(ref(a,"admission"))?"Rannik joined your instance. Dismiss him before leaving.":"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Dismiss before changing planets.",null);
         }
         if (num(a,"greetAt")>0 && now>=num(a,"greetAt")) {
             put(a,"greetAt",0);
@@ -778,23 +1009,26 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             && hasObjVar(base,"npc_lair.isCreatureLair") && hasObjVar(o,"npc_lair.isCreatureLair");
     }
     private static String creatureVeto(obj_id npc) throws InterruptedException {
-        if (!Skynet.independentNpc(npc)) return "I only engage independent outdoor NPCs.";
+        return creatureVeto(npc,false);
+    }
+    private static String creatureVeto(obj_id npc,boolean approvedBoss) throws InterruptedException {
+        if (!Skynet.independentNpc(npc)) return "I only engage independent PvE enemies.";
         if (isDead(npc) || isIncapacitated(npc) || isInvulnerable(npc) || getHealth(npc)<=0)
             return "That target is down or protected.";
         obj_id owner=getOwner(npc);
         if ((isIdValid(owner) && !npc.equals(owner)) || isIdValid(getGroupObject(npc)) || isIdValid(getMountId(npc)) ||
             vehicle.isVehicle(npc) || pet_lib.isPet(npc) || beast_lib.isBeast(npc))
             return "No pets, mounts, vehicles or group members.";
-        if (ai_lib.getDifficultyClass(npc)==ai_lib.DIFFICULTY_BOSS ||
+        if ((!approvedBoss && ai_lib.getDifficultyClass(npc)==ai_lib.DIFFICULTY_BOSS) ||
             utils.hasScriptVar(npc,combat.DAMAGE_REDIRECT) || buff.hasBuff(npc,"bm_shield_master_player"))
             return "Boss or protected target. Holding fire.";
         return null;
     }
     // The same engine permissions apply to every shot, including a standing order.
     private static String veto(obj_id a,obj_id leader,obj_id npc) throws InterruptedException {
-        if (!valid(npc) || !outside(npc) || a.equals(npc) || isPlayer(npc)) return "Select a creature, NPC or active nest.";
+        if (!valid(npc) || !sameFiringArea(a,leader,npc) || a.equals(npc) || isPlayer(npc)) return "Select a creature, NPC or active nest.";
         if (isMob(npc)) {
-            String reason=creatureVeto(npc);
+            String reason=creatureVeto(npc,permittedBoss(a,leader,npc));
             if (reason!=null) return reason;
         } else if (!lair(npc,leader)) return "I only attack neutral PvE nests and camp power targets.";
         if (!pvpCanAttack(leader,npc) || factions.ignorePlayer(leader,npc)) return "You can't attack that target.";
@@ -843,7 +1077,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         String reason=null;
         if (getState(a,STATE_RIDING_MOUNT)!=0 || isIdValid(getMountId(a)) || isIdValid(getMountId(leader)))
             reason="Dismount first. We both need to be on foot.";
-        else if (!outside(a) || num(a,"heavy")!=1 || num(a,"phase")!=FOLLOWING || now<num(a,"retryShot"))
+        else if (!crewPlace(a) || num(a,"heavy")!=1 || num(a,"phase")!=FOLLOWING || now<num(a,"retryShot"))
             reason="Cannon unavailable. Still following.";
         else if (!first && now>=num(a,"orderEnd")) reason="Attack order expired.";
         else {
@@ -881,7 +1115,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             return;
         }
         if (num(a,"holdFire")!=0 ||
-            isIdValid(getMountId(leader)) || isIdValid(getMountId(a)) || !outside(a) ||
+            isIdValid(getMountId(leader)) || isIdValid(getMountId(a)) || !crewPlace(a) ||
             num(a,"phase")!=FOLLOWING || num(a,"heavy")!=1) {
             clearAssist(a);
             return;
@@ -1140,7 +1374,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             return;
         }
         formation(a,assisting,num(a,"guard")==1?2.5f:4f);
-        if (num(a,"off")!=0 || num(a,"heavy")!=1 || !outside(a) || isIdValid(getMountId(a))) return;
+        if (num(a,"off")!=0 || num(a,"heavy")!=1 || !crewPlace(a) || isIdValid(getMountId(a))) return;
         if (continuing!=null && isIdValid(ordered)) {
             orderedFire(a,continuing,ordered,false);
             return;
@@ -1156,6 +1390,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         boolean casualty=down(leader);
         if (!casualty) endCover(a);
         obj_id first=getMountId(leader), current=getMountId(a);
+        if (isIdValid(ref(a,"admission")) || !outside(positionOf(a)) || !outside(positionOf(leader))) first=null;
         boolean moving=false;
         if (isIdValid(first)) {
             location park=getLocation(first);
@@ -1248,11 +1483,12 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             float y=getHeightAtLocation(x,z);
             if (!Float.isFinite(y) || Math.abs(y-p.y)>5) continue;
             location dest=new location(x,y,z,p.area);
-            if (isValidLocation(dest) && (!onMustafar() || !isBelowWater(dest)) && canSee(leader,dest)) return dest;
+            if (isValidLocation(dest) && !isBelowWater(dest) && canSee(leader,dest)) return dest;
         }
         return null;
     }
     private static void formation(obj_id a,obj_id leader,float radius) throws InterruptedException {
+        if (walkInside(a,leader,radius)) return;
         location p=getLocation(leader),here=getLocation(a);
         float d=dist(a,p.x,p.z);
         // Route to the edge of the formation. A path to the player can finish between ticks.
@@ -1263,7 +1499,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             float y=getHeightAtLocation(x,z);
             if (Float.isFinite(y)) {
                 location candidate=new location(x,y,z,p.area);
-                if (isValidLocation(candidate) && (!onMustafar() || !isBelowWater(candidate)) && canSee(leader,candidate)) target=candidate;
+                if (isValidLocation(candidate) && !isBelowWater(candidate) && canSee(leader,candidate)) target=candidate;
             }
         }
         if (target==null) target=beside(leader,radius);

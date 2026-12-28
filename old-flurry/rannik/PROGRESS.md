@@ -4,6 +4,34 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 28, 2026
 
+### Joining an active party · experimental
+
+A player reported losing Rannik as soon as another human joined. The invitation used a fixed list even after the native join completed. The fixed list now protects the pending invite. Once confirmed, the same party can change members or promote another eligible leader without losing Rannik. The timer renews for active groups. A departed guard target clears the assignment. Remote members cannot command an escort.
+
+[Party tests](tests/PartyLifecycleTest.java) cover the first human joining a solo leader and Rannik, later joins, combat, rides, admitted instances, leadership transfer, remote players and dismissal. Recheck all of these on ordinary accounts, especially the timing of a second invitation.
+
+### Doorways, instance recall and combat targeting · experimental
+
+**Player reports.** A starport transition removed the companion. A player could initiate an attack on Rannik even though he took no damage.
+
+**Changes.** Follow now uses permitted door paths. Invite and Warp to Me can request a local escort after the party enters a supported instance. Each escort is bound to one controller. Cross-room shots and commands from another copy are rejected. The companion-specific native guard checks player attack eligibility in both directions. Ordinary NPC combat is preserved. Only the two relevant help entries changed. The portable version excludes custom encounters and world content.
+
+**Offline tests.** The portable Java suite passed 6,897 assertions including portal movement, permissions, admission and revocation for 13 stock areas, and same-copy boss checks. The two native attack guards passed 324 synthetic cases. An ordinary account still needs to verify the cursor, single-target and area attacks, NPC damage, actual doors, encounter transitions and cleanup. No full run is claimed.
+
+### Outdoor player assistance and separate parties · experimental
+
+**What changed.** A solo player or group leader can call Rannik on any of [13 supported outdoor maps](README.md#call-rannik). Each group can have one companion. Two parties can use different Ranniks on the same planet. Orders, recall, chat and dismissal use the issuing leader's reservation. A later revision keeps a confirmed assignment through teammate changes and hands control to the current eligible leader. A temporary loss of server authority pauses the affected actor's update and retains its reservation.
+
+**Portable source.** The trial requires explicit host opt-in and per-scene activation. The optional practice range takes host-supplied settings and is independent of player invitations. Existing eight-command clients can update just the two English help strings with the [reversible helper](commands/assets/ai_tooltips.py). The source project excludes game packages and shared data tables.
+
+**Offline verification.** The portable Java suite passed 6,513 assertions, including both invite paths, same-planet recall on all 13 maps, two-party isolation, duplicate calls, leadership transfer, handoff recovery, staff stop and malformed practice settings. The command suites passed 21 Python tests. The group and travel drills use synthetic observations. Their results establish local decisions only.
+
+**Dev observations.** The separate development build passed 7,641 assertions. Two loader checks each resolved 98 links across eight isolated loaders. All 13 scenes reported eight commands and on-call status. A fresh QA installer test from an empty cache checked 3,512 effective resources. The only changed resource was the English command-description file.
+
+**Player verification pending.** Earlier reports below cover group invitations, passenger boarding, selected kills and Swoop following. They predate the expanded map and multi-party support. Test on ordinary accounts with two groups alongside each other, assign an escort, recall one companion and dismiss the other. Repeat across planets with a fresh call after each landing. Check combat credit, cleanup and visible attacks separately.
+
+Earlier entries describe the features and limits at the time of each test.
+
 ### Sustained assist and group defense · experimental
 
 **Player report from Mustafar.** Rannik mounted his own Swoop and followed. He fired on Attack orders but only occasionally helped when the leader fired without an order. This report predates the combat changes below.
@@ -52,7 +80,7 @@ These checks used server test actors. Still needed in game are a real toolbar cl
 
 ### Nests, assigned teammates and leader recovery · experimental
 
-**Player observation.** Automatic creature assistance worked in the updated Dev trial. The tester saw seven controls while still on the earlier client package. After the game closed the launcher installed QA 1.0.123. The installed archives match the verified eight-command package. A fresh in-game check of the Attack button is still needed.
+**Player observation.** Automatic creature assistance worked in the updated Dev trial. The tester saw seven controls while still on the earlier client package. The launcher subsequently installed the updated QA assets. The installed archives match the verified eight-command package. A fresh in-game check of the Attack button is still needed.
 
 **Dev changes.** Two server scripts add assist and direct orders on verified wild lairs and neutral camp power targets. A leader can assign the existing bot to a party member with `/aiGuard target`. A death or incapacitation no longer counts as leaving an established group. Rannik can cover a surviving fighter, finish a recent fight or react to a confirmed incoming attack. No new command rows, client or launcher changes are required for this step.
 
@@ -64,7 +92,7 @@ A new eighth AI action lets the group leader order one selected creature or NPC 
 
 **Offline evidence.** The local build passed 4,702 assertions, including the first shot before the leader draws aggro. The portable copy passed 3,722 Java assertions and 16 Python tests. The browser test produced eight draggable AI actions from 2,150 rows. A seven-command upgrade and a clean merge produced matching resources. The runtime and launcher code are unchanged.
 
-**Dev deployment.** The saved restart loaded all eight commands and all zones. QA asset version 1.0.123 adds the command row, icon, style and two labels. The upgrade preserved all 2,149 existing command rows.
+**Dev checks.** All eight commands and all zones loaded. The eighth command added its row, icon, style and two labels. The upgrade preserved all 2,149 existing command rows.
 
 **Still needed in game.** Verify accepted attacks and actual NPC damage, rejection of protected targets, reward credit and immediate ceasefire. Earlier command and travel results do not establish these behaviors.
 
@@ -115,6 +143,6 @@ The portable suite passed 2,787 assertions. New cases cover a nonlethal hit befo
 | Group invitations | A player invited Rannik and saw him on the real development roster. The native invitation diff applied to the reference server sources. | Repeat with simultaneous invitations, cancellation and a full group. |
 | Passenger seat | The skiff test left Rannik underneath the vehicle. The revised seat and mount checks pass the offline harness. | Confirm the seat number, vehicle passenger list and NPC mount agree while moving. |
 | Combat | The NPC disappeared when fighting began. Group attacks remain disabled. | Reproduce with a fresh trial and check departure and cleanup before enabling combat. |
-| Decision drills | 2,676 offline assertions passed across the test suite. | Verify engine behavior separately. No end-to-end quest or instance completion is claimed. |
+| Decision drills | 2,676 offline assertions passed across the test suite. | Verify engine behavior separately. The checks used synthetic inputs. |
 
 Run [the offline suite](README.md) without a server. Read [the integration guide](INTEGRATION.md) before any private trial. The optional native diff needs your source tree, a rebuild and normal-player regression tests.

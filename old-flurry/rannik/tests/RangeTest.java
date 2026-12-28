@@ -5,7 +5,7 @@ import java.util.*;
 
 public class RangeTest {
     static final qa_commando api=new qa_commando();
-    static final String P="of.range.v1.",MARKER="object/static/structure/general/of_dev_steps.iff";
+    static final String P="of.range.v1.",MARKER=RANGE_MARKER;
     static obj_id a;
     static int checks;
     static void check(boolean ok,String why) {
@@ -19,7 +19,7 @@ public class RangeTest {
     }
     static void setup(String mode) throws Exception {
         reset();
-        spawn(MARKER,3860,-4740);
+        spawn(MARKER,RANGE_X-16,RANGE_Z+9);
         check(api.inspect(mode).startsWith("Started"),"start");
         a=named("[AI] Rannik <SKYNT>");
         check(Skynet.member(a) && api.inspect("status").contains("Skynet | PvE only"),"shared guild on "+mode);
@@ -36,7 +36,7 @@ public class RangeTest {
     static void guild() throws Exception {
         setup("heavy");
         check(Skynet.TAG.length()<=5 && Skynet.label("Scout").equals("[AI] Scout <SKYNT>"),"guild tag for future roles");
-        obj_id human=player(91,3876,-4749);
+        obj_id human=player(91,RANGE_X,RANGE_Z);
         get(human).name=get(a).name;
         check(!Skynet.member(human) && !Skynet.enroll(human,"Scout") && !Skynet.independentNpc(human)
                 && get(human).vars.isEmpty(),"a label cannot grant membership or change a player");
@@ -54,7 +54,23 @@ public class RangeTest {
     static void bounds() throws Exception {
         reset();
         check(api.inspect("heavy").equals("Dev site unavailable"),"no marker");
-        spawn(MARKER,3860,-4740);
+        spawn(MARKER,RANGE_X-16,RANGE_Z+9);
+        for(String key:new String[]{"GameServer.rannikRangeX","GameServer.rannikRangeZ"}) {
+            String original=config.remove(key);
+            check(api.inspect("crew").equals("Dev site unavailable"),"missing range coordinate");
+            for(String invalid:new String[]{"","NaN","1.5","-8101","8101","2147483648"}) {
+                config.put(key,invalid);
+                check(api.inspect("crew").equals("Dev site unavailable"),"malformed or out-of-range coordinate");
+            }
+            config.put(key,original);
+        }
+        config.remove("GameServer.rannikRangeMarker");
+        check(api.inspect("crew").equals("Dev site unavailable"),"marker setting required");
+        config.put("GameServer.rannikRangeMarker",MARKER);
+        config.put("wet","true");
+        check(api.inspect("crew").equals("Dev site unavailable"),"dry ground required");
+        config.remove("wet");
+        check(entities.size()==1 && events.isEmpty(),"failed practice starts leave no actors or timers");
         scene="naboo";
         check(api.inspect("heavy").startsWith("Wrong"),"world");
         scene="tatooine";
@@ -104,14 +120,14 @@ public class RangeTest {
     }
     static void solo() throws Exception {
         setup("heavy");
-        obj_id p=player(20,3876,-4749);
+        obj_id p=player(20,RANGE_X,RANGE_Z);
         order(p,0);
         check(ref("leader")==p && ref("group")==null,"solo request");
         order(p,2);
-        move(p,3850,-4749);
+        move(p,RANGE_X-26,RANGE_Z);
         advance(2);
         check(ref("leader")==null && n("mode")==0,"outside leash");
-        move(p,3874,-4749);
+        move(p,RANGE_X-2,RANGE_Z);
         order(p,0);
         get(p).incapacitated=true;
         advance(1);
@@ -128,7 +144,7 @@ public class RangeTest {
     }
     static void commands() throws Exception {
         setup("grenadier");
-        obj_id leader=player(11,3876,-4749), peer=player(12,3876,-4749);
+        obj_id leader=player(11,RANGE_X,RANGE_Z), peer=player(12,RANGE_X,RANGE_Z);
         obj_id grp=group(leader,peer);
         order(peer,0);
         check(n("mode")==0,"nonleader denied");
@@ -136,32 +152,32 @@ public class RangeTest {
         reply(leader,0,false);
         check(n("mode")==0,"cancel");
         api.OnObjectMenuSelect(a,leader,menu_info_types.ITEM_USE);
-        move(leader,3400,-4800);
+        move(leader,RANGE_X-476,RANGE_Z-51);
         reply(leader,0,true);
         check(n("mode")==0,"range recheck");
-        move(leader,3876,-4749);
+        move(leader,RANGE_X,RANGE_Z);
         order(leader,0);
         check(ref("leader")==leader && get(a).group==null && get(leader).group==grp,"link without slot");
         order(peer,7);
         check(ref("leader")==leader,"dismiss protection");
-        move(leader,3867,-4749);
+        move(leader,RANGE_X-9,RANGE_Z);
         advance(4);
-        check(get(a).pos.x<3871 && shots.isEmpty(),"follow");
+        check(get(a).pos.x<RANGE_X-5 && shots.isEmpty(),"follow");
         order(leader,2);
         float x=get(a).pos.x;
-        move(leader,3874,-4749); // Beyond the three-metre follow deadband.
+        move(leader,RANGE_X-2,RANGE_Z); // Beyond the three-metre follow deadband.
         advance(4);
         check(get(a).pos.x==x,"hold");
         order(leader,4);
         advance(4);
-        check(get(a).pos.x>3870 && shots.isEmpty(),"passive follow");
+        check(get(a).pos.x>RANGE_X-6 && shots.isEmpty(),"passive follow");
         for(int i=1;i<=4;i++) {
             order(leader,8+i);
             check(get(ref("gear")).element==(16<<i),"manual element");
         }
         order(leader,8);
         check(n("override")==0,"auto element");
-        obj_id fake=spawn("object/mobile/tcg_target_dummy.iff",3863,-4747);
+        obj_id fake=spawn("object/mobile/tcg_target_dummy.iff",RANGE_X-13,RANGE_Z+2);
         order(leader,3);
         for(obj_id bad:new obj_id[]{peer,leader,fake,a}) {
             get(leader).intended=bad;
@@ -201,7 +217,7 @@ public class RangeTest {
         obj_id w=ref("gear");
         check(removedBags==2 && base_class.getNumItemsIn(a)==17 && base_class.getHeldWeapon(a)==w,"equipped gear only");
         check(base_class.getObjectInSlot(a,"inventory")==null && base_class.getObjectInSlot(a,"mission_bag")==null,"no inventory");
-        obj_id leader=player(31,3876,-4749), ally=player(32,3876,-4749);
+        obj_id leader=player(31,RANGE_X,RANGE_Z), ally=player(32,RANGE_X,RANGE_Z);
         obj_id g=group(leader,ally);
         obj_id loot=base_class.createObject("object/tangible/test_loot.iff",ally,"test");
         get(loot).persisted=true;
@@ -213,9 +229,9 @@ public class RangeTest {
         check(api.OnAboutToReceiveItem(leader,ally,ally,loot)==base_class.SCRIPT_CONTINUE,"players unaffected");
         order(leader,0);
         check(n("mode")==3 && api.inspect("status").contains("Follow + Assist"),"default order");
-        move(leader,3867,-4749);
+        move(leader,RANGE_X-9,RANGE_Z);
         advance(4);
-        check(shots.isEmpty() && get(a).pos.x<3871 && removedBags==6,"close distance, no target");
+        check(shots.isEmpty() && get(a).pos.x<RANGE_X-5 && removedBags==6,"close distance, no target");
         obj_id first=ref("target1"), second=ref("target2");
         get(leader).intended=first;
         advance(1);
@@ -289,7 +305,7 @@ public class RangeTest {
         }
         check(get(a).buffs.size()==20 && get(a).buffs.contains("frogBuff") && !get(a).invulnerable,"builder and set buffs");
         get(a).buffs.clear();
-        obj_id leader=player(71,3876,-4749), medic=player(72,3876,-4749), stranger=player(73,3876,-4749);
+        obj_id leader=player(71,RANGE_X,RANGE_Z), medic=player(72,RANGE_X,RANGE_Z), stranger=player(73,RANGE_X,RANGE_Z);
         obj_id g=group(leader,medic);
         order(leader,0);
         get(a).health=4500;advance(1);
@@ -325,14 +341,14 @@ public class RangeTest {
         get(medic).connected=true;get(medic).alive=false;
         advance(2);
         check(n("clones")==1 && n("await")==1 && get(a).health==10000 && ref("group")==g,"last death confirms wipe");
-        move(leader,3867,-4749); get(leader).alive=true; advance(4);
-        check(n("clones")==1 && n("mode")==3 && get(a).pos.x<3872,"rally to returning leader");
+        move(leader,RANGE_X-9,RANGE_Z); get(leader).alive=true; advance(4);
+        check(n("clones")==1 && n("mode")==3 && get(a).pos.x<RANGE_X-4,"rally to returning leader");
         api.inspect("off");
         System.out.println("PASS 10 bound plates, 19 actor buffs, heal cooldown, Medic drill and last-member wipe rule");
     }
     static void dotAndPve() throws Exception {
         setup("heavy");
-        obj_id p=player(81,3876,-4749), rival=player(82,3876,-4749);
+        obj_id p=player(81,RANGE_X,RANGE_Z), rival=player(82,RANGE_X,RANGE_Z);
         order(p,0);advance(1);
         obj_id d=ref("target1"),other=ref("target2");
         get(p).intended=rival;get(p).target=d;
@@ -358,7 +374,7 @@ public class RangeTest {
     }
     static void armoredTarget() throws Exception {
         setup("heavy");
-        obj_id p=player(81,3876,-4749);
+        obj_id p=player(81,RANGE_X,RANGE_Z);
         order(p,0);
         advance(1);
         obj_id first=ref("target1"),second=ref("target2");

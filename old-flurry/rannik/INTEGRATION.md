@@ -1,6 +1,28 @@
-# Bringing up a private trial
+# Integrating the experimental player assistant
 
-Use an isolated development scene and disposable test characters. This is source for integration. You supply the engine, templates, data tables, build tools and a trusted staff console. The [invitation diff](native/rannik-invite.patch) and [NPC template](native/of_rannik.tpf) are optional development sources. Supply your own base engine and game assets.
+Use an isolated development environment and disposable test characters. You supply the engine, templates, data tables and matching build tools. The [NPC template](native/of_rannik.tpf) and [native invitation changes](native/rannik-invite.patch) describe the required engine contracts. Review them against your own branch. Keep the trial disabled until the native safeguards, Java scripts and client commands agree.
+
+## Server and scene requirements
+
+1. Build the six Java files in [src/script/old_flurry](src/script/old_flurry/) against the matching `script` and `script.library` APIs. Keep the package `script.old_flurry` and attachable name `old_flurry.qa_commando`. Exclude the synthetic classes in `tests/` and `drills/`.
+2. Verify the creature, gear, weapons, Swoop, buffs, jewelry, skill modifiers and combat commands against your own content. Check the native group join and leave command constants. Follow the template, group service and command table sections below.
+3. Restrict `qa_commando.inspect(String)` to authenticated staff. The method itself does not authenticate callers. The test host must explicitly set `enableRannikTrial=true` in the `GameServer` section. A missing setting leaves calls disabled. Player accounts need no elevated privileges.
+4. On **each** supported scene, check `commands` for `Crew commands 8/8`, then `status` for `Offline` before requesting `standby`. Verify `availability` returns `Crew on call`. Scene activation is held in memory. Repeat after a process restart or script reload. Use `availability` for a later readiness check while groups are active.
+
+The [outdoor map list](README.md#call-rannik) covers 13 scenes, including `kashyyyk_main`. Only scene names are used. This project contains no world content. An unknown scene must reject calls. A solo caller or group leader can request a companion on clear outdoor ground without a practice marker.
+
+## Instance admission
+
+Activate the same trial on `dungeon1` and `adventure1` for the five original heroic areas. On Mustafar the supported area names are `uplink_cave`, `old_republic_facility`, `decrepit_droid_factory`, `working_droid_factory`, `mustafar_droid_army`, `mustafar_volcano`, `sher_kar_cave` and `obiwan_crystal_cave`. Match the host's buildout name, authoritative controller and actual player list. The script reads the existing `locations` and `instance` libraries. It never issues keys, edits admission lists or requests movement for players. Custom encounter adapters and world data are omitted.
+
+At a permitted doorway confirm pathfinding into and out of successive rooms. Try a locked door and an adjacent visible target. For instances, test different copies of the same map, denied entry, an absent member, a boss in the current room and loss of admission. Check that only Rannik leaves when a visit ends. A same-copy recall must find a legal landing spot.
+
+Build the [player attack guard](native/PLAYER-SAFETY.md) alongside the invitation patch. Test the combat cursor, normal and special attacks, player-owned pets, area attacks, NPC damage and ordinary non-companion targets with regular accounts.
+
+
+### Optional Tatooine practice range
+
+Only staff range exercises use `rannikRangeX`, `rannikRangeZ` and `rannikRangeMarker` under `GameServer`. Leave these settings unset if you only need player invitations. To test the range, choose integer origin values within ±8,100 on flat, dry terrain. Use a unique static marker template under `object/static/` ending in `.iff`. The marker must sit 16 m west and 9 m north of the origin at the same height. Review the offsets and terrain checks in `qa_commando.devSite()` before enabling range exercises. A missing, duplicate or invalid marker blocks those exercises. Confirm that the target dummies have no player credit or loot path.
 
 ## Combat dependencies
 
@@ -23,18 +45,7 @@ Both rows apply `co_hw_dot_fire_5`. Verify that the buff table gives 15 seconds 
 
 `CrewTravel` extends `script.systems.combat.combat_base`. Keep the virtual `getCombatDefenders` call in the immediate attack path. Burn Down! intersects the engine's validated list with a previously approved pair and rechecks both before the hit. If either is missing, cancel that cast. Never substitute unrestricted area dispatch.
 
-## Script and scene
-
-1. Build the six Java files in `src/script/old_flurry` against your matching `script` and `script.library` APIs. Keep the package `script.old_flurry` and attachable script name `old_flurry.qa_commando`. Do not install the doubles from `tests` or any `drills` classes.
-2. Review `qa_commando.devSite()`. As shipped it checks Tatooine, the test site near (3860, -4740), the `object/static/structure/general/of_dev_steps.iff` marker and terrain. The expected actor origin is (3876, -4749), using horizontal world coordinates. Supply your own uniquely identifiable test marker and adapt the site checks and routes together if needed. Keep the scene and terrain guards.
-3. Check your own database of game content against the template constants, command names, skill modifiers, jewelry sets, buffs and expertise in the source. Verify the target dummy has no player loot or credit path. Match the group join and leave command constants to the target engine. Check the Legacy tables before attempting that mode.
-4. Expose `qa_commando.inspect(String)` only through an authenticated staff tool on your test scenes. The Java method provides no operator authentication. Explicitly set `enableRannikTrial=true` under `GameServer` on this test server only when ready. A missing setting disables startup.
-
-### Optional outdoor Mustafar trial
-
-With the server opt-in set, check `status` on Mustafar. When it returns `Offline`, issue `standby` there and confirm `Crew on call`. Repeat after a process restart or script reload. The Tatooine marker, standing crew, dummies and Legacy route remain on Tatooine. Mustafar allows only local on-demand invitations and the staff actions `status`, `standby`, `last` and `off`. Each game process holds its own reservation. Party membership never transfers across planets.
-
-Use a clear outdoor site and keep every human on the same planet. Check that a split party, interior, restricted destination or submerged landing fails safely. Repeat the invitation after dismissing on the previous planet. Verify actual group membership before giving orders.
+### Verify combat behavior
 
 Check all six Lava Cannon casts with your client's combat manager. The NPC uses `fire_1_single_light` for rank-one Focused Beam and `fire_1_single_medium` for the other five actions. The client supplies the projectile for the equipped weapon. Watch another client's view of the shooter, the bolt and the target during multiple shots. Verify status and damage separately. Load the updated crew and combat scripts together, since server loaders can separate classes in the same Java package.
 
@@ -63,45 +74,51 @@ Keep a copy of your effective client and server tables. Confirm each existing co
 
 Keep every other existing cell intact. The named invitation handler accepts an exact, untargeted Rannik request and yields to matching human names. It reserves the party and queues the native invite on the next NPC tick. The group handler returns `SCRIPT_CONTINUE` so human messages still use native chat. Test each alias in your client. A client that sends room messages directly can bypass these server command rows.
 
-Separately, append the eight new actions with the [row merger](commands/rows/) on the server. The [client resource merger](commands/assets/) applies the same additions to the client's own table. Run it against an original client table, without pre-appending the commands. Keep the 14 existing-row edits on the server only. Check the new names, script hooks and visibility in both layers, including persistent overrides. Reversing the eight additions and 14 edits on the server should reproduce its original bytes.
+Separately, append the eight new actions with the [row merger](commands/rows/) on the server. The [client resource merger](commands/assets/) applies the same additions to the client's own table. For a fresh build, pass the original client table to that merger without appending any commands first. Keep the 14 existing-row edits on the server only. Check the new names, script hooks and visibility in both layers, including persistent overrides. Reversing the eight additions and 14 edits on the server should reproduce its original bytes.
 
 ## Client integration and replies
 
-Build the [native browser and reply patch](commands/native/) and supply the matching tab, localized names, help, styles and icons from the [client resource merger](commands/assets/). The command browser selects rows by the `ai` display group. If adding Warp to Me to a client already built with this patch, the same native code supports the extra row.
+For a new installation, pair the [native browser and reply patch](commands/native/) with the tab, localized names, descriptions, styles and icons from the [client resource merger](commands/assets/). The command browser selects rows by the `ai` display group. Follow the asset guide for seven-command upgrades.
 
-Only the original leader of the verified party can give orders. Spatial orders require line of sight within 12 m. Address Rannik by name for a new conversation. Recognized follow-up phrases work for 30 seconds. Dismiss and recall always require a name when spoken. The script sends fixed responses to each eligible human member. The patched client displays the labeled personal response in its Group channel while grouped. This does not create a chat account for the NPC. Acknowledging Legacy or heroic content does not start it.
+For an existing eight-command client, [ai_tooltips.py](commands/assets/ai_tooltips.py) updates only the English descriptions of Invite Rannik and Warp to Me. Supply the effective `string/en/cmd_d.stf` bytes. Confirm the [reverse operation](commands/assets/README.md#existing-eight-command-installations) restores the original exactly. Verify priority, unchanged command IDs and all other strings. This description update needs no new native code, command rows or icons. Pair it with the updated server logic.
+
+Only the current leader of the verified party can give orders. Spatial orders require line of sight within 12 m. Address Rannik by name for a new conversation. Recognized follow-up phrases work for 30 seconds. Dismiss and recall always require a name when spoken. The script sends fixed responses to each eligible human member. The patched client displays the labeled personal response in its Group channel while grouped. The NPC has no chat account.
 
 ## Trial commands
 
-Pass one lowercase action to `inspect` through an authenticated staff tool.
+Pass one lowercase action to `inspect` through an authenticated staff tool. A scene can contain several independent parties.
 
-| Action | Effect |
+| On each supported scene | Effect |
 | --- | --- |
-| `heavy`, `frontman`, `grenadier` | Start a range session |
-| `legacy-heavy`, `legacy-frontman`, `legacy-grenadier` | Start the bounded rehearsal if the route matches |
-| `crew`, `crew-heavy`, `crew-frontman`, `crew-grenadier` | Start one group and passenger trial. The default is heavy. |
-| `status` | Read the current state or refusal |
-| `last` | Read the last crew stop reason, if available, until the next trial or script reload |
-| `pause`, `resume` | Suspend or resume a non-crew trial. Pausing crew retires it. |
-| `off` | Request cleanup and suppress on-demand calls in this process. Confirm dismount and roster removal. |
-| `standby` | Allow calls again when the site is valid and no actor is active. A successful staff crew start also enables calls. |
+| `commands` | Check the eight registered command ranges. Check hooks and UI separately. |
+| `availability` | Read `Crew on call` or `Crew paused` without choosing an actor. |
+| `status` | Read idle status, a single actor's state, a count of active actors or a refusal. |
+| `last` | Read the scene's latest crew outcome. This is a shared summary. |
+| `standby` | Allow requests when the trial is enabled and the scene is idle. |
+| `off` | Stop new calls on this scene and request cleanup for every local companion. Verify dismounts and roster removal. |
+
+| Optional Tatooine range | Effect |
+| --- | --- |
+| `heavy`, `frontman`, `grenadier` | Start a practice exercise on a validated range. |
+| `crew`, `crew-heavy`, `crew-frontman`, `crew-grenadier` | Prepare a standing companion for a nearby invitation and enable calls on that scene. The default is heavy. |
+| `pause`, `resume` | Pause or resume a single practice exercise. Pausing a crew retires it. |
 
 ## Verify on your own server
 
-1. Start with `status`. Launch `crew` and confirm one labeled NPC. Have a nearby, out-of-combat solo player or group leader target him and use `/invite`. Wait for the real roster to show him. A second inviter must fail.
-2. Keep the initial local party within 80 m of the site. Park a permitted, working multi-seat vehicle within 5 m of him in clear view. Keep the driver seated and leave a numbered seat free. Check `status` before moving.
-3. Verify the same human still owns the driver slot, the NPC occupies a numbered passenger slot, and the NPC's mount reference points back to that vehicle. Drive a short distance and check another client's view. A nearby NPC following on foot is a failed test.
-4. Repeat with a full vehicle and a second driver offering a seat. Verify the passenger seat wins. Then try a full vehicle alone and a moving vehicle beyond boarding range. Expect a personal Swoop after roughly four seconds. Check the driver slot, 4–6 m follow distance, turns and cleanup on dismount, dismissal and logout. Confirm the player's vehicle and datapad stay unchanged. Test permission refusal, combat and leader changes separately.
-5. Once seated, drive past 80 m and 575 m, still outdoors on Tatooine. Dismount, check that Rannik resumes following, then reboard. Verify that a passenger in a second party vehicle retains the original seat as the convoy spreads out. Check cleanup when a member enters a building or leaves Tatooine.
-6. Try `/invite Rannik` with no target from open ground and the Invite Rannik toolbar action in a separate session. Verify there is no arrival until actual membership. Try another group and a nonleader. Test all eight toolbar actions, number keys, one spatial reply, one Group reply per recipient, and a silent outsider.
-7. Use Warp to Me with Rannik on foot and the party out of combat. Confirm a clear landing beside the leader, no human movement and no new join. Retry within 15 seconds, with a moving vehicle, while Rannik is seated, during combat and with blocked ground. Each attempt should leave him in place.
-8. Request `off` and wait for the roster and seat to clear. If cleanup stalls, inspect the group and mount before removing anything. Confirm no stranded NPCs, items, loot claims or player changes. Trials expire after 30 minutes. Check expiry independently.
+1. Test an ordinary solo player and then an existing group with room. Use the AI toolbar button and the untargeted `/invite Rannik` in separate sessions. Check that only confirmed membership enables control. Try a nonleader, a full party, a split party, an interior and a submerged landing. Confirm ordinary player invitations still work.
+2. Have two nearby leaders call at the same time. Verify each party gets one distinct actor, a repeated invite adds none, and orders, acknowledgements, recall and dismissal stay with the issuing leader. Add and remove a player on foot and during a ride. Transfer leadership. Verify the same companion remains and obeys only the new leader. Check that the other party remains intact.
+3. Exercise a server authority handoff while waiting for a join and again while grouped. Check that the script retains the original reservation and resumes one update stream after authority returns. Ensure an unrelated party can still call. Test a staff stop during the handoff.
+4. Test all eight toolbar actions, number keys, one spatial reply and one Group reply per eligible recipient. Verify an outsider gets no party response. Recall the actor on foot, then try a moving vehicle, a seated companion, combat, blocked ground and a second request within 15 seconds. Only a successful recall should move Rannik. No human moves and no second join occurs.
+5. Park an eligible multi-seat vehicle within 5 m. Verify the human driver still owns the driver slot and the passenger's numbered seat matches Rannik's mount reference. Observe a moving ride from another client. Dismount and reboard. Try a second driver with an available seat when the leader's vehicle is full.
+6. Try a full vehicle alone or pull away beyond boarding range. Check for a temporary Swoop after roughly four seconds, a 4–6 m follow distance and cleanup after dismount, dismissal or logout. Verify the player's vehicle and datapad are unchanged.
+7. Keep the party outdoors during a long ride. Try entering an interior separately. Before changing planets, dismiss Rannik and regroup at the destination for a fresh call. Test the optional standing range companion separately by targeting him with `/invite` while the initial party is within 80 m of the range.
+8. Check renewal before 30 minutes for confirmed active groups and test `off` separately. Wait for the roster and seats to clear. Investigate any stranded actors, equipment, vehicle references or reward claims before repeating.
 
 ### Lair, assignment and casualty checks
 
 * The only new runtime dependencies are stock script bindings and object records. Check `systems.npc_lair.npc_lair`, `systems.npc_lair.lair_destruct`, `systems.combat.credit_for_kills`, `poi.baseObject`, `npc_lair.target` and `spawning.target` in the local branch. Preserve both engine attack checks. Never enable targeting through the template path alone.
 * Check a wild lair, a neutral camp power objective, another player's mission, a faction banner and an ordinary house. Confirm only eligible targets take damage. Verify mission credit and normal defender waves through the game. Check that Hold Fire stops the next shot.
-* In an existing party of two humans, assign the escort with `/aiGuard target`. Test addressed Spatial speech separately, including when the intended target and visible selection differ. Verify personal weapon damage, permissions and original leader control. Use Follow to clear the assignment.
+* In an existing party of two humans, assign the escort with `/aiGuard target`. Test addressed Spatial speech separately, including when the intended target and visible selection differ. Verify personal weapon damage, permissions and current leader control. Use Follow to clear the assignment.
 * Incapacitate the leader during a fight. Observe the existing target, then the survivor's fight, and finally an incoming NPC whose primary target is that survivor and whose incoming hate value rises. Test steady hate, loss of sight and a wipe. Recheck the restored leader. Damage tracking and fallbacks rely on local authoritative objects. The script neither promotes a member nor revives anyone.
 
 ### Passenger and PvE checks
@@ -109,7 +126,7 @@ Pass one lowercase action to `inspect` through an authenticated staff tool.
 * Call a skiff through a player's own control device. On the reference server this sets `vehicularTestBed` on the vehicle and `ai.pet.trainedMount` on its device. The vehicle can lack the `ai.pet` script. Verify that an unmarked vehicle without that script still fails, as does a marked vehicle without the required mount training.
 * Before inviting, test a nonlethal ground impact nearby. An idle combat flag should temporarily prevent acceptance without removing the actor. Wait for combat to clear, then invite the same actor. Check `last` if he disappears.
 * Block the route to a parked skiff for at least 18 seconds. After three stalled movement checks the companion should pause for five seconds, then retry on foot. Bring a permitted vehicle into range during the pause. Rannik should still check its passenger seats each tick.
-* Start a short PvE fight on foot after the roster confirms membership. Select an independent hostile NPC, stay near Rannik and land repeated weapon hits. Status should count accepted attacks. Confirm actual health loss and check the combat log separately. Switch to a corpse and walk away while still flagged. He should follow without shooting. A pending invite still requires an idle party. PvP, a changed roster, entering an interior or leaving Tatooine can still end the trial.
+* Start a short PvE fight on foot after the roster confirms membership. Select an independent hostile NPC, stay near Rannik and land repeated weapon hits. Status should count accepted attacks. Confirm actual health loss and check the combat log separately. Switch to a corpse and walk away while still flagged. He should follow without shooting. A pending invite still requires an idle party. PvP, a changed roster, entering an interior or changing planets can still end the trial.
 * Press Hold Fire, Guard, Follow and Status in quick succession. Check the four replies and no further attacks. Resume with `/aiHoldFire resume` or say “Rannik, weapons free” nearby. A second player and an unaddressed remark must never release the hold.
 * Test `/aiAttack` from a fresh party against one undamaged, attackable NPC. Try a second target without reissuing the command. Check that fire stays on the original NPC and that death, lost permission or Hold Fire cancels it. Break sight or range for two seconds and expect a pause followed by fire on the same target. Repeat for more than five seconds and expect cancellation. Neither case should extend the 30-second deadline. Try a nonleader, a pet, a friendly target and a player. Confirm no combat starts. Verify dismounts and the immediate re-use of Hold Fire. Test the previous seven commands and a seven-to-eight table upgrade.
 * Check `co_hw_dm_6` and `co_hw_dm_crit_6` in your command, combat and skill tables. Confirm that the engine supplies per-call copies and handles action charges. Verify single-target fire on an explicit order, no passenger shots and normal reward behavior. A high NPC share can cost the player credit.

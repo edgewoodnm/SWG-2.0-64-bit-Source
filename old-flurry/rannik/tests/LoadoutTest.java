@@ -47,11 +47,11 @@ final class LoadoutTest {
         for (String key:special) check(before.get(key)==3*values.get(key),"three exotics contribute exactly once");
         check(!before.containsKey(heavy?"expertise_critical_rifle":"expertise_critical_heavy"),"no weapon contamination");
         if (mode.startsWith("crew")) {
-            obj_id p=player(901,3876,-4749);
+            obj_id p=player(901,RANGE_X,RANGE_Z);
             check(invite(p,a),"direct invite");
             advance(6);
             check(get(p).group!=null && get(a).group==get(p).group,"party agreed");
-            obj_id ride=vehicle(p,3876,-4749);
+            obj_id ride=vehicle(p,RANGE_X,RANGE_Z);
             advance(4);
             check(get(a).mount==ride && get(ride).driver==p && get(p).wornMods.isEmpty() && get(p).buffs.isEmpty(),
                 "passenger keeps all bonuses private");
@@ -79,7 +79,7 @@ final class LoadoutTest {
         System.out.println("PASS heroic profiles | 6 modes, 15 synthetic items, 5/5 bonus, 9 basic triples and 3 exotic triples per actor");
         for (String slot:new String[]{"chest1","chest2","wrist_r","hold_r","hat","bonus","cap"}) {
             reset();
-            spawn(MARKER,3860,-4740);
+            spawn(MARKER,RANGE_X-16,RANGE_Z+9);
             refuseSlot=slot;
             refuseSet=slot.equals("bonus");
             if (slot.equals("cap")) bonusLimit=25;
@@ -96,7 +96,7 @@ final class LoadoutTest {
             check(get(a)==null && entities.size()==1,"no phantom bonus or replacement on gear loss");
         }
         for (String key:new String[]{"maxSocketSkillModBonus","maxObjectSkillModBonus","default"}) {
-            reset(); spawn(MARKER,3860,-4740);
+            reset(); spawn(MARKER,RANGE_X-16,RANGE_Z+9);
             if ("default".equals(key)) config.keySet().removeIf(k -> k.endsWith("SkillModBonus")); else config.put("GameServer."+key,"25");
             check(api.inspect("heavy").startsWith("Started"),"cap trial starts");
             a=named("[AI] Rannik <SKYNT>");

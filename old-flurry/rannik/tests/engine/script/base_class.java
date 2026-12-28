@@ -136,6 +136,7 @@ public class base_class {
     public static boolean hasSkill(obj_id p,String skill) {return get(p).skills.contains(skill);}
     public static boolean setPosture(obj_id a,int posture) {get(a).posture=posture;return true;}
     public static boolean setLocation(obj_id a,location l) {
+        get(a).relocations++;
         // Relocating a seated driver returned success but left the pair in place on Dev.
         if (World.privateBike(get(a).mount)) return true;
         get(a).pos=new location(l);
@@ -170,23 +171,19 @@ public class base_class {
         if ("key_required".equals(col)) return "training_key";
         throw new AssertionError("Bad column "+col);
     }
-    public static int dataTableGetInt(String db,int row,String col) {
-        throw new AssertionError("No game data in portable tests");
-    }
     public static boolean isValidLocation(location p) { return !World.noLanding && Float.isFinite(p.y); }
     public static boolean isBelowWater(location p) { return "true".equals(World.config.get("wet")); }
     public static obj_id getPlayerIdFromFirstName(String name) { return World.nameMatch; }
-    public static int rand(int low,int high) {
-        if (low!=1 || high!=100 || World.rolls.isEmpty())
-            throw new AssertionError("unexpected random draw "+low+".."+high+" at "+World.now);
-        int result=World.rolls.removeFirst();
-        if (result<low || result>high) throw new AssertionError("draw outside range");
-        return result;
-    }
     public static float getFloatObjVar(obj_id id,String key) {return ((Number)get(id).objVars.get(key)).floatValue();}
     public static final int SCRIPT_OVERRIDE=0, SCRIPT_CONTINUE=1, SCRIPT_DEFAULT=2;
     public static String getCurrentSceneName() { return World.scene; }
     public static String getConfigSetting(String section,String key) { return World.config.get(section+"."+key); }
+    public static int getStringCrc(String name) { return name.hashCode(); }
+    public static float getCommandMaxRange(int crc) {
+        for (String name:new String[]{"aiinvite","aifollow","aiguard","aiholdfire","aistatus","aidismiss","airecall","aiattack"})
+            if (crc==getStringCrc(name)) return 0f;
+        return -1f;
+    }
     public static int getGameTime() { return (int)World.now; }
     public static int getCalendarTime() { return (int)World.now; }
     public static boolean isIdValid(obj_id id) { return id!=null && id.getValue()!=0 && get(id)!=null; }
@@ -236,8 +233,21 @@ public class base_class {
     }
 
     public static location getLocation(obj_id id) { return exists(id) ? new location(get(id).pos) : null; }
+    public static location getWorldLocation(obj_id id) {
+        location p=getLocation(id);
+        if (p==null || !isIdValid(p.cell)) return p;
+        location building=getLocation(getContainedBy(p.cell));
+        return building==null ? null : new location(building.x+p.x,building.y+p.y,building.z+p.z,p.area);
+    }
+    public static boolean isValidInteriorLocation(location p) {
+        return p!=null && getCellName(p.cell)!=null && !World.noLanding &&
+            Float.isFinite(p.x) && Float.isFinite(p.y) && Float.isFinite(p.z);
+    }
     public static float getHeightAtLocation(float x,float z) { return World.height; }
-    public static float getDistance(obj_id a,obj_id b) { return getDistance(getLocation(a),getLocation(b)); }
+    public static float getDistance(obj_id a,obj_id b) {
+        return World.config.containsKey("openPortal") ? getDistance(getWorldLocation(a),getWorldLocation(b))
+            : getDistance(getLocation(a),getLocation(b));
+    }
     public static float getDistance(obj_id a,location b) { return getDistance(getLocation(a),b); }
     public static float getDistance(location a,location b) {
         if (a==null || b==null || !Objects.equals(a.area,b.area)) return -1;
@@ -299,6 +309,24 @@ public class base_class {
     public static String getTemplateName(obj_id id) { return exists(id) ? get(id).template : null; }
     public static boolean isObjectPersisted(obj_id id) { return exists(id) && get(id).persisted; }
     public static obj_id getContainedBy(obj_id id) { return exists(id) ? get(id).container : null; }
+    public static obj_id getCellId(obj_id id,String name) {
+        return exists(id) ? get(id).cells.get(name) : null;
+    }
+    public static String getCellName(obj_id cell) {
+        obj_id building=getContainedBy(cell);
+        if (!exists(building)) return null;
+        for (String key:get(building).cells.keySet())
+            if (cell.equals(getCellId(building,key))) return key;
+        return null;
+    }
+    public static boolean permissionsIsAllowed(obj_id target,obj_id who) {
+        if (!exists(who) || !get(who).mob) return false;
+        if (target==null || target==obj_id.NULL_ID) return true;
+        if (!exists(target)) return false;
+        World.Entity area=get(target);
+        if (area.cells.isEmpty() && getCellName(target)==null) return false;
+        return area.permissionsPublic ? !area.banned.contains(who) : area.allowed.contains(who);
+    }
     public static boolean equip(obj_id weapon,obj_id owner) { return equip(weapon,owner,""); }
     public static boolean equip(obj_id item,obj_id owner,String slot) {
         if (slot.isEmpty()) slot="hold_r";
@@ -375,10 +403,13 @@ public class base_class {
     public static void setMovementRun(obj_id id) { get(id).running=true; }
     public static void pathTo(obj_id id,location pos) {
         stop(id);
+        get(id).routes.add(new location(pos));
         get(id).destination=new location(pos);
     }
     public static boolean faceTo(obj_id id,obj_id target) { get(id).facing=target; return true; }
-    public static boolean canSee(obj_id id,obj_id target) { return exists(target) && get(target).visible && canSee(id,get(target).pos); }
+    public static boolean canSee(obj_id id,obj_id target) {
+        return exists(id) && exists(target) && get(target).visible && get(id).visible && getDistance(id,target)>=0;
+    }
     public static boolean canSee(obj_id id,location pos) { return exists(id) && get(id).visible && getDistance(id,pos)>=0; }
     public static boolean createClientProjectileObjectToObject(obj_id client,String template,obj_id source,String from,
             obj_id target,String to,float speed,float expiration,boolean trail,int r,int g,int b,int a) {

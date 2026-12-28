@@ -10,6 +10,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ai_assets as assets
 import ai_rows
+import ai_tooltips
 from test_ai_rows import synthetic
 
 
@@ -49,6 +50,8 @@ def seven():
     prior[assets.SKILL] = assets.add_tab(prior[assets.SKILL])
     prior[assets.STYLES] = assets.add_styles(prior[assets.STYLES],ai_rows.PREVIOUS)
     for path, fields in assets.STRINGS.items():
+        if path == assets.HELP:
+            fields = fields | ai_tooltips.ORIGINAL
         prior[path] = assets.append_strings(prior[path],{k:v for k,v in fields.items() if k != "aiattack"})
     for name in ai_rows.PREVIOUS:
         prior["texture/" + assets.SOURCES[name] + ".dds"] = assets.ai_icon.encode(assets.ai_icon.draw(name))
@@ -108,15 +111,30 @@ class Assets(unittest.TestCase):
         with self.assertRaises(ValueError):
             assets.patch({k:v for k,v in baseline.items() if k != "texture/ui_of_airecall.dds"})
 
-    def test_warp_button(self):
+    def test_existing_eight_match_fresh_install(self):
+        prior = inputs()
+        merged = assets.patch(prior)
+        previous = assets.append_strings(prior[assets.HELP],
+                                         assets.STRINGS[assets.HELP] | ai_tooltips.BEFORE)
+        self.assertEqual(ai_tooltips.update(previous), merged[assets.HELP])
+        self.assertEqual(ai_tooltips.update(merged[assets.HELP], reverse=True), previous)
+
+    def test_preserve_customized_seven_command_help(self):
+        baseline = seven()
+        raw = baseline[assets.HELP]
+        for value in ai_tooltips.ORIGINAL.values():
+            altered = raw.replace(value.encode("utf-16le"), value.swapcase().encode("utf-16le"))
+            with self.assertRaises(ValueError):
+                assets.patch(baseline | {assets.HELP: altered})
+
+    def test_invite_and_warp_buttons(self):
         merged = assets.patch(inputs())
         _, labels = strings(merged[assets.NAMES])
         _, descriptions = strings(merged[assets.HELP])
         self.assertEqual(labels["airecall"][2], "Warp to Me")
         self.assertIn(b"cmdAiRecall\0", merged[assets.TABLE])
-        for requirement in ("lead his group", "outdoors on Tatooine", "he must be on foot",
-                            "parked vehicle", "out of combat", "15 seconds"):
-            self.assertIn(requirement, descriptions["airecall"][2])
+        for key in ("aiinvite", "airecall"):
+            self.assertEqual(descriptions[key][2], ai_tooltips.AFTER[key])
         self.assertIn(b"Name='airecall' Source='ui_of_airecall'", merged[assets.STYLES])
         self.assertIn("texture/ui_of_airecall.dds", merged)
 

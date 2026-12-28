@@ -1,0 +1,43 @@
+--- a/src/engine/server/library/serverGame/src/shared/pvp/PvpRuleSetNormal.cpp
++++ b/src/engine/server/library/serverGame/src/shared/pvp/PvpRuleSetNormal.cpp
+@@ -19,4 +19,5 @@
+ #include "sharedFoundation/DynamicVariableList.h"
+ #include "sharedObject/NetworkIdManager.h"
++#include <cstring>
+ 
+ // ======================================================================
+@@ -34,4 +35,11 @@
+ 	bool const actorIsPlayer = PvpInternal::isPlayer(actor);
+ 	bool const targetIsPlayer = PvpInternal::isPlayer(target);
++	// Pet rules resolve their master before this check. Keep NPC combat unchanged.
++	if (actorIsPlayer != targetIsPlayer)
++	{
++		char const * const npcTemplate = (actorIsPlayer ? target : actor).getObjectTemplateName();
++		if (npcTemplate && std::strcmp(npcTemplate, "object/creature/npc/base/of_rannik.iff") == 0)
++			return false;
++	}
+ 	Pvp::FactionId targetFaction = PvpInternal::getAlignedFaction(target);
+ 	Pvp::FactionId actorFaction = PvpInternal::getAlignedFaction(actor);
+--- a/src/engine/server/library/serverGame/src/shared/pvp/PvpRuleSetBattlefield.cpp
++++ b/src/engine/server/library/serverGame/src/shared/pvp/PvpRuleSetBattlefield.cpp
+@@ -16,4 +16,5 @@
+ #include "sharedFoundation/DynamicVariableList.h"
+ #include "sharedObject/NetworkIdManager.h"
++#include <cstring>
+ 
+ // ======================================================================
+@@ -28,4 +29,14 @@
+ 	if (target.isNonPvpObject() || target.isInvulnerable())
+ 		return false;
++
++	bool const actorIsPlayer = PvpInternal::isPlayer(actor);
++	bool const targetIsPlayer = PvpInternal::isPlayer(target);
++	// Pet rules resolve their master before this check. Keep NPC combat unchanged.
++	if (actorIsPlayer != targetIsPlayer)
++	{
++		char const * const npcTemplate = (actorIsPlayer ? target : actor).getObjectTemplateName();
++		if (npcTemplate && std::strcmp(npcTemplate, "object/creature/npc/base/of_rannik.iff") == 0)
++			return false;
++	}
+ 
+ 	Region const *baseRegion = actor.getPvpRegion();
