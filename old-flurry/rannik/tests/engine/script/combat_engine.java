@@ -12,6 +12,7 @@ public final class combat_engine {
         public float actionCost,percentAddFromWeapon=1f,coneLength,maxRange;
         public int attribute,addedDamage;
         public String actionName,specialLine,buffNameTarget="";
+        public String anim_heavyweapon="*heavy_wpn",animDefault="";
     }
     public static combat_data getCombatData(String name) {
         combat_data data=new combat_data();

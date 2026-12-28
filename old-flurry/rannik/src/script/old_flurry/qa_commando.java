@@ -50,6 +50,12 @@ public final class qa_commando extends base_script {
     private static final String BAG = "object/tangible/inventory/creature_inventory.iff";
     private static final String MISSIONS = "object/tangible/mission_bag/mission_bag.iff";
     private static final String WORLD = "tatooine";
+    // Each planet has its own game process. A fresh Mustafar process stays closed
+    // until the Dev operator explicitly arms it. There is no remote range there.
+    private static boolean mustafarArmed;
+    public static boolean onMustafar() throws InterruptedException {
+        return "mustafar".equals(getCurrentSceneName());
+    }
     private static final String CALLSIGN = "Rannik";
     private static final String NAME = Skynet.label(CALLSIGN);
     private static final int HOME_X = 3876, HOME_Z = -4749, LIFETIME = 1800;
@@ -116,21 +122,23 @@ public final class qa_commando extends base_script {
     public static boolean outside(obj_id o) throws InterruptedException {
         if (!valid(o) || !isInWorld(o)) return false;
         location p=getLocation(o);
-        return p!=null && WORLD.equals(p.area) && !isIdValid(p.cell) && Float.isFinite(p.x) && Float.isFinite(p.y) && Float.isFinite(p.z);
+        return p!=null && (WORLD.equals(p.area) || "mustafar".equals(p.area)) &&
+            p.area.equals(getCurrentSceneName()) && !isIdValid(p.cell) &&
+            Float.isFinite(p.x) && Float.isFinite(p.y) && Float.isFinite(p.z);
     }
     public static float dist(obj_id a,float x,float z) throws InterruptedException {
         location p=getLocation(a);
         return (float)Math.hypot(p.x-x,p.z-z);
     }
     private static location ground(float x,float z) throws InterruptedException {
-        return new location(x,getHeightAtLocation(x,z),z,WORLD);
+        return new location(x,getHeightAtLocation(x,z),z,getCurrentSceneName());
     }
     private static boolean enabled() throws InterruptedException {
-        return WORLD.equals(getCurrentSceneName()) &&
+        return (WORLD.equals(getCurrentSceneName()) || onMustafar()) &&
             "true".equalsIgnoreCase(getConfigSetting("GameServer","enableRannikTrial"));
     }
     private static boolean devSite() throws InterruptedException {
-        if (!enabled()) return false;
+        if (!WORLD.equals(getCurrentSceneName()) || !enabled()) return false;
         obj_id[] near=getObjectsInRange(new location(3860,5,-4740,WORLD),5);
         int found=0;
         if (near!=null) for (obj_id id:near) {
@@ -181,13 +189,18 @@ public final class qa_commando extends base_script {
     }
     // No transfers even during a confirmed crew ride.
     public int OnAboutToReceiveItem(obj_id self,obj_id source,obj_id who,obj_id item) throws InterruptedException {
-        return (marked(self,ACTOR) || marked(self,DUMMY) || num(self,"boundWeapon")==1) ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
+        return (marked(self,ACTOR) || marked(self,DUMMY) || num(self,"boundWeapon")==1 ||
+            num(self,"escortBike")==1) ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
     }
     public int OnAboutToLoseItem(obj_id self,obj_id dest,obj_id who,obj_id item) throws InterruptedException {
         return marked(self,ACTOR) && valid(item) && self.equals(ref(item,"source")) ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
     }
     public int OnAboutToBeTransferred(obj_id self,obj_id dest,obj_id who) throws InterruptedException {
-        return num(self,"boundWeapon")==1 ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
+        return num(self,"boundWeapon")==1 || num(self,"escortBike")==1 ? SCRIPT_OVERRIDE : SCRIPT_CONTINUE;
+    }
+    public int ofBikeLease(obj_id self,dictionary args) throws InterruptedException {
+        CrewTravel.bikeLease(self);
+        return SCRIPT_CONTINUE;
     }
     private static void removeTarget(obj_id a,int i) throws InterruptedException {
         obj_id d=ref(a,"target"+i);
@@ -299,10 +312,10 @@ public final class qa_commando extends base_script {
             retained(a,leader) && isIdValid(ref(a,"group")) && dungeon!=null && dungeon.matches("[a-zA-Z0-9_]+")
             && instance.isFlaggedForInstance(a,dungeon);
     }
-    private static boolean startTrial(BotLoadout spec,boolean legacy,boolean crew) throws InterruptedException {
+    private static boolean startTrial(BotLoadout spec,boolean legacy,boolean crew,location start) throws InterruptedException {
         boolean heavy=spec.heavy();
         String template=crew?CrewTravel.TEMPLATE:ACTOR;
-        obj_id a=createObject(template,ground(HOME_X,HOME_Z));
+        obj_id a=createObject(template,start);
         if (!valid(a) || isPlayer(a) || !template.equals(getTemplateName(a))) return false;
         boolean ok=false;
         try {
@@ -351,16 +364,23 @@ public final class qa_commando extends base_script {
         synchronized (qa_commando.class) {return control(action);}
     }
     private static String control(String action) throws InterruptedException {
-        if (!WORLD.equals(getCurrentSceneName()) || action==null) return "Wrong scene or action";
+        boolean field=onMustafar();
+        if ((!field && !WORLD.equals(getCurrentSceneName())) || action==null) return "Wrong scene or action";
         String op=action.trim();
-        if ("off".equals(op)) callsEnabled=false;
-        if ("standby".equals(op) && devSite() && "Offline".equals(control("status"))) {
+        if ("off".equals(op)) {
+            callsEnabled=false;
+            mustafarArmed=false;
+        }
+        if ("standby".equals(op) && (field?enabled():devSite()) && "Offline".equals(control("status"))) {
+            if (field) mustafarArmed=true;
             callsEnabled=true;
             return "Crew on call";
         }
         if ("last".equals(op)) return crewEnd;
-        // Cover both corners of the Legacy route and the range even while paused at the west camp.
-        obj_id[] list=getNPCsInRange(new location(3640,5,-4725,WORLD),575);
+        if (field && !"status".equals(op) && !"off".equals(op)) return "Wrong scene or action";
+        // Only a reserved crew actor can exist on Mustafar. Never scan a Tatooine
+        // range or create staff trials, dummies or Legacy contacts on that planet.
+        obj_id[] list=field?new obj_id[0]:getNPCsInRange(new location(3640,5,-4725,WORLD),575);
         if (list==null) {
             // A failed spatial lookup must never authorize another spawn or a hot reload.
             if (!("status".equals(op) || "off".equals(op)) || !marked(crewActor,ACTOR)
@@ -406,7 +426,7 @@ public final class qa_commando extends base_script {
         if (bot!=null) return "Already running";
         if (!devSite()) return "Dev site unavailable";
         if (op.startsWith("legacy-") && !legacyTables()) return "Legacy tables do not match the checked route";
-        return startTrial(spec,op.startsWith("legacy-"),crew)?"Started "+op:"Setup failed";
+        return startTrial(spec,op.startsWith("legacy-"),crew,ground(HOME_X,HOME_Z))?"Started "+op:"Setup failed";
     }
     private static boolean schedule(obj_id a,int delay) throws InterruptedException {
         int seq=num(a,"sequence")+1;
@@ -489,7 +509,7 @@ public final class qa_commando extends base_script {
                 stop(a);
                 put(a,"repaths",num(a,"repaths")+1);
                 if (num(a,"stalls")==2) {
-                    pathTo(a,ground(p.x+1,p.z-1));
+                    walkLeg(a,ground(p.x+1,p.z-1));
                     return false;
                 }
             }
@@ -497,8 +517,15 @@ public final class qa_commando extends base_script {
         if (run) setMovementRun(a); else setMovementWalk(a);
         // Short legs avoid asking the pathfinder for a planet-scale path.
         float scale=Math.min(1f,32f/distance);
-        pathTo(a,ground(p.x+scale*(x-p.x),p.z+scale*(z-p.z)));
+        walkLeg(a,ground(p.x+scale*(x-p.x),p.z+scale*(z-p.z)));
         return false;
+    }
+    private static void walkLeg(obj_id a,location end) throws InterruptedException {
+        if (onMustafar() && (!Float.isFinite(end.y) || !isValidLocation(end) || isBelowWater(end))) {
+            resetMotion(a);
+            return;
+        }
+        pathTo(a,end);
     }
     private static boolean human(obj_id p) throws InterruptedException {
         return outside(p) && isPlayer(p) && isPlayerConnected(p) && !isDead(p) && !isIncapacitated(p);
@@ -578,9 +605,14 @@ public final class qa_commando extends base_script {
         }
         return SCRIPT_CONTINUE;
     }
-    public static obj_id callCrew() throws InterruptedException {
+    public static obj_id callCrew(obj_id leader) throws InterruptedException {
         synchronized(qa_commando.class) {
-            if (!callsEnabled || !enabled() || valid(crewActor) || !"Started crew".equals(control("crew"))) return null;
+            if (!callsEnabled || !enabled() || valid(crewActor)) return null;
+            if (onMustafar()) {
+                if (!mustafarArmed) return null;
+                location start=CrewTravel.rendezvous(leader);
+                if (start==null || !startTrial(BotLoadout.select("commando","heavy"),false,true,start)) return null;
+            } else if (!"Started crew".equals(control("crew"))) return null;
             return crewForCommand();
         }
     }
@@ -791,23 +823,31 @@ public final class qa_commando extends base_script {
     }
     static final String FIRE="co_hw_dot_fire_5", BURN_DOWN="co_ae_hw_dot_fire_5";
     // Read the actual defender effect. An accepted cast may miss or be resisted.
-    static boolean needsHeat(obj_id a,obj_id target) throws InterruptedException {
+    public static boolean needsHeat(obj_id a,obj_id target) throws InterruptedException {
         if (!valid(target) || !isMob(target) || isPlayer(target)) return false;
         if (!buff.hasBuff(target,FIRE)) return true;
         return a.equals(buff.getBuffCaster(target,FIRE)) &&
             (buff.getBuffStackCount(target,FIRE)<10 || buff.getBuffTimeRemaining(target,FIRE)<=5f);
     }
-    static String fireReport(obj_id a) throws InterruptedException {
+    public static String fireReport(obj_id a) throws InterruptedException {
         obj_id t=ref(a,"lastBurn");
         if (!valid(t) || !isMob(t) || isPlayer(t) || !buff.hasBuff(t,FIRE) || !a.equals(buff.getBuffCaster(t,FIRE))) return "";
         return (num(a,"lastArea")==1?" Burn Down!":" It Burns!")+" Heat "+buff.getBuffStackCount(t,FIRE)+"/10.";
     }
     // The range drill simulates damage. Crew actions use engine costs, hit rolls,
     // resistances, buff ownership, stack limits, expiry and periodic damage.
+    // Direct NPC casts can pass *heavy_wpn to a client that has no matching
+    // playback entry. The targeted fire action animates the shooter and
+    // lets the client select the bolt from the equipped Lava Cannon.
+    public static void cannonPlayback(script.combat_engine.combat_data data) {
+        String action="co_hw_dm_1".equals(data.actionName)?"fire_1_single_light":"fire_1_single_medium";
+        data.animDefault=action;
+        data.anim_heavyweapon=action;
+    }
     public static int crewShot(obj_id a,obj_id enemy) throws InterruptedException {
         return crewShot(a,enemy,null);
     }
-    static int crewShot(obj_id a,obj_id enemy,obj_id assisting) throws InterruptedException {
+    public static int crewShot(obj_id a,obj_id enemy,obj_id assisting) throws InterruptedException {
         int now=getCalendarTime();
         if (now<num(a,"global") || num(a,"heavy")!=1 || !canCast(a)) return 0;
         if (healDue(a,now)) return getAction(a)<COSTS[6]?-2:0;
@@ -849,6 +889,7 @@ public final class qa_commando extends base_script {
             (area!=null && (data.coneLength!=5f || data.maxRange!=64f)))) return -1;
         // Only this cast's copy changes. Defender buffs resolve before the proc gate.
         data.specialLine="no_proc";
+        cannonPlayback(data);
         faceTo(a,enemy);
         put(a,"global",now+1);
         put(a,"timer"+(burn?4:ability),now+COOLDOWNS[ability]);
@@ -1288,7 +1329,7 @@ public final class qa_commando extends base_script {
         }
         boolean queued=false;
         try {
-            if (!enabled() || !safe(a) || !Skynet.member(a) || getLevel(a)!=90 || num(a,"expiry")<=getCalendarTime()
+            if (!WORLD.equals(getCurrentSceneName()) || !enabled() || !safe(a) || !Skynet.member(a) || getLevel(a)!=90 || num(a,"expiry")<=getCalendarTime()
                 || num(a,"off")!=0 || !fit(a,num(a,"element"))) return SCRIPT_CONTINUE;
             boolean paused=num(a,"paused")!=0;
             if (!paused && survival(a)) {

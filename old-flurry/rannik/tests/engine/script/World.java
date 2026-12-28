@@ -5,6 +5,7 @@ import java.util.*;
 
 /** Single-threaded fake engine. Movement uses straight paths unless the test pins an entity. */
 public final class World {
+    public static final String SWOOP="object/mobile/vehicle/speederbike_swoop.iff";
     public static int bonusLimit;
     public static String refuseSlot;
     public static boolean refuseSet;
@@ -23,7 +24,7 @@ public final class World {
     public static float height;
     public static double now;
     // Queue acceptance, delivery and the roster transition are independent.
-    public static boolean rejectInvite,rejectJoin,rejectLeave,rejectMount;
+    public static boolean rejectInvite,rejectJoin,rejectLeave,rejectMount,rejectBike;
     public static boolean dropInvite,dropJoin,dropLeave,dropCallbacks;
     public static int invites,joins,leaves,mounts,dismounts,partyLimit;
     public static float inviteDelay,joinDelay,leaveDelay;
@@ -42,6 +43,13 @@ public final class World {
         private obj_id invitedGroup;
         private boolean formedForSolo;
         public boolean riderSlots;
+        // The engine tracks provenance independently of script variables supplied by the NPC.
+        boolean privateBike;
+        public boolean mountable,initialized;
+        public float waterModPercent,hibernationDelay;
+        public obj_id followTarget;
+        float followNear,followFar;
+        boolean closing;
         public int passengerSeats=1;
         public boolean room,disabled,combat,restricted,jetpack;
         public int faction;
@@ -96,7 +104,7 @@ public final class World {
         config.put("GameServer.maxObjectSkillModBonus","100");
         config.put("GameServer.maxSocketSkillModBonus","35");
         scene="tatooine"; height=5; now=1000; nextId=100_000; nextPage=1; sequence=0; removedBags=0;
-        rejectInvite=rejectJoin=rejectLeave=rejectMount=false;
+        rejectInvite=rejectJoin=rejectLeave=rejectMount=rejectBike=false;
         dropInvite=dropJoin=dropLeave=dropCallbacks=false;
         invites=joins=leaves=mounts=dismounts=0;
         partyLimit=8; inviteDelay=leaveDelay=0.2f; joinDelay=2f;
@@ -123,13 +131,28 @@ public final class World {
         e.mob=!template.startsWith("object/") || template.startsWith("object/creature/") || template.startsWith("object/mobile/");
         // A player-style arrangement is a precondition of the crew template only.
         e.riderSlots=template.equals("object/creature/npc/base/of_rannik.iff");
-        if (template.startsWith("object/mobile/") || template.equals("object/creature/npc/base/human_base_male.iff")
+        if (SWOOP.equals(template)) {
+            e.passengerSeats=0;
+            e.scripts.add("systems.vehicle_system.vehicle_base");
+            e.scripts.add("systems.vehicle_system.vehicle_ping");
+            e.scripts.add("systems.combat.credit_for_kills");
+        } else if (template.startsWith("object/mobile/") || template.equals("object/creature/npc/base/human_base_male.iff")
             || template.equals("object/creature/npc/base/of_rannik.iff")) {
             e.scripts.add("systems.combat.credit_for_kills");
             base_class.createObject("object/tangible/inventory/creature_inventory.iff",e.id,"inventory");
             base_class.createObject("object/tangible/mission_bag/mission_bag.iff",e.id,"mission_bag");
         }
         return e.id;
+    }
+    static obj_id create(String template,location pos) {
+        obj_id id=spawn(template,pos);
+        get(id).privateBike=SWOOP.equals(template);
+        return id;
+    }
+    public static boolean privateBike(obj_id id) {
+        Entity e=get(id);
+        return e!=null && e.privateBike && SWOOP.equals(e.template) && !e.player && !e.persisted
+            && e.authoritative && e.master==null && e.group==null && (e.control==null || e.control==id);
     }
     public static obj_id group(obj_id leader,obj_id...members) {
         obj_id id=spawn("object/group.iff",0,0);
@@ -236,9 +259,12 @@ public final class World {
     }
     static void unseat(Entity passenger) {
         Entity ride=get(passenger.mount);
-        if (ride!=null) passenger.pos=new location(ride.pos);
+        if (ride!=null) {
+            passenger.pos=new location(ride.pos);
+            if (ride.driver==passenger.id) ride.driver=null;
+        }
         passenger.mount=passenger.container=null;
-        passenger.slot=""; passenger.destination=null;
+        passenger.slot=""; passenger.destination=null; passenger.followTarget=null;
     }
     // Environment event. Production scripts are never allowed to drive this through dismountCreature.
     public static void driverExit(obj_id mount) {
@@ -301,10 +327,30 @@ public final class World {
         event.time=now+Math.max(0,delay); event.order=sequence++;
         return events.add(event);
     }
+    // Continuous follow is an approximation. Dev moved the pair together only with both awake.
+    private static void drive(Entity actor,double seconds) {
+        Entity bike=get(actor.mount),anchor=get(actor.followTarget);
+        if (!privateBike(actor.mount) || bike.driver!=actor.id || actor.container!=actor.mount
+            || anchor==null || !anchor.inWorld || !anchor.alive || !actor.inWorld || !bike.inWorld
+            || actor.stuck || bike.stuck || !actor.alive || !bike.alive || bike.disabled
+            || actor.hibernationDelay<=0 || bike.hibernationDelay<=0 || seconds<=0) return;
+        float distance=base_class.getDistance(actor.pos,anchor.pos);
+        if (distance<=actor.followNear) {actor.closing=false; return;}
+        if (distance>actor.followFar) actor.closing=true;
+        if (!actor.closing) return;
+        double step=Math.min(distance-actor.followNear,seconds*bike.runSpeed);
+        if (step<=0) return;
+        actor.pos.x+=(anchor.pos.x-actor.pos.x)*step/distance;
+        actor.pos.y+=(anchor.pos.y-actor.pos.y)*step/distance;
+        actor.pos.z+=(anchor.pos.z-actor.pos.z)*step/distance;
+        bike.pos=new location(actor.pos);
+        if (step>=distance-actor.followNear) actor.closing=false;
+    }
     private static void travel(double time) {
         for (Entity e:entities.values()) {
             location from=e.pos,to=e.destination;
-            if (to==null || e.stuck || !e.alive || !e.inWorld || e.mount!=null) continue;
+            // Neither pathTo(rider) nor pathTo(occupied Swoop) moves the pair.
+            if (to==null || e.stuck || !e.alive || !e.inWorld || e.mount!=null || (e.privateBike && e.driver!=null)) continue;
             float distance=base_class.getDistance(from,to);
             if (distance<0) continue;
             double step=(time-now)*(e.running ? e.runSpeed : e.walkSpeed);
@@ -315,8 +361,11 @@ public final class World {
                 from.z+=(to.z-from.z)*step/distance;
             }
         }
-        for (Entity e:entities.values()) if (!e.player && e.mount!=null && get(e.mount)!=null)
-            e.pos=new location(get(e.mount).pos);
+        for (Entity e:entities.values()) if (!e.player && e.mount!=null && get(e.mount)!=null) {
+            // Calling setLocation on an occupied private bike moves only the bike on Dev.
+            if (!get(e.mount).privateBike) e.pos=new location(get(e.mount).pos);
+            else if (e.followTarget!=null) drive(e,time-now);
+        }
         now=time;
     }
     public static void advance(float seconds) {

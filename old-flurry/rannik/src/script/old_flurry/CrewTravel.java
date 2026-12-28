@@ -5,6 +5,7 @@ import script.location;
 import script.library.factions;
 import script.library.utils;
 import script.library.vehicle;
+import script.library.callable;
 import script.library.xp;
 import script.library.pet_lib;
 import script.library.beast_lib;
@@ -22,6 +23,8 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     private static final int READY=0, INVITING=1, JOINING=2, FOLLOWING=3, RELEASING=4;
     private static final int TIMEOUT=12;
     private static final String BLOCK="old_flurry.crew.boarding";
+    private static final String SWOOP="object/mobile/vehicle/speederbike_swoop.iff";
+    private static final float BIKE_SPEED=21.9f;
 
     public static boolean actor(obj_id a) throws InterruptedException {
         return valid(a) && !isPlayer(a) && TEMPLATE.equals(getTemplateName(a)) && num(a,"crew")==1;
@@ -29,9 +32,12 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     public static boolean expectGroup(obj_id a) throws InterruptedException {
         return actor(a) && num(a,"phase")>=JOINING;
     }
-    // The range is the rendezvous point. A verified group can travel outdoors across Tatooine.
+    // Only Tatooine has a standing range. Mustafar dispatches directly to a valid group.
     private static boolean atSite(obj_id o) throws InterruptedException {
-        return outside(o) && dist(o,3876,-4749)<=80;
+        return !onMustafar() && outside(o) && dist(o,3876,-4749)<=80;
+    }
+    public static location rendezvous(obj_id leader) throws InterruptedException {
+        return onMustafar() && roster(null,leader,false,true)!=null?beside(positionOf(leader),3f):null;
     }
     private static obj_id positionOf(obj_id who) throws InterruptedException {
         obj_id v=getMountId(who);
@@ -113,16 +119,16 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             || isIdValid(target) || !valid(self) || !isPlayer(self)
             || isIdValid(getPlayerIdFromFirstName("rannik"))) return SCRIPT_CONTINUE;
         obj_id a=crewForCommand();
-        if (!isIdValid(a) && roster(null,self,false,true)!=null) a=callCrew();
+        if (!isIdValid(a) && roster(null,self,false,true)!=null) a=callCrew(self);
         if (!isIdValid(a)) return SCRIPT_CONTINUE;
         if (num(a,"phase")!=READY || isIdValid(getGroupObject(a)) || isIdValid(getMountId(a))
-            || !atSite(a) || getState(a,STATE_COMBAT)!=0 || factions.isDeclared(a) || getHealth(a)<=1) {
+            || !(onMustafar()?outside(a):atSite(a)) || getState(a,STATE_COMBAT)!=0 || factions.isDeclared(a) || getHealth(a)<=1) {
             sendSystemMessage(self,"Rannik is busy. He can only join one group at a time.",null);
             return SCRIPT_OVERRIDE;
         }
         obj_id[] members=roster(a,self,false,true);
         if (members==null) {
-            sendSystemMessage(self,"Invite as leader with everyone outdoors on Tatooine, out of combat and PvP.",null);
+            sendSystemMessage(self,"Invite as leader with everyone outdoors on the same planet, out of combat and PvP.",null);
             return SCRIPT_OVERRIDE;
         }
         reserve(a,self,members);
@@ -140,7 +146,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         DISMISS_ORDER=5, LEGACY=6, HEROICS=7, HELLO=8, RECALL=9, RESUME=10, ATTACK=11;
     public int cmdAiInvite(obj_id self,obj_id target,String params,float time) throws InterruptedException {
         if (cmdRannikInvite(self,null,"rannik",time)==SCRIPT_CONTINUE && isPlayer(self))
-            sendSystemMessage(self,"Rannik is unavailable. Try outdoors on Tatooine.",null);
+            sendSystemMessage(self,"Rannik is unavailable. Try clear ground outdoors on Tatooine or Mustafar.",null);
         return SCRIPT_OVERRIDE;
     }
     public int cmdAiFollow(obj_id p,obj_id t,String args,float time) throws InterruptedException {
@@ -334,7 +340,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 break;
             case STATUS_ORDER:
                 int seat=passengerSeat(a,getMountId(a));
-                line=(seat>0?"Passenger seat "+seat+". Weapons safe.":
+                line=(driving(a,ref(a,"bike"))?"Following on my Swoop. Weapons safe.":seat>0?"Passenger seat "+seat+". Weapons safe.":
                     (isIdValid(ref(a,"assigned"))?"Assigned to a teammate. ":num(a,"guard")==1?"Close guard. ":"Following. ")
                     +assistStatus(a)+" Attacks: "+num(a,"shots")+"."+fireReport(a))
                     +" HP "+getHealth(a)+"/"+getMaxHealth(a)+", action "+getAction(a)+"/"+getMaxAction(a)
@@ -403,7 +409,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             case INVITING: return "Crew invitation requested.";
             case JOINING: return "Crew waiting for confirmed membership.";
             default: int seat=passengerSeat(a,getMountId(a));
-                return "Crew | "+(seat>0?"Passenger seat "+seat:
+                return "Crew | "+(driving(a,ref(a,"bike"))?"Driving Swoop":seat>0?"Passenger seat "+seat:
                 num(a,"pathRetry")>getCalendarTime()?"Path blocked | retrying on foot":
                 utils.hasScriptVar(a,BLOCK)?"On foot | "+utils.getStringScriptVar(a,BLOCK):"Following on foot")
                 +" | Humans "+num(a,"pcCount")+" | "+assistStatus(a)+" | Attacks "+num(a,"shots")+" | Errors "+num(a,"shotErrors");
@@ -412,7 +418,8 @@ public final class CrewTravel extends script.systems.combat.combat_base {
     public static boolean step(obj_id a) throws InterruptedException {
         obj_id g=getGroupObject(a),leader=ref(a,"leader");
         int phase=num(a,"phase"), now=getCalendarTime();
-        if (factions.isDeclared(a) || !(phase>=FOLLOWING ? outside(positionOf(a)) : atSite(positionOf(a)))) return false;
+        boolean localDispatch=onMustafar() && num(a,"named")==1 && (phase==INVITING || phase==JOINING);
+        if (factions.isDeclared(a) || !(phase>=FOLLOWING || localDispatch ? outside(positionOf(a)) : atSite(positionOf(a)))) return false;
         // A nearby impact can put an idle actor in combat before anyone has invited him.
         // Stay available but do not start a join, attack, board, or disturb a human's actions.
         if (phase==READY) return !isIdValid(g) && !isIdValid(getMountId(a));
@@ -493,7 +500,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                 }
             }
             put(a,"greetAt",now+2);
-            sendSystemMessage(leader,"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Keep the group outdoors on Tatooine.",null);
+            sendSystemMessage(leader,"Rannik joined. Park a multi-seat vehicle within 5 m and wait for his seat message. Dismiss before changing planets.",null);
         }
         if (num(a,"greetAt")>0 && now>=num(a,"greetAt")) {
             put(a,"greetAt",0);
@@ -509,6 +516,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         return 0;
     }
     private static void clearWait(obj_id a) throws InterruptedException {
+        link(a,"bikeWait",null);
         if (utils.hasScriptVar(a,BLOCK)) utils.removeScriptVar(a,BLOCK);
         if (num(a,"nextBoard")!=0) put(a,"nextBoard",0);
     }
@@ -518,13 +526,134 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             utils.setScriptVar(a,BLOCK,issue);
             put(a,"blockedSince",now);
             put(a,"reported",0);
-        } else if (num(a,"reported")==0 && now>=num(a,"blockedSince")+3 && now>=num(a,"noticeAfter")) {
+        } else if (num(a,"reported")==0 && now>=num(a,"blockedSince")+(isIdValid(ref(a,"bikeWait"))?5:3) && now>=num(a,"noticeAfter")) {
             sendSystemMessage(leader,"Rannik is still on foot ("+issue+").",null);
             put(a,"reported",1);
             put(a,"noticeAfter",now+15);
         }
     }
+    // A script reference alone never grants control over a vehicle. Only our
+    // freshly created one-seat, self-controlled mount can enter the driver path.
+    private static boolean privateBike(obj_id v) throws InterruptedException {
+        if (!valid(v) || isPlayer(v) || isObjectPersisted(v) || !SWOOP.equals(getTemplateName(v)) ||
+            !vehicle.isVehicle(v) || isIdValid(getMaster(v)) || isIdValid(getGroupObject(v))) return false;
+        obj_id owner=getOwner(v);
+        return !isIdValid(owner) || owner.equals(v);
+    }
+    private static boolean ours(obj_id a,obj_id v) throws InterruptedException {
+        return privateBike(v) && actor(a) && v.equals(ref(a,"bike")) && a.equals(ref(v,"pilot"))
+            && num(v,"escortBike")==1 && v.equals(callable.getCallableCD(v));
+    }
+    private static boolean driving(obj_id a,obj_id v) throws InterruptedException {
+        return ours(a,v) && v.equals(getMountId(a)) && v.equals(getContainedBy(a)) &&
+            a.equals(getRiderId(v)) && a.equals(getObjectInSlot(v,"rider")) && !doesMountHaveRoom(v);
+    }
+    private static boolean emptyBike(obj_id v) throws InterruptedException {
+        if (isIdValid(getRiderId(v)) || isIdValid(getObjectInSlot(v,"rider"))) return false;
+        for (int i=1;i<=7;i++) if (isIdValid(getObjectInSlot(v,"rider"+i))) return false;
+        return true;
+    }
+    // Only an orphaned, empty, tagged Swoop can expire independently of its driver.
+    public static void bikeLease(obj_id v) throws InterruptedException {
+        if (!privateBike(v) || num(v,"escortBike")!=1 || !v.equals(callable.getCallableCD(v))) return;
+        obj_id a=ref(v,"pilot");
+        if ((!isIdValid(a) || !exists(a)) && emptyBike(v) && destroyObject(v)) return;
+        messageTo(v,"ofBikeLease",new script.dictionary(),10f,false);
+    }
+    private static boolean storeBike(obj_id a,obj_id v) throws InterruptedException {
+        if (!ours(a,v)) return false;
+        if (isIdValid(getMountId(a))) {
+            if (!driving(a,v)) return false;
+            stop(a);
+            dismountCreature(a);
+        }
+        if (isIdValid(getMountId(a)) || v.equals(getContainedBy(a)) || !emptyBike(v)) return false;
+        if (!destroyObject(v)) return false;
+        link(a,"bike",null);
+        link(a,"convoy",null);
+        setBaseRunSpeed(a,7f);
+        return true;
+    }
+    private static boolean convoy(obj_id a,obj_id g,obj_id first) throws InterruptedException {
+        if (!activeRide(first,first) || vehicle.isJetPackVehicle(first) || !getMountsEnabled()
+            || pet_lib.isInRestrictedScene(a)) return false;
+        obj_id driver=getRiderId(first);
+        return eligible(driver,true) && first.equals(getMountId(driver)) &&
+            driver.equals(getObjectInSlot(first,"rider")) && g.equals(getGroupObject(driver));
+    }
+    private static boolean callBike(obj_id a,obj_id g,obj_id first,String issue,boolean moving) throws InterruptedException {
+        int now=getCalendarTime();
+        // Allow a few ticks to park, fill a seat or board another group member.
+        // Unknown scripts, bad control devices and failed permissions stay closed.
+        if (!("no passenger space".equals(issue) ||
+            ("park within 5 m".equals(issue) && (moving || !doesMountHaveRoom(first)) &&
+                (hasObjVar(first,"vehicularTestBed") || hasScript(first,"ai.pet"))))
+            || num(a,"off")!=0 || isIdValid(getMountId(a)) || isIdValid(ref(a,"bike")) ||
+            !outside(a) || !convoy(a,g,first) || !isInWorldCell(a) || !isInWorldCell(first)) {
+            link(a,"bikeWait",null);
+            return false;
+        }
+        if (!first.equals(ref(a,"bikeWait"))) {
+            link(a,"bikeWait",first);
+            put(a,"bikeAt",now+4);
+            return false;
+        }
+        if (now<num(a,"bikeAt")) return false;
+        put(a,"bikeAt",now+12);
+        location spot=beside(a,1f);
+        if (spot==null) return false;
+        obj_id v=createObject(SWOOP,spot);
+        if (!privateBike(v) || !emptyBike(v)) return false;
+        boolean riding=false;
+        try {
+            for (String s:new String[]{"systems.vehicle_system.vehicle_base","systems.vehicle_system.vehicle_ping",
+                    "systems.combat.credit_for_kills"}) {
+                if (hasScript(v,s)) detachScript(v,s);
+                if (hasScript(v,s)) return false;
+            }
+            setWantSawAttackTriggers(v,false);
+            pvpSetAttackableOverride(v,false);
+            if (!setInvulnerable(v,true) || !isInvulnerable(v) || !setObjVar(v,"denyLoot",1)
+                || !callable.setCallableCD(v,v) || !setObjVar(v,"ai.pet.trainedMount",1)
+                || couldPetBeMadeMountable(v)!=MSC_CREATURE_MOUNTABLE || !makePetMountable(v)) return false;
+            vehicle.initializeVehicle(v);
+            setWaterModPercent(v,1f);
+            setBaseRunSpeed(v,BIKE_SPEED);
+            if (canPutInSlot(a,v,"rider")!=CEC_SUCCESS || !doesMountHaveRoom(v) || !pet_lib.canMount(v,a)) return false;
+            link(a,"bike",v);
+            link(v,"pilot",a);
+            put(v,"escortBike",1);
+            resetMotion(a);
+            queueClear(a);
+            setHibernationDelay(a,30f);
+            setHibernationDelay(v,30f);
+            if (!mountCreature(a,v) || !driving(a,v)) return false;
+            attachScript(v,SCRIPT);
+            if (!hasScript(v,SCRIPT) || !messageTo(v,"ofBikeLease",new script.dictionary(),10f,false)) return false;
+            setBaseRunSpeed(a,BIKE_SPEED);
+            setMovementRun(a);
+            if (!follow(a,first,4f,6f)) return false;
+            link(a,"convoy",first);
+            clearWait(a);
+            clearAssist(a);
+            riding=true;
+            return true;
+        } finally {
+            if (!riding) {
+                if (v.equals(ref(a,"bike"))) storeBike(a,v);
+                else if (privateBike(v) && emptyBike(v)) destroyObject(v);
+            }
+        }
+    }
     private static boolean leaveSeat(obj_id a) throws InterruptedException {
+        obj_id bike=ref(a,"bike");
+        if (isIdValid(bike) && exists(bike)) return storeBike(a,bike);
+        if (isIdValid(ref(a,"convoy"))) {
+            stop(a);
+            setBaseRunSpeed(a,7f);
+            link(a,"convoy",null);
+            link(a,"bike",null);
+        }
         obj_id v=getMountId(a);
         if (isIdValid(v)) {
             // Dismounting the driver can eject everyone. Only touch our numbered seat.
@@ -811,7 +940,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         float gap=getDistance(primary,npc);
         return gap>=0 && gap<=5f && newFight(npc) && (ally.equals(getTarget(npc)) || ally.equals(getHateTarget(npc)));
     }
-    static CrewTravel burnDown(obj_id a,obj_id fighter,obj_id target) throws InterruptedException {
+    public static CrewTravel burnDown(obj_id a,obj_id fighter,obj_id target) throws InterruptedException {
         CrewTravel shot=new CrewTravel();
         shot.gunner=a;
         shot.ally=fighter;
@@ -953,8 +1082,11 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         boolean casualty=down(leader);
         if (!casualty) endCover(a);
         obj_id first=getMountId(leader), current=getMountId(a);
+        boolean moving=false;
         if (isIdValid(first)) {
             location park=getLocation(first);
+            moving=first.equals(ref(a,"parked")) &&
+                dist(first,num(a,"parkX")/10f,num(a,"parkZ")/10f)>1f;
             link(a,"parked",first);
             put(a,"parkX",Math.round(park.x*10));
             put(a,"parkZ",Math.round(park.z*10));
@@ -964,6 +1096,13 @@ public final class CrewTravel extends script.systems.combat.combat_base {
         boolean waiting=getState(a,STATE_COMBAT)!=0;
         for (obj_id member:members) if (getState(member,STATE_COMBAT)!=0) waiting=true;
         put(a,"combatWait",waiting?1:0);
+        if (isIdValid(ref(a,"bike")) || isIdValid(ref(a,"convoy"))) {
+            if (!casualty && driving(a,current) && outside(current) && !isDisabled(current) &&
+                isInvulnerable(current) && isIdValid(first) && first.equals(ref(a,"convoy")) && convoy(a,g,first))
+                return true;
+            if (!leaveSeat(a)) return true;
+            current=null;
+        }
         if (isIdValid(current)) {
             clearAssist(a);
             obj_id driver=ref(a,"driver");
@@ -994,6 +1133,10 @@ public final class CrewTravel extends script.systems.combat.combat_base {
                     clearAssist(a);
                     return true;
                 }
+            }
+            if (callBike(a,g,first,issue,moving)) {
+                speak(a,g,true,"No seat. I'll follow on my Swoop.");
+                return true;
             }
             blocked(a,leader,issue);
         }
@@ -1031,7 +1174,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             float y=getHeightAtLocation(x,z);
             if (!Float.isFinite(y) || Math.abs(y-p.y)>5) continue;
             location dest=new location(x,y,z,p.area);
-            if (isValidLocation(dest) && canSee(leader,dest)) return dest;
+            if (isValidLocation(dest) && (!onMustafar() || !isBelowWater(dest)) && canSee(leader,dest)) return dest;
         }
         return null;
     }
@@ -1046,7 +1189,7 @@ public final class CrewTravel extends script.systems.combat.combat_base {
             float y=getHeightAtLocation(x,z);
             if (Float.isFinite(y)) {
                 location candidate=new location(x,y,z,p.area);
-                if (isValidLocation(candidate) && canSee(leader,candidate)) target=candidate;
+                if (isValidLocation(candidate) && (!onMustafar() || !isBelowWater(candidate)) && canSee(leader,candidate)) target=candidate;
             }
         }
         if (target==null) target=beside(leader,radius);

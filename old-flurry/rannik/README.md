@@ -1,8 +1,8 @@
 # Rannik · Experimental Commando companion
 
-Rannik is an early server-side NPC prototype for the SWG Source scripting API. He has a level 90 Commando loadout, a training range, and a separate trial for accepting one party invitation and riding as a passenger. The behavior is scripted. No model service or account login is involved.
+Rannik is a scripted level 90 Commando companion for the SWG Source server API. The project includes a training range and a separate trial for joining a group, assisting in combat and traveling together. No model service or account login is involved.
 
-**Experimental and disabled by default.** Players confirmed the invitation button, group replies, skiff boarding and creature assistance. The latest trial adds stacking Heat and a two-target Burn Down! to the Lava Cannon rotation. See the [development log](PROGRESS.md) for measured results and remaining gameplay checks.
+**Experimental and disabled by default.** Players confirmed the invitation button, group replies, skiff boarding, creature assistance and Attack kills. The latest trial adds outdoor Mustafar, a personal Swoop and targeted firing animations. See the [development log](PROGRESS.md) for measured results and remaining gameplay checks.
 
 [Progress log](PROGRESS.md) · [Java source](src/script/old_flurry/) · [Native invitation changes](native/rannik-invite.patch) · [Integration guide](INTEGRATION.md)
 
@@ -24,7 +24,13 @@ Rannik opens with Focused Beam and uses Lethal Beam when he has enough action. H
 * **Burn Down!** can hit two enemies during automatic assist. Hit both with your weapon, then keep one selected. The second must be fighting you within five meters of the first, with recent combat credit. The same rule applies to the teammate Rannik is assisting. A nearby bystander alone never triggers this attack.
 * **Status** counts accepted attacks, including misses. It shows the active Heat stack count on the last primary burn target only while Rannik owns that effect. The two burns share a two-second cooldown and the same 15-second effect, capped at ten stacks. At the cap Rannik waits until the last five seconds to refresh. He leaves another Commando's active fire stack alone.
 
-Warp to Me recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on Tatooine and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
+### Travel with Rannik
+
+Keep the group together outdoors on Tatooine or on a staff-enabled Mustafar. Dismiss him before changing planets. On arrival, regroup on clear ground out of combat and press **Invite Rannik**. On Mustafar he spawns beside the leader for the invitation. Wait for his group greeting before heading out.
+
+Park within 5 m to offer a passenger seat. He tries the leader's vehicle first, then nearby group vehicles. If the ride is full or pulls away for about four seconds, he can call a temporary one-seat Swoop and follow at 4–6 m. He holds fire in transit. Dismount on clear ground and check that the Swoop disappears and Rannik resumes the escort on foot. **Status** reports which ride he took.
+
+**Warp to Me** recalls the same NPC beside the leader on clear ground. Everyone must be outdoors on the same supported planet and out of combat. Rannik must be on foot. The leader may be in a parked vehicle. A successful recall starts a 15-second cooldown. The script also recognizes a small set of addressed phrases such as `Rannik status` and `Rannik follow`.
 
 ### Assign Rannik to a groupmate
 
@@ -76,6 +82,6 @@ python -I -B commands/native/test_native.py
 
 The [row merger](commands/rows/), [client resources](commands/assets/) and [native UI diff](commands/native/) are integration sources. The server also needs the invitation and group-chat hooks in [INTEGRATION.md](INTEGRATION.md). The game client, shared tables, operating tools and player records are excluded.
 
-Private vehicle fallback, lava crossings, space travel, full quest progression, heroic access, player-group damage, loot distribution and real medic recovery are outside the verified feature set. Equipment and buff choices also depend on the host's item and combat tables.
+The Swoop has a server movement test. Group travel with a human driver, lava crossings and visible firing effects still need in-game confirmation. Space travel, full quest progression, heroic access, group damage and loot distribution, and medic recovery remain outside the verified feature set. Equipment and buffs depend on the host's item and combat tables.
 
 See [Integration and verification](INTEGRATION.md) for the engine contracts and a reproducible skiff test. This export defaults to disabled.

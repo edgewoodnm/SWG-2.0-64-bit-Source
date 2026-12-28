@@ -44,6 +44,9 @@ public class combat_base extends base_script {
             return true;
         }
         boolean area="co_ae_hw_dot_fire_5".equals(name);
+        String playback="co_hw_dm_1".equals(name)?"fire_1_single_light":"fire_1_single_medium";
+        if (!playback.equals(data.anim_heavyweapon) || !playback.equals(data.animDefault))
+            throw new AssertionError("missing targeted firing animation "+name);
         boolean burn=area || "co_hw_dot_fire_5".equals(name);
         if (actor.player || actor.weapon!=weapon || !params.isEmpty() || tangible ||
             data.commandType!=2 || data.validTarget!=0 || data.hitType!=-1 ||

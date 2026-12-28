@@ -13,6 +13,7 @@ public class base_class {
     public static final int STATE_COMBAT=1, STATE_RIDING_MOUNT=27, STATE_MOUNTED_CREATURE=28;
     public static final int COMMAND_PRIORITY_DEFAULT=3, CEC_SUCCESS=0, CEC_SLOT_OCCUPIED=4,
         CEC_NO_SLOT=5, CEC_INVALID_ARRANGEMENT=6, CEC_NOT_FOUND=10;
+    public static final int MSC_CREATURE_MOUNTABLE=0;
     public static int getState(obj_id id,int state) {
         if (state==STATE_STUNNED) return get(id).stunned?1:0;
         if (state==STATE_FROZEN) return get(id).frozen?1:0;
@@ -43,8 +44,29 @@ public class base_class {
     public static obj_id getMountId(obj_id id) {return get(id).mount;}
     public static obj_id getOwner(obj_id id) {return get(id).master;}
     public static boolean isDisabled(obj_id id) {return get(id).disabled;}
+    public static void setAttributeAttained(obj_id id,int attribute) {
+        if (!World.privateBike(id) || attribute!=14) throw new AssertionError("expected private vehicle attribute");
+        get(id).objVars.put("attrib.vehicle",1);
+    }
+    public static boolean setWaterModPercent(obj_id id,float value) {
+        if (!World.privateBike(id) || !Float.isFinite(value)) throw new AssertionError("unexpected water modifier");
+        get(id).waterModPercent=value;
+        return true;
+    }
+    public static float getWaterModPercent(obj_id id) {return get(id).waterModPercent;}
+    public static int couldPetBeMadeMountable(obj_id id) {
+        return World.privateBike(id) && isInWorldCell(id) ? MSC_CREATURE_MOUNTABLE : 1;
+    }
+    public static boolean makePetMountable(obj_id id) {
+        if (couldPetBeMadeMountable(id)!=MSC_CREATURE_MOUNTABLE || get(id).control!=id || get(id).mountable)
+            throw new AssertionError("mount conversion requires a fresh self-controlled Swoop");
+        if (World.rejectBike) return false;
+        get(id).mountable=get(id).room=true;
+        return true;
+    }
     public static boolean doesMountHaveRoom(obj_id id) {
         if (!exists(id) || !get(id).room) return false;
+        if (World.privateBike(id)) return get(id).mountable && get(id).driver==null;
         for (int i=1;i<=Math.min(7,get(id).passengerSeats);i++)
             if (!isIdValid(getObjectInSlot(id,"rider"+i))) return true;
         return false;
@@ -52,17 +74,33 @@ public class base_class {
     public static int canPutInSlot(obj_id rider,obj_id mount,String slot) {
         if (!exists(rider) || !exists(mount)) return CEC_NOT_FOUND;
         if (!get(rider).riderSlots) return CEC_INVALID_ARRANGEMENT;
+        if ("rider".equals(slot) && World.privateBike(mount))
+            return doesMountHaveRoom(mount)?CEC_SUCCESS:CEC_SLOT_OCCUPIED;
         if (!slot.matches("rider[1-7]") || slot.charAt(5)-'0'>get(mount).passengerSeats)
             return CEC_NO_SLOT;
         return get(mount).room && !isIdValid(getObjectInSlot(mount,slot))?CEC_SUCCESS:CEC_SLOT_OCCUPIED;
     }
     public static boolean mountCreature(obj_id rider,obj_id mount) {
         World.mounts++;
-        if (isPlayer(rider) || !isPlayer(getRiderId(mount)))
+        boolean driving=World.privateBike(mount);
+        if (isPlayer(rider) || (!driving && !isPlayer(getRiderId(mount))))
             throw new AssertionError("expected bot passenger and human driver");
         if (World.rejectMount || !rider.isAuthoritative() || !mount.isAuthoritative()
             || !isInWorldCell(rider) || !isInWorldCell(mount) || getMountId(rider)!=null
             || isDisabled(mount) || !doesMountHaveRoom(mount)) return false;
+        if (driving) {
+            World.Entity actor=get(rider),bike=get(mount);
+            if (!"object/creature/npc/base/of_rannik.iff".equals(actor.template) || actor.persisted ||
+                actor.container!=null || bike.control!=mount || bike.passengerSeats!=0 ||
+                !hasObjVar(mount,"ai.pet.trainedMount") || canPutInSlot(rider,mount,"rider")!=CEC_SUCCESS)
+                throw new AssertionError("unsafe private driver");
+            actor.mount=actor.container=mount;
+            actor.slot="rider";
+            actor.destination=null;
+            bike.driver=rider;
+            bike.pos=getLocation(rider);
+            return true;
+        }
         for (int i=1;i<=7;i++) {
             String slot="rider"+i;
             if (canPutInSlot(rider,mount,slot)!=CEC_SUCCESS) continue;
@@ -74,6 +112,15 @@ public class base_class {
     }
     public static void dismountCreature(obj_id rider) {
         World.dismounts++;
+        obj_id v=getMountId(rider);
+        if (World.privateBike(v) && get(v).driver==rider && !isPlayer(rider)
+            && get(rider).container==v && "rider".equals(get(rider).slot)) {
+            if (get(v).control!=v || World.entities.values().stream().anyMatch(e ->
+                e.id!=rider && (e.mount==v || (e.container==v && e.slot.startsWith("rider")))))
+                throw new AssertionError("cannot eject other riders");
+            World.unseat(get(rider));
+            return;
+        }
         if (isPlayer(rider) || !get(rider).slot.matches("rider[1-7]"))
             throw new AssertionError("dismount restricted to bot passengers");
         World.unseat(get(rider));
@@ -88,7 +135,12 @@ public class base_class {
     }
     public static boolean hasSkill(obj_id p,String skill) {return get(p).skills.contains(skill);}
     public static boolean setPosture(obj_id a,int posture) {get(a).posture=posture;return true;}
-    public static boolean setLocation(obj_id a,location l) {get(a).pos=new location(l);return true;}
+    public static boolean setLocation(obj_id a,location l) {
+        // Relocating a seated driver returned success but left the pair in place on Dev.
+        if (World.privateBike(get(a).mount)) return true;
+        get(a).pos=new location(l);
+        return true;
+    }
     public static int getHealth(obj_id a){return get(a).health;}
     public static int getMaxHealth(obj_id a){return get(a).maxHealth;}
     public static int getAction(obj_id a){return get(a).action;}
@@ -122,6 +174,7 @@ public class base_class {
         throw new AssertionError("No game data in portable tests");
     }
     public static boolean isValidLocation(location p) { return !World.noLanding && Float.isFinite(p.y); }
+    public static boolean isBelowWater(location p) { return "true".equals(World.config.get("wet")); }
     public static obj_id getPlayerIdFromFirstName(String name) { return World.nameMatch; }
     public static int rand(int low,int high) {
         if (low!=1 || high!=100 || World.rolls.isEmpty())
@@ -204,7 +257,7 @@ public class base_class {
     public static obj_id[] getNPCsInRange(obj_id id,float range) { return getNPCsInRange(getLocation(id),range); }
     public static obj_id[] getPlayerCreaturesInRange(obj_id id,float range) { return getPlayerCreaturesInRange(getLocation(id),range); }
 
-    public static obj_id createObject(String template,location pos) { return World.spawn(template,pos); }
+    public static obj_id createObject(String template,location pos) { return World.create(template,pos); }
     public static obj_id createObject(String template,obj_id owner,String slot) {
         if (!exists(owner)) return null;
         obj_id id=World.spawn(template,get(owner).pos);
@@ -229,7 +282,11 @@ public class base_class {
         if (exists(id) && "object/creature/npc/base/of_rannik.iff".equals(get(id).template)
             && (isIdValid(get(id).group) || isIdValid(get(id).mount)))
             throw new AssertionError("cannot destroy a crew actor before leaving vehicle and group");
-        if (exists(id) && get(id).driver!=null) World.driverExit(id);
+        if (exists(id) && (get(id).template.startsWith("object/mobile/vehicle/") || get(id).privateBike)) {
+            if (!World.privateBike(id) || get(id).driver!=null || get(id).container!=null ||
+                World.entities.values().stream().anyMatch(e->e.mount==id || e.container==id))
+                throw new AssertionError("cannot destroy an occupied, foreign or player vehicle");
+        }
         if (exists(id) && ("inventory".equals(get(id).slot) || "mission_bag".equals(get(id).slot))) World.removedBags++;
         if (World.entities.remove(id)==null) return false;
         for (World.Entity e:new java.util.ArrayList<>(World.entities.values()))
@@ -289,10 +346,35 @@ public class base_class {
     public static boolean hasObjVar(obj_id id,String key) { return exists(id) && get(id).objVars.containsKey(key); }
     public static int getIntObjVar(obj_id id,String key) { return (int)get(id).objVars.getOrDefault(key,0); }
     public static boolean setName(obj_id id,String name) { get(id).name=name; return true; }
-    public static void stop(obj_id id) { get(id).destination=null; }
+    public static boolean setHibernationDelay(obj_id id,float delay) {
+        if ((!World.privateBike(id) && !"object/creature/npc/base/of_rannik.iff".equals(get(id).template))
+            || isPlayer(id) || !Float.isFinite(delay) || delay<0)
+            throw new AssertionError("unexpected hibernation change");
+        get(id).hibernationDelay=delay;
+        return true;
+    }
+    public static boolean follow(obj_id id,obj_id target,float near,float far) {
+        World.Entity actor=get(id);
+        if (isPlayer(id) || !World.privateBike(actor.mount) || get(actor.mount).driver!=id ||
+            !Float.isFinite(near) || !Float.isFinite(far) || near<0 || near>far)
+            throw new AssertionError("expected a private driver and valid following distances");
+        if (!isInWorld(target) || id==target || actor.mount==target || getDistance(id,target)<0) return false;
+        if (actor.followTarget!=target) actor.closing=false;
+        actor.followTarget=target;
+        actor.followNear=near; actor.followFar=far; actor.destination=null;
+        return true;
+    }
+    public static void stop(obj_id id) {
+        get(id).destination=null;
+        get(id).followTarget=null;
+        get(id).closing=false;
+    }
     public static void setMovementWalk(obj_id id) { get(id).running=false; }
     public static void setMovementRun(obj_id id) { get(id).running=true; }
-    public static void pathTo(obj_id id,location pos) { get(id).destination=new location(pos); }
+    public static void pathTo(obj_id id,location pos) {
+        stop(id);
+        get(id).destination=new location(pos);
+    }
     public static boolean faceTo(obj_id id,obj_id target) { get(id).facing=target; return true; }
     public static boolean canSee(obj_id id,obj_id target) { return exists(target) && get(target).visible && canSee(id,get(target).pos); }
     public static boolean canSee(obj_id id,location pos) { return exists(id) && get(id).visible && getDistance(id,pos)>=0; }

@@ -4,6 +4,18 @@ Rannik is an experimental server-side Commando. Follow [changes to this folder](
 
 ## December 27, 2026
 
+### Outdoor Mustafar, Swoop escort and Lava Cannon playback · experimental
+
+**In game.** The player confirmed kills with Attack and reported that friendly fire appeared to stop. Some shots had no visible animation. The crew now selects a targeted firing action for the equipped weapon on a private copy of the combat data. The underlying command rows stay unchanged.
+
+**Server measurements.** A level 90 test shooter faced a level 90 target with 50,000 HP. The engine resolved all five attack records through both the heavy-weapon and default playback paths. Eight shots were accepted. One early repeat cost zero action. Three caster-owned Heat stacks remained after the last shot. With no further shots, HP fell from 38,795 at 12 seconds to 37,745 at 16 seconds. Both temporary NPCs and the weapon were removed. This test measured the single-target rotation. The two-target burn still needs a group test.
+
+In a separate driver test, a temporary NPC mounted a single-seat Swoop. Keeping both AI objects awake allowed the native follow command to move the pair together to about 3.3 m from a moving test NPC. The crew uses a 4–6 m follow band. The bike is invulnerable and has no player control device. Rannik remains vulnerable to NPC damage. The crew prefers a passenger seat whenever boarding is possible.
+
+**Regression coverage.** A server probe exposed a Java access error when scripts loaded separately. Five cross-script methods now have public visibility. The corrected build passed 95 linkage checks across separate class loaders, 6,515 local behavior assertions, 5,536 portable assertions and 16 command tests.
+
+**Still to verify with players.** Check visible firing and impact effects, invitation on open Mustafar terrain, long turns behind a moving player, dismount, cleanup and the transition back to combat. Lava crossings and instance travel remain unverified. Dismiss before leaving a planet and invite again outdoors after arrival.
+
 ### Lava Cannon and stacking Heat · experimental
 
 The crew trial now uses the game's **It Burns!** and **Burn Down!** attacks between beam shots. The two abilities share one recovery timer. Rannik reads the target's active effect to report his own Heat stacks. A direct Attack order locks to one target. During automatic assist, Burn Down! can reach one additional enemy already engaged by the same teammate. The [integration guide](INTEGRATION.md) covers the engine hooks and restrictions.

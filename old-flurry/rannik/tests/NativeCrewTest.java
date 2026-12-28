@@ -229,9 +229,11 @@ final class NativeCrewTest {
         get(lead).inWorld=false;
         get(lead).container=skiff;
         get(skiff).room=false;
+        rejectBike=true; // Even when the backup cannot deploy, do not spam the driver.
         advance(20);
         check(api.inspect("status").contains("no passenger space") && get(lead).messages.stream()
             .filter(m->m.contains("still on foot")).count()==1,"stable refusal reported once");
+        rejectBike=false;
         get(skiff).room=true;
         advance(1);
         passenger(skiff,lead);
@@ -1406,8 +1408,171 @@ final class NativeCrewTest {
         api.inspect("off"); cleaned();
         System.out.println("PASS crew combat recovery | toolbar, player filter, PvE, heal priority, action management and seats");
     }
+    private static long bikes() {
+        return entities.values().stream().filter(e->SWOOP.equals(e.template)).count();
+    }
+    private static void privateRide() throws Exception {
+        CrewTravel hook=new CrewTravel();
+        joined(true);
+        obj_id unrelated=spawn(SWOOP,X+2,Z);
+        get(unrelated).master=peer;
+        obj_id first=vehicle(lead,X,Z);
+        get(first).room=false;
+        advance(3);
+        check(bikes()==1 && mounts==0,"wait for a group seat");
+        advance(4);
+        obj_id bike=ref("bike");
+        check(bike!=null && bike!=unrelated && bikes()==2 && get(bike).driver==a && get(a).mount==bike
+           && get(bike).control==bike && get(bike).invulnerable && !get(a).invulnerable
+           && !get(bike).persisted && !base_class.doesMountHaveRoom(bike)
+           && get(bike).waterModPercent==1f && get(bike).initialized,"single-seat private Swoop, protected bike only");
+        check(api.inspect("status").contains("Driving Swoop") && get(first).driver==lead &&
+           get(lead).mount==first && !get(first).invulnerable && !get(first).room,"preserve driver");
+        check(api.OnAboutToReceiveItem(bike,lead,lead,peer)==base_class.SCRIPT_OVERRIDE,"no bike storage");
+        hook.cmdAiAttack(lead,peer,"",0);
+        move(first,X+62,Z);
+        advance(5);
+        float gap=base_class.getDistance(bike,first);
+        check(gap>=3.9 && gap<=6.1 && get(a).mount==bike && attacks.isEmpty() && mounts==1,"follow without firing or remounting");
+        move(first,X+60,Z+33);
+        advance(3);
+        check(base_class.getDistance(bike,first)<=6.1 && get(bike).driver==a,"follow changed direction");
+        move(lead,X+60,Z+33);
+        driverExit(first);
+        advance(3);
+        check(get(a).mount==null && get(bike)==null && get(a).runSpeed==7f && get(a).group==party &&
+            get(unrelated).master==peer && get(first)!=null && bikes()==1,"stow only private mount on leader exit");
+        obj_id next=vehicle(lead,get(a).pos.x,get(a).pos.z);
+        advance(2);
+        passenger(next,lead);
+        api.inspect("off");
+        cleaned();
+        humansIntact();
+
+        joined(true);
+        first=vehicle(lead,X,Z);
+        get(first).room=false;
+        rejectBike=true;
+        advance(10);
+        check(bikes()==0 && get(a).mount==null && mounts==0 && get(first).driver==lead,"no leak on setup failure");
+        rejectBike=false;
+        rejectMount=true;
+        advance(10);
+        check(bikes()==0 && get(a).mount==null && mounts==1 && get(a).group==party,"no leak or repeated racing on driver failure");
+        rejectMount=false;
+        advance(14);
+        check(bikes()==1 && get(a).mount==ref("bike"),"retry after bounded delay");
+        hook.cmdAiDismiss(lead,null,"",0);
+        advance(6);
+        check(api.inspect("status").contains("Crew ready"),"returns to range on foot");
+        humansIntact();
+        check(bikes()==0 && get(first).driver==lead,"dismiss leaves player vehicle intact");
+        api.inspect("off");
+        cleaned();
+
+        joined(true);
+        first=vehicle(lead,X,Z);
+        get(first).room=false;
+        get(peer).combat=true;
+        advance(9);
+        check(bikes()==0 && mounts==0,"combat prevents summon");
+        get(peer).combat=false;
+        get(a).restricted=true;
+        advance(9);
+        check(bikes()==0 && mounts==0,"restricted scene prevents summon");
+        get(a).restricted=false;
+        advance(7);
+        check(bikes()==1 && get(a).mount!=null,"driver active");
+        get(lead).connected=false;
+        cleaned();
+        check(bikes()==0 && get(first).driver==lead,"logout releases the private ride only");
+        joined(false);
+        first=vehicle(lead,X+15,Z);
+        for (int i=0;i<8;i++) {
+            move(first,X+15+i*14,Z);
+            advance(1);
+        }
+        check(bikes()==1 && get(a).mount==ref("bike") && mounts==1,"moving vehicle with an unreachable free seat");
+        advance(10);
+        check(base_class.getDistance(get(a).mount,first)<=6.1,"sustained pursuit");
+        api.inspect("off");
+        cleaned();
+        check(bikes()==0 && get(first).driver==lead,"staff stop removes only the private Swoop");
+        System.out.println("PASS Swoop fallback, follow, driver safety, cleanup, failures, retry and passenger priority");
+    }
+    private static void mustafar() throws Exception {
+        reset();
+        scene="mustafar";
+        CrewTravel hook=new CrewTravel();
+        lead=player(51,-920,2260);
+        peer=player(52,-921,2260);
+        party=group(lead,peer);
+        check(api.inspect("status").equals("Offline"),"field readback");
+        hook.cmdAiInvite(lead,null,"",0);
+        check(qa_commando.crewForCommand()==null && invites==0,"unarmed field");
+        config.remove("GameServer.enableRannikTrial");
+        check(!api.inspect("standby").equals("Crew on call"),"disabled field");
+        hook.cmdAiInvite(lead,null,"",0);
+        check(qa_commando.crewForCommand()==null && invites==0,"no field dispatch without opt-in");
+        config.put("GameServer.enableRannikTrial","true");
+        check(api.inspect("standby").equals("Crew on call"),"operator arms field");
+        for (String op:new String[]{"crew","legacy-heavy","heavy","grenade"})
+            check(api.inspect(op).startsWith("Wrong"),"no remote range "+op);
+        hook.cmdAiInvite(peer,null,"",0);
+        check(api.inspect("status").equals("Offline"),"no peer dispatch");
+        get(peer).pos.area="tatooine";
+        hook.cmdAiInvite(lead,null,"",0);
+        check(api.inspect("status").equals("Offline"),"reject split group");
+        get(peer).pos.area=scene;
+        config.put("wet","true");
+        hook.cmdAiInvite(lead,null,"",0);
+        check(api.inspect("status").equals("Offline"),"no spawn on lava");
+        config.remove("wet");
+        hook.cmdAiInvite(lead,null,"",0);
+        a=named("[AI] Rannik <SKYNT>");
+        check(scene.equals(get(a).pos.area) && base_class.getDistance(a,lead)<=3.1,"spawn by leader on Mustafar");
+        advance(8);
+        check(get(a)!=null && get(a).group==party && joins==1 && invites==1,"Mustafar join");
+        obj_id skiff=vehicle(lead,-920,2260);
+        get(skiff).room=false;
+        advance(7);
+        check(bikes()==1 && get(a).mount==ref("bike") && "mustafar".equals(get(ref("bike")).pos.area),"Mustafar private ride");
+        driverExit(skiff);
+        advance(2);
+        check(bikes()==0 && get(a).mount==null,"ready to fight on foot");
+        obj_id d=fight();
+        move(d,-906,2260);
+        get(d).level=90;
+        get(d).vars.clear();
+        get(d).combat=get(lead).combat=false;
+        get(d).target=null;
+        get(lead).weapon=null;
+        hook.cmdAiAttack(lead,d,"",0);
+        advance(4);
+        check(attacks.size()>=3 && attacks.contains("co_hw_dot_fire_5") && get(a).group==party,"sustained Mustafar fire");
+        get(lead).pos.cell=spawn("object/cell.iff",-920,2260);
+        advance(5);
+        check(get(a)==null && get(lead).group==party && get(peer).group==party,"interior ends field crew only");
+        get(lead).pos.cell=null;
+        hook.cmdRannikInvite(lead,null,"rannik",0);
+        a=named("[AI] Rannik <SKYNT>");
+        advance(8);
+        check(get(a).group==party && joins==2,"fresh name dispatch");
+        hook.cmdAiDismiss(lead,null,"",0);
+        advance(5);
+        check(get(a)==null && api.inspect("status").equals("Offline"),"never strand an idle field actor");
+        api.inspect("off");
+        hook.cmdAiInvite(lead,null,"",0);
+        check(api.inspect("status").equals("Offline"),"staff shutdown");
+        reset();
+        spawn(MARKER,3860,-4740);
+        check(api.inspect("standby").equals("Crew on call"),"range rearmed");
+        System.out.println("PASS Mustafar outdoor dispatch, ground checks, level 90 firing, release and isolation");
+    }
     static void run() throws Exception {
         disabledByDefault();
+        mustafar();
+        privateRide();
         crewHeat();
         combatRecovery();
         attackButton();
