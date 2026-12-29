@@ -53,6 +53,16 @@ class BuildingChecks(unittest.TestCase):
             self.assertTrue(any(a["type"] == "native_structure_management" for a in info["anchors"]))
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
 
+    def test_warehouse_station_types(self):
+        scripts = ROOT / "crafting-warehouse/dsrc/sku.0/sys.server/compiled/game/script/structure"
+        source = (scripts / "of_warehouse_crafting.java").read_text(encoding="utf-8")
+        types = source.split("int[] TYPES = {", 1)[1].split("}", 1)[0]
+        self.assertCountEqual([token.strip() for token in types.split(",") if token.strip()],
+                              ["craftinglib.STATION_TYPE_" + name
+                               for name in ("FOOD", "ARMOR", "STRUCTURE", "WEAPON", "SPACE")])
+        self.assertIn("EFFECTIVENESS = 45.0f", source)
+        self.assertIn("CAPACITY = 8000", source)
+
     def test_warehouse(self):
         raw = (ROOT / "crafting-warehouse/source/OF-WH-Fitted-Assembly.glb").read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(),

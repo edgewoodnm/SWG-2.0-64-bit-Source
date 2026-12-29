@@ -6,7 +6,7 @@ import script.library.craftinglib;
 import script.obj_id;
 import script.systems.crafting.crafting_structure;
 
-/** Private ground stations for the warehouse's single interior (both decks). */
+/** Private ground and Shipwright stations for the warehouse's single interior (both decks). */
 public class of_warehouse_crafting extends base_script {
     private static final String HOUSE = "object/building/player/player_house_of_warehouse.iff";
     private static final String CELL = "warehouse";
@@ -22,7 +22,8 @@ public class of_warehouse_crafting extends base_script {
     // Each buff needs its own caster, including when spawn_player restores it on login.
     private static final int[] TYPES = {
         craftinglib.STATION_TYPE_FOOD, craftinglib.STATION_TYPE_ARMOR,
-        craftinglib.STATION_TYPE_STRUCTURE, craftinglib.STATION_TYPE_WEAPON
+        craftinglib.STATION_TYPE_STRUCTURE, craftinglib.STATION_TYPE_WEAPON,
+        craftinglib.STATION_TYPE_SPACE
     };
 
     // The engine clamps the base to the configured house cap before adding

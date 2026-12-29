@@ -4,7 +4,7 @@ Source material for five player-placeable structures. Start with the column desc
 
 | Project | Included here | Still needed |
 | --- | --- | --- |
-| [Crafting Warehouse](crafting-warehouse/) | Original fitted assembly, two animated doorway proxies, mesh and cell exporters, entrance and trim work, placement templates, and the four-station script | Engine door definitions, materials, integration of the supplied stair layer and housing table integration |
+| [Crafting Warehouse](crafting-warehouse/) | Original fitted assembly, two animated doorway proxies, mesh and cell exporters, entrance and trim work, placement templates, and the five-station script | Engine door definitions, materials, integration of the supplied stair layer and housing table integration |
 | [Gothic Manor](gothic-manor/) or Goth Castle | Procedural Blender model with original materials, mesh exporter, building and deed templates, capacity script | Native floor, portals, final foundation and stair integration, shader conversion and fixture layout |
 | [Imperial Mansion](imperial-mansion/) | Procedural OBJ and material generator, placement anchors, draft house, deed and seat templates, capacity and fixture checks | Finished native cells, final roof and terrain revisions, furnishing assets and wiring for storage safety |
 | [Imperial Guild Hall](imperial-guild-hall/) | Management terminal recovery and capacity script, local template adapter | Your compatible association hall layout, elevator and management fixtures, custom art and portal layout |
@@ -22,6 +22,20 @@ python -I -B imperial-mansion/build_blockout.py example-mansion
 The mansion command writes an OBJ, MTL and anchor JSON into a new folder. Its mesh is Y-up. Authoring anchor coordinates use Z up. Convert an authoring point `(x, y, z)` to OBJ space with `(x, z, -y)`. Check the source for each anchor's fields.
 
 The tests check Python syntax, template and script connections, the warehouse assembly hash and embedded resources, the mansion build, approach elevations and donor rejection. They do not run Blender, compile Java or TPFs, or prove movement in game.
+
+### Shipwright support · experimental
+
+The warehouse now creates five private stations in one room. The same effects reach the main floor and office. The fifth station uses the stock Starship Crafting Tool mask (393216) and the single-stack `space_station` effect at +45.0. This is station effectiveness. The crafter still supplies the tool, skills, schematic and materials.
+
+On a compatible server, check `craftinglib.STATION_TYPE_SPACE`, the hidden station template, station registration, cell and login scripts, tool selection and the space station buff. Rebuild only `structure.of_warehouse_crafting` for this change. Existing warehouses pick up the fifth station when the building initializes. No client file changes are needed with the stock tool and effects installed.
+
+Run the additional [station tests](crafting-warehouse/tests/run.py) with JDK 11 and a trusted local server class tree. The tests simulate engine calls and buff storage. Keep everything under `tests/` out of the game.
+
+~~~sh
+python -I -B crafting-warehouse/tests/run.py /path/to/compiled/game
+~~~
+
+Check an existing warehouse and a new one. Use a private-station ship schematic on both floors, relog inside, leave and re-enter. Check that the buff clears on exit, other tools still work and no personal station is replaced. In-game confirmation remains pending.
 
 ### Model workflows
 
@@ -52,7 +66,7 @@ python -I -B adapt_templates.py imperial-guild-hall path/to/dsrc example-hall
 
 1. Merge the building, shared building, deed and shared deed under your corresponding source roots. Compile the included Java scripts against your branch. Resolve any local template versions, references, localization keys and script dependencies. Use your normal registry and database procedures for newly compiled templates.
 2. Make the shared footprint, portal, appearance, string and material resources. The cantina and warehouse each use a centred 5 × 5 footprint of 8 m cells and a target cost of five lots. Confirm lot reduction and refund rules on your fork. Append only your own building rows to the effective structure, sign and cell-height tables. Preserve all other entries.
-3. Keep one usable management terminal per building. For the warehouse, reserve space near X 9.65, Z −8.60 inside the `warehouse` cell by the small door. The warehouse script targets 8,000 items and supplies food, armor, structure and weapon stations at effectiveness 45. Check your crafting library's caps and hidden station template. Test duplicate prevention after reload. Gothic and Mansion scripts target 5,000 items each. The guild hall script targets 3,000. Check storage upgrades before changing the limits of an existing house.
+3. Keep one usable management terminal per building. For the warehouse, reserve space near X 9.65, Z −8.60 inside the `warehouse` cell by the small door. The warehouse script targets 8,000 items and supplies food, armor, structure, weapon and Shipwright stations at effectiveness 45. Check your crafting library's caps and hidden station template. Test duplicate prevention after reload. Gothic and Mansion scripts target 5,000 items each. The guild hall script targets 3,000. Check storage upgrades before changing the limits of an existing house.
 4. Test with a new deed in an isolated world. Check level and uneven ground, every rotation, both sides of every entrance, permissions, camera, sign, stairs, terminal, elevators, city services and guest access. Verify lot and item counts before and after packing. Test restarts, relog, item protection and rollback before using an occupied building.
 
 ### Scope and attribution
