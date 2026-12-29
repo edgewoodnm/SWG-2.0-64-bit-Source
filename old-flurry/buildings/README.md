@@ -35,7 +35,7 @@ Run the additional [station tests](crafting-warehouse/tests/run.py) with JDK 11 
 python -I -B crafting-warehouse/tests/run.py /path/to/compiled/game
 ~~~
 
-Check an existing warehouse and a new one. Use a private-station ship schematic on both floors, relog inside, leave and re-enter. Check that the buff clears on exit, other tools still work and no personal station is replaced. In-game confirmation remains pending.
+Check an existing warehouse and a new one. Use a private-station ship schematic on both floors, relog inside, leave and re-enter. Check that the buff clears on exit, other tools still work and no personal station is replaced. On December 28, 2026, a Dev tester confirmed the Shipwright station worked in game. The report did not specify a recipe, floor or building age.
 
 ### Model workflows
 
