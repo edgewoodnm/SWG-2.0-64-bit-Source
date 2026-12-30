@@ -1,9 +1,10 @@
 # Old Flurry player buildings
 
-Source material for five player-placeable structures. Start with the column describing the files available for each project. These are editable models, scripts and integration examples. Every project still requires work in your own SWG Source checkout before installation.
+Source material for six player-placeable structures. Start with the column describing the files available for each project. These are editable models, scripts and integration examples. Every project still requires work in your own SWG Source checkout before installation.
 
 | Project | Included here | Still needed |
 | --- | --- | --- |
+| [Republic Officer’s Residence](republic-residence/) | Experimental room, portal and mesh export, reference bindings for 16 decorations, fixed storage and checks | Authorized art, shaders, native templates and housing integration |
 | [Crafting Warehouse](crafting-warehouse/) | Original fitted assembly, two animated doorway proxies, mesh and cell exporters, entrance and trim work, placement templates, and the five-station script | Engine door definitions, materials, integration of the supplied stair layer and housing table integration |
 | [Gothic Manor](gothic-manor/) or Goth Castle | Procedural Blender model with original materials, mesh exporter, building and deed templates, capacity script | Native floor, portals, final foundation and stair integration, shader conversion and fixture layout |
 | [Imperial Mansion](imperial-mansion/) | Procedural OBJ and material generator, placement anchors, draft house, deed and seat templates, capacity and fixture checks | Finished native cells, final roof and terrain revisions, furnishing assets and wiring for storage safety |

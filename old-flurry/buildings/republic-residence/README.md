@@ -1,0 +1,21 @@
+# Republic Officer’s Residence
+
+Experimental building and 16 standalone decorations for SWG Source. Concept by C1 Jerome SII [SWGR]. Old Flurry contributed the native fitting, integration and checks. The parent project's noncommercial credit terms cover Old Flurry contributions only. Supply your own authorized art, game data, exporter and engine.
+
+## Build inputs
+
+Use Blender 3.6 with NumPy and a compatible io_scene_swg installation. Run the geometry export in an empty working copy with `blender -b --factory-startup --python-exit-code 1 --python house/export.py -- /path/to/House`. The four metric Republic-Residence-LOD0.glb through LOD3 inputs must use the fitted segmentation, names and UV sets. The exporter mirrors GLB Z, reverses winding, omits the preview leaves and dummy control panel, creates the per-room meshes and runs the portal, floor and clearance checks. The artwork, matching surface and light shaders, mipmaps and material conversion are separate inputs. Supply them locally. Never stack a sealed exterior or the furnished reference over this building.
+
+The shell spans 28 by 12 metres with a 0.52 m floor and 3 m ramp. Keep the forecourt and terrain skirts inside the 40 by 40 m placement footprint. Coordinates in the binding manifest are SWG local X, height, depth. The exterior connects to the salon through a native double slider. The salon connects to four private rooms. Eleven solid windows support visibility. The player structure terminal is just inside on the right. Merge the terminal, exterior sign, interior height rows, structure footprint, names, CRC registry and paired building and deed templates with the destination's own data. Use the native door style and access system. Test authorization with a regular player.
+
+## Object and storage dependencies
+
+Use `bindings.json` as an additive integration specification. It lists the 18 template pairs, appearances and parent types. Each decoration uses its own floor-centered appearance. Link the table's noncolliding projection as a client child, once, at 0.54 m above the parent origin. Cull it at tier 2 and the rug at tier 3. Keep all other furnishings independent. These are decorations with no gameplay services.
+
+Compile the capacity script against your server API. Permanent storage requires **both** the template script and a guard equivalent to the supplied example. ExtendStorage.java is an incremental Java 11 ASM build step for the matching pre-existing warehouse guard only. It rejects other method shapes. Keep enhancements and removals disabled for the new fixed-capacity building across both mutation functions and all three terminal checks. Do not deploy the helper as a game script. Confirm the stock transfer rule on any building with increased storage.
+
+## Tests and exclusions
+
+Run `python -B test_bindings.py` here and the repository verifier from the parent module. Check five lots deducted and restored, the 8,000-item target, sign, terminal, public and private doors, all passages, windows, sloped terrain, visible detail transitions and packed building persistence in a separate test environment. These values are test targets. Asset checks alone do not confirm gameplay.
+
+The original GLBs and study art, compiled resources, full tables, display and door donors, private test map, distribution, shop integration, database operations, overrides and server tools are omitted. This standalone module does not change the default content pack.
