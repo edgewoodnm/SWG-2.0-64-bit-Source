@@ -2,7 +2,13 @@
 
 Final (Malakai) developed the upstream native client. Old Flurry contributed these graphics, manual flight, settings, shutdown and focus fixes. The Old Flurry credit and noncommercial reuse terms cover only Old Flurry’s original contributions. Upstream code and third-party components retain their own terms.
 
-This source kit needs a separately obtained client tree at commit `0dc21e65c213a429628aaf3d51f2a6625c108737`. The default 0.1.19 overlay still edits 13 C++ files and adds two headers. The [experimental Dev QA 0.1.27 option](#experimental-dev-qa-0127) adds shutdown and focus fixes. Both modes omit the upstream tree, client binaries, game assets, launcher, server, player files, earlier private toolbar changes and unrelated patches.
+This source kit needs a separately obtained client tree at commit `0dc21e65c213a429628aaf3d51f2a6625c108737`. Choose one profile when running `apply.py`. All profiles omit the upstream tree, client binaries, game assets, launcher, server, player files, earlier private toolbar changes and unrelated patches.
+
+| Profile | Option | Public overlay |
+| --- | --- | --- |
+| Live 0.1.20 | `--live` | Original fixes plus toolbar shutdown and Windows focus fixes |
+| Dev QA 0.1.27 | `--dev-qa` | Same five additional edits as Live 0.1.20 |
+| Original 0.1.19 | No profile flag | Graphics, recovery, manual flight and settings fixes |
 
 ## Apply in a clean checkout
 
@@ -10,25 +16,27 @@ Use Python 3.10 or later. Run the following from this directory. Substitute your
 
 ```text
 python -B test_overlay.py ../client
-python -B apply.py ../client --out ../client-overlay
+python -B apply.py ../client --live --out ../client-overlay
 ```
 
 If the local Git checkout contains unrelated changes, read the pinned commit directly. The Git mode uses local objects. It leaves your working tree alone.
 
 ```text
 python -B test_overlay.py ../client --git
-python -B apply.py ../client --git --out ../client-overlay
+python -B apply.py ../client --git --live --out ../client-overlay
 ```
 
 Without `--out`, the tool only checks the candidate in memory. It verifies SHA-256 before and after edits with line endings normalized to LF. A different baseline or existing output directory stops the operation. Review the generated overlay against the exact baseline. Copy its `src/` tree over a clean build checkout, retaining the same directory layout. Merge the edits manually if you have local customizations. Keep generated files in your own build area because they include upstream code.
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
 
-## Experimental Dev QA 0.1.27
+## Toolbar shutdown and Windows focus
 
-This optional update targets the Windows x64 client only. Use the original pinned source above. The tool applies the stable edits first, then applies the five entries in `dev_qa.py`. The resulting overlay contains 16 C++ files and two headers. The server, game assets and launcher require no changes.
+The original overlay edits 13 C++ files and adds two headers. Live 0.1.20 applies the five entries in `shutdown_focus.py` on top of that overlay. Two entries extend existing edits, bringing the total to 16 C++ files and two headers. Dev QA 0.1.27 selects the same public edits through `dev_qa.py`. The release packages remain separate. The server, game assets and launcher require no changes.
 
-For testing in a window with a title bar, the Dev QA runtime reuses `SwgClientSetup_r.exe` from Windows runtime 0.1.16. Its final optional line in `oldflurry_2026.cfg` is `.include "oldflurry_display.cfg"`. Setup saves display choices on the player's machine. Leave that file out of packages and preserve it on upgrade. This source overlay excludes the separate Setup utility and all local settings.
+Live already supports windowed mode through `SwgClientSetup_r.exe` and the optional `.include "oldflurry_display.cfg"` at the end of `oldflurry_2026.cfg`. Dev QA 0.1.27 reuses this setup utility from Windows runtime 0.1.16. Setup saves display choices on the player's machine. Leave that file out of packages and preserve it on upgrade. This source overlay excludes the separate Setup utility and all local settings.
+
+Run the shared regression tests and optionally generate the Dev QA overlay in its own directory.
 
 ```text
 python -B test_dev_qa.py ../client --git
@@ -40,9 +48,11 @@ Omit `--git` to use clean source files on disk. To run the native checks, add `-
 - `SwgCuiToolbar.cpp` skips slot rebuilding during shutdown or while the UI root is absent. `CuiIconManager.cpp` checks the icon manager and root before six lookups, including cache hits.
 - `Os.cpp` checks the foreground window and minimized state before restoring focus. `Graphics.cpp` discards queued cursor moves across focus changes. `DirectInput.cpp` skips background input and clears pending Alt+Enter and menu state when releasing the keyboard.
 
-The three focus files matched the Dev QA build inputs after newline normalization. The two UI files apply the same edits to the pinned public source and omit prior private changes. The offline tests reproduced the earlier shutdown problem and checked icon caches, normal scene changes, delayed activation, 240 background frames, raw mouse input, cursor movement and Alt+Enter. Actual desktop switching and in-game behavior still need testing.
+The three focus files matched both builds after newline normalization. The icon manager also matched Live. The public toolbar omits earlier private edits, and the public icon manager omits separate Dev changes. The offline tests reproduced the earlier shutdown problem and checked icon caches, normal scene changes, delayed activation, 240 background frames, raw mouse input, cursor movement and Alt+Enter.
 
-For manual QA, fill toolbar slots with an item, a command and a macro. Travel and switch characters. Alt+Tab to a text editor, minimize and restore the game, and repeat with two game windows. Confirm only the foreground window accepts input. Check Enter alone and intentional Alt+Enter after returning. Close each game in turn and verify that icons and layout survive a restart. To revert just this trial, rebuild from a fresh checkout with the default overlay.
+A tester reported that the fix worked on Dev QA 0.1.27. The report did not specify which scenarios were tried. Confirmation on Live and wider hardware coverage remain open.
+
+For manual QA, fill toolbar slots with an item, a command and a macro. Travel and switch characters. Alt+Tab to a text editor, minimize and restore the game, and repeat with two game windows. Confirm only the foreground window accepts input. Check Enter alone and intentional Alt+Enter after returning. Close each game in turn and verify that icons and layout survive a restart. To rebuild without the shutdown and focus fixes, start from a fresh checkout and omit both profile flags.
 
 ## Graphics integration
 
@@ -73,6 +83,6 @@ cl /nologo /W4 /WX /std:c++17 /fp:precise /EHsc /O2 test_flight.cpp /Fe:test_fli
 test_flight.exe
 ```
 
-Old Flurry checked both source modes against the pinned commit. Eleven resulting units matched the release sources after newline normalization. The other two differed only by earlier toolbar edits excluded here. The timing test passed at eight frame rates from 30 through 500 FPS. These checks do not establish a complete upstream build or smooth flight on every GPU.
+Old Flurry checked both source modes against the pinned commit. For the original 0.1.19 overlay, eleven resulting units matched the release sources after newline normalization. The other two differed only by earlier toolbar edits excluded here. The timing test passed at eight frame rates from 30 through 500 FPS. These checks do not establish a complete upstream build or smooth flight on every GPU.
 
 For gameplay QA, select each Vulkan mode, accept, exit and restart. Verify the active renderer after closing a second window. Compare manual turns in cockpit and chase views with autopilot and docking. Test two clients saving different settings in reverse order, switch pilots, reset the cockpit controls and try both OK and Cancel after changing AFK tabs. Revert in a separate build tree by restoring your pre-test sources, configuration and wrappers.

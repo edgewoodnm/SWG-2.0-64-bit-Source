@@ -1,4 +1,4 @@
-"""Test the optional Dev QA overlay against a separately obtained client tree."""
+"""Test the Live and Dev QA shutdown and focus fixes on a separate client tree."""
 import argparse
 from pathlib import Path
 import subprocess
@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from apply import HERE, overlay, patch, read_source
 from dev_qa import QA_UNITS
 from focus_test import build_fixture
+from shutdown_focus import FOCUS_UNITS
 from test_overlay import require
 
 
@@ -50,6 +51,18 @@ def main():
     args = parser.parse_args()
     stable = overlay(args.source, args.git)
     trial = overlay(args.source, args.git, dev_qa=True)
+    live = overlay(args.source, args.git, live=True)
+    require(live == trial, "Live 0.1.20 and Dev QA 0.1.27 should yield identical public edits")
+    require(FOCUS_UNITS is not QA_UNITS, "Separate the Live and QA selections")
+    require({Path(p).name for p in FOCUS_UNITS} == {
+        "SwgCuiToolbar.cpp", "CuiIconManager.cpp", "Os.cpp", "Graphics.cpp", "DirectInput.cpp"
+    }, "Unexpected Live fixes")
+    try:
+        overlay(args.source, args.git, dev_qa=True, live=True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Combined profiles accepted")
     require(len(stable) == 15 and len(trial) == 18, "Unexpected source set")
     require(trial.keys() == stable.keys() | QA_UNITS.keys(), "Incomplete Dev QA overlay")
     for name in stable.keys() - QA_UNITS.keys():
@@ -83,7 +96,7 @@ def main():
             focus = folder / "focus.cpp"
             focus.write_text(focus_source, encoding="latin1")
             compile_and_run(folder, focus, "/W4", "/WX")
-    print("PASS. Dev QA overlay, stable output, CRLF and refusal checks.")
+    print("PASS. Live 0.1.20, Dev QA 0.1.27, original 0.1.19, CRLF and refusal checks.")
 
 
 if __name__ == "__main__":

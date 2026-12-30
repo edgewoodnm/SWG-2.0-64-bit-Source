@@ -41,10 +41,15 @@ def read_source(root, path, from_git):
     return (root / path).read_bytes()
 
 
-def overlay(root, from_git=False, dev_qa=False):
+def overlay(root, from_git=False, dev_qa=False, *, live=False):
+    if live and dev_qa:
+        raise ValueError("Select only one client profile.")
     files = {}
     layers = [UNITS]
-    if dev_qa:
+    if live:
+        from shutdown_focus import FOCUS_UNITS
+        layers.append(FOCUS_UNITS)
+    elif dev_qa:
         from dev_qa import QA_UNITS
         layers.append(QA_UNITS)
     for layer in layers:
@@ -70,10 +75,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Root containing src/")
     parser.add_argument("--git", action="store_true", help="Read the pinned local commit instead of files")
-    parser.add_argument("--dev-qa", action="store_true", help="Include experimental shutdown and focus fixes")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--live", action="store_true", help="Live 0.1.20 with shutdown and focus fixes")
+    profile.add_argument("--dev-qa", action="store_true", help="Dev QA 0.1.27")
+    parser.epilog = "Omit both profile flags for the original 0.1.19 overlay."
     parser.add_argument("--out", type=Path, help="Write to a new directory, otherwise check only")
     args = parser.parse_args()
-    files = overlay(args.source, args.git, args.dev_qa)
+    files = overlay(args.source, args.git, args.dev_qa, live=args.live)
     if args.out:
         write_new(args.out, files)
     print(f"Verified {len(files) - len(HEADERS)} source files and {len(HEADERS)} new headers.")
