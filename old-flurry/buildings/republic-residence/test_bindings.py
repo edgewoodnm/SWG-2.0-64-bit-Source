@@ -1,8 +1,28 @@
 """Check standalone house and decor bindings without any game installation."""
 import ast
 import json
+import runpy
+import struct
 from pathlib import Path
 here=Path(__file__).resolve().parent
+def check_extents():
+    parser=runpy.run_path(str(here/'furniture/native_forms.py'))
+    make=lambda tag,body:tag+struct.pack('>I',len(body))+body
+    form=lambda tag,*children:make(b'FORM',tag+b''.join(children))
+    sphere=form(b'EXSP',form(b'0001',make(b'SPHR',struct.pack('<4f',0,0,0,2))))
+    box=form(b'EXBX',form(b'0001',sphere,make(b'BOX ',struct.pack('<6f',1,1,1,-1,-1,-1))))
+    composite=form(b'CPST',form(b'0000',box,box))
+    component=form(b'CMPT',form(b'0000',composite))
+    floor=form(b'FLOR',make(b'DATA',bytes(1)))
+    def parse(collision,tail):
+        raw=form(b'APPR',form(b'0003',box,collision,form(b'HPTS'),tail))
+        return parser['appearance'](parser['blocks'](raw)[0])
+    assert parse(component,floor)=='CMPT'
+    for bad,tail in ((composite,floor),(component,b'')):
+        try:parse(bad,tail)
+        except (AssertionError,ValueError):pass
+        else:raise AssertionError('malformed collision or missing floor accepted')
+
 def verify(doc):
     objs=doc['objects']
     paths=[t[k] for t in objs for k in ('object','shared')]
@@ -30,6 +50,7 @@ def verify(doc):
     assert objs[0]['object'] in (here/'ExtendStorage.java').read_text()
 if __name__=='__main__':
     assert __debug__
+    check_extents()
     doc=json.loads((here/'bindings.json').read_bytes())
     verify(doc)
     doc['objects'][2]['projection']['offset'][1]*=2

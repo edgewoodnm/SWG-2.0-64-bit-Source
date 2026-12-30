@@ -16,6 +16,10 @@ Compile the capacity script against your server API. Permanent storage requires 
 
 ## Tests and exclusions
 
+The native reader expects compound collision in `CMPT/0000/CPST/0000`. A bare `CPST` can produce an error at the following `FLOR` record even when the floor record exists. The offline binding test checks both failure cases using synthetic IFF data.
+
+With your own matching exports, run `python -B furniture/native_forms.py` against the 17 detail files and 65 meshes under `furniture/client`. Run `python -B house/audit_native.py` with your local `house/manifest.json` asset hashes and matching house client and server trees. These checks target this export layout. They do not exercise a live scene.
+
 Run `python -B test_bindings.py` here and the repository verifier from the parent module. Check five lots deducted and restored, the 8,000-item target, sign, terminal, public and private doors, all passages, windows, sloped terrain, visible detail transitions and packed building persistence in a separate test environment. These values are test targets. Asset checks alone do not confirm gameplay.
 
 The original GLBs and study art, compiled resources, full tables, display and door donors, private test map, distribution, shop integration, database operations, overrides and server tools are omitted. This standalone module does not change the default content pack.
