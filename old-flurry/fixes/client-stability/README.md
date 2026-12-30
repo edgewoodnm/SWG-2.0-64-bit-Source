@@ -33,6 +33,38 @@ Without `--out`, the tool only checks the candidate in memory. It verifies SHA-2
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
 
+## Separate logs for each game window
+
+**Experimental, Dev QA 0.1.30.** This optional part of the update keeps two clients running in the same game folder from overwriting each other’s network and watchdog logs. It preserves the existing timestamps and messages inside each file. It cannot repair a lost connection or explain a stalled command on its own.
+
+Look beside the game executable for a matching pair of files. Both names begin with the process start date and time in UTC and its Windows process ID. Times **inside** the logs use the existing local clock. A numeric suffix distinguishes a reused name.
+
+- `SwgClient_x64_YYYYMMDD-HHMMSS-PID_netstats.log` holds network measurements while connected.
+- `SwgClient_x64_YYYYMMDD-HHMMSS-PID_watchdog.log` holds main-loop and stall diagnostics.
+
+Each file stops accepting new lines at 8 MiB. If the folder is unwritable, the game can continue without logs. Previous sessions remain on disk. Keep the relevant pair and review them privately before sharing, since watchdog entries can include module names and stack addresses.
+
+### Build and test the optional layer
+
+Run these commands from this module in an x64 Visual Studio developer PowerShell with Python 3.10 or later and the Windows SDK. Use the separate client checkout at the revision above and two unused output paths. The first command prepares the earlier profile for the replay. The last command creates the complete public overlay to build.
+
+```powershell
+$client = "../client"
+$prior = "../survey-overlay"
+$output = "../session-overlay"
+python -B apply.py $client --git --craft-survey --out $prior
+$network = Join-Path $client "src/engine/client/library/clientGame/src/shared/network/GameNetwork.cpp"
+$focused = Join-Path $prior "src/engine/shared/library/sharedFoundation/src/win32/Os.cpp"
+python -I -B logs_test.py $network $focused
+python -B logs.py $client --git --out $output
+```
+
+The [offline replay](logs_test.py) reads the local, unmodified `GameNetwork.cpp` and the focus-fixed `Os.cpp` from the earlier overlay. It runs temporary test processes with synthetic data to check concurrent writers, file collisions, size limits and reading logs while the writer is running. It does not launch the game.
+
+[logs.py](logs.py) applies the earlier public Dev QA 0.1.29 profile in memory, adjusts only those two diagnostic writers and puts a copy of [session_log.h](session_log.h) beside each source file. Omit `--out` on this last command for a check without writing. Follow the build steps above using only the final output. Verify that two running clients create distinct pairs and that closing one leaves the other’s files intact.
+
+The existing profiles stay unchanged. The public layer excludes private action counters and their integration, release tooling, game files, settings and captured logs. The helper’s third stream is exercised with synthetic lines in the replay. This overlay writes no actions log in the game. No server or asset update is required.
+
 ## Xbox and DualSense controllers
 
 Select `--live-controllers` alone to target Live 0.1.21. This profile starts with Live 0.1.20, independently of the Dev QA profile. The controller patch modifies only `DirectInput.cpp` and `SwgCuiOptControls.cpp`. The patcher embeds the controller headers while preparing the output. It requires no new launcher, server scripts, assets or configuration files. Version numbers identify the intended source profiles. Check your launcher for package availability.
