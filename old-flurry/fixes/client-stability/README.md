@@ -8,6 +8,7 @@ This source kit needs a separately obtained client tree at commit `0dc21e65c213a
 | --- | --- | --- |
 | Live 0.1.20 | `--live` | Original fixes plus toolbar shutdown and Windows focus fixes |
 | Dev QA 0.1.27 | `--dev-qa` | Same five additional edits as Live 0.1.20 |
+| Experimental controllers | `--controllers` | Dev QA 0.1.27 plus [Xbox and DualSense support](Gamepads.md) |
 | Original 0.1.19 | No profile flag | Graphics, recovery, manual flight and settings fixes |
 
 ## Apply in a clean checkout
@@ -29,6 +30,20 @@ python -B apply.py ../client --git --live --out ../client-overlay
 Without `--out`, the tool only checks the candidate in memory. It verifies SHA-256 before and after edits with line endings normalized to LF. A different baseline or existing output directory stops the operation. Review the generated overlay against the exact baseline. Copy its `src/` tree over a clean build checkout, retaining the same directory layout. Merge the edits manually if you have local customizations. Keep generated files in your own build area because they include upstream code.
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
+
+## Xbox and DualSense controllers
+
+Select `--controllers` alone for this experimental Windows client profile. It includes the existing Dev QA changes. The controller patch modifies only `DirectInput.cpp` and `SwgCuiOptControls.cpp` in that overlay. The patcher embeds the controller headers while preparing the output. It requires no new launcher, server scripts, assets or configuration files.
+
+Run the profile test from this directory. Use an x64 Visual Studio developer prompt for the standalone C++ tests. The [controller guide](Gamepads.md) covers the input mapping and hardware checks. Real controllers and in-game behavior still need QA.
+
+```text
+python -B test_controller_profile.py ../client --git --compile
+python -B controller_test.py
+python -B apply.py ../client --git --controllers --out ../client-controller-overlay
+```
+
+Keep existing player keymaps when testing. For a baseline comparison, select `--dev-qa` and choose a different output directory.
 
 ## Toolbar shutdown and Windows focus
 
@@ -52,7 +67,7 @@ The three focus files matched both builds after newline normalization. The icon 
 
 A tester reported that the fix worked on Dev QA 0.1.27. The report did not specify which scenarios were tried. Confirmation on Live and wider hardware coverage remain open.
 
-For manual QA, fill toolbar slots with an item, a command and a macro. Travel and switch characters. Alt+Tab to a text editor, minimize and restore the game, and repeat with two game windows. Confirm only the foreground window accepts input. Check Enter alone and intentional Alt+Enter after returning. Close each game in turn and verify that icons and layout survive a restart. To rebuild without the shutdown and focus fixes, start from a fresh checkout and omit both profile flags.
+For manual QA, fill toolbar slots with an item, a command and a macro. Travel and switch characters. Alt+Tab to a text editor, minimize and restore the game, and repeat with two game windows. Confirm only the foreground window accepts input. Check Enter alone and intentional Alt+Enter after returning. Close each game in turn and verify that icons and layout survive a restart. To rebuild without the shutdown and focus fixes, start from a fresh checkout and omit all profile flags.
 
 ## Graphics integration
 
@@ -69,6 +84,7 @@ The new default is native DirectX 12. The renderer selects its DirectX 12 path w
 ## Review the edits
 
 - `edits.py` records source coordinates, removed byte counts, new text and digests. The longer additions live in `blocks/`. All coordinates refer to the unmodified baseline. The edits omit the deleted source text.
+- `controller_profile.py` uses coordinates relative to the verified Dev QA 0.1.27 overlay. It reads `controller_core.h` and `controller_win.h` from this directory. The output digests cover the full generated source after line endings are normalized.
 - `Graphics.cpp` and `SetupSharedFoundation.cpp` share one recovery owner per install. Clean exits and secondary game windows should no longer count as failed starts. Recovery can still select a fallback after a genuine failure.
 - `PlayerShipController.cpp` uses measured frame time for local manual flight when the scheduler interval matches one truncated frame. Both the motion model and prediction use the same step. Delayed updates and automatic flight retain their scheduled time.
 - Machine preferences save through a short lock and merge. Unedited keys survive another window saving first. For two edits to the same key, the last successful save wins. Camera elasticity follows the character, with the machine value as fallback. Command button opacity and Windows key choices persist.

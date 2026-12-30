@@ -15,7 +15,7 @@ def definition(text, signature):
     return part(text, signature + '\n{', '\n}\n') + '\n}\n'
 
 
-def build_fixture(sources):
+def build_fixture(sources, *, device_stubs=""):
     """Exercise the patched C++ handlers from the verified overlay."""
     os, graphics, di = (sources[x].replace('\r\n', '\n') for x in ('Os.cpp', 'Graphics.cpp', 'DirectInput.cpp'))
     pieces = {
@@ -28,7 +28,7 @@ def build_fixture(sources):
         + '\n' + definition(graphics, 'void Graphics::setSystemMouseCursorPosition(int x, int y)')
         + definition(graphics, 'void Graphics::moveSystemMouseCursorBy(int const dx, int const dy)')
         + definition(graphics, 'void GraphicsNamespace::constrainMouseCursor()'),
-        'DEVICES': part(di, '\tbool canReadGameInput()\n', '\tHWND                              ms_window;')
+        'DEVICES': device_stubs + part(di, '\tbool canReadGameInput()\n', '\tHWND                              ms_window;')
         + ''.join(definition(di, signature) for signature in (
             'int Device::getRemainingEventCount()', 'inline uint32 Device::getNextEventSequenceNumber()',
             'bool Device::update()', 'void Device::unacquire()', 'void KeyboardDevice::unacquire()',
