@@ -8,6 +8,7 @@ This source kit needs a separately obtained client tree at commit `0dc21e65c213a
 | --- | --- | --- |
 | Live 0.1.21 | `--live-controllers` | Live 0.1.20 plus [Xbox and DualSense support](Gamepads.md) |
 | Live 0.1.20 | `--live` | Original fixes plus toolbar shutdown and Windows focus fixes |
+| Dev QA 0.1.29 | `--craft-survey` | Dev QA 0.1.28 plus experimental [crafting and survey recovery](CraftSurvey.md) |
 | Dev QA 0.1.28 | `--controllers` | Dev QA 0.1.27 plus the same controller edits |
 | Dev QA 0.1.27 | `--dev-qa` | Same five additional edits as Live 0.1.20 |
 | Original 0.1.19 | No profile flag | Graphics, recovery, manual flight and settings fixes |

@@ -7,6 +7,7 @@ Start with the [original SWG 2.0 client](../../client/) by Malakai (Final). The 
 - [Running animation](running-animation/) includes Final's high-FPS fix, adapted and tested by Old Flurry for client 0.1.14.
 - [Client stability](client-stability/) offers the original 0.1.19 changes for graphics, recovery, manual flight and settings. Select `--live` for 0.1.20 or `--dev-qa` for 0.1.27 to include the toolbar shutdown and Windows focus fixes.
   For [Xbox and PS5 controls](client-stability/Gamepads.md), choose `--live-controllers` for Live 0.1.21 or `--controllers` for Dev QA 0.1.28. DualSense support is experimental.
+  Select `--craft-survey` for Dev QA 0.1.29 with [crafting and survey recovery](client-stability/CraftSurvey.md).
 
 The repository preserves the upstream client bundle. These optional changes ship as source and tests. They do not install themselves when you fetch the bundle.
 
