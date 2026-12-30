@@ -1,8 +1,8 @@
-# Old Flurry Windows x64 client fixes • 0.1.19
+# Old Flurry Windows x64 client fixes
 
-Final (Malakai) developed the upstream native client. Old Flurry contributed these graphics, manual flight and settings fixes. The Old Flurry credit and noncommercial reuse terms cover only Old Flurry’s original contributions. Upstream code and third-party components retain their own terms.
+Final (Malakai) developed the upstream native client. Old Flurry contributed these graphics, manual flight, settings, shutdown and focus fixes. The Old Flurry credit and noncommercial reuse terms cover only Old Flurry’s original contributions. Upstream code and third-party components retain their own terms.
 
-This source kit needs a separately obtained client tree at commit `0dc21e65c213a429628aaf3d51f2a6625c108737`. It contains edits for 13 C++ files, two new headers and offline tests. It omits the upstream tree, client binaries, game assets, launcher, server, player files, private toolbar changes and unrelated patches.
+This source kit needs a separately obtained client tree at commit `0dc21e65c213a429628aaf3d51f2a6625c108737`. The default 0.1.19 overlay still edits 13 C++ files and adds two headers. The [experimental Dev QA 0.1.27 option](#experimental-dev-qa-0127) adds shutdown and focus fixes. Both modes omit the upstream tree, client binaries, game assets, launcher, server, player files, earlier private toolbar changes and unrelated patches.
 
 ## Apply in a clean checkout
 
@@ -23,6 +23,26 @@ python -B apply.py ../client --git --out ../client-overlay
 Without `--out`, the tool only checks the candidate in memory. It verifies SHA-256 before and after edits with line endings normalized to LF. A different baseline or existing output directory stops the operation. Review the generated overlay against the exact baseline. Copy its `src/` tree over a clean build checkout, retaining the same directory layout. Merge the edits manually if you have local customizations. Keep generated files in your own build area because they include upstream code.
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
+
+## Experimental Dev QA 0.1.27
+
+This optional update targets the Windows x64 client only. Use the original pinned source above. The tool applies the stable edits first, then applies the five entries in `dev_qa.py`. The resulting overlay contains 16 C++ files and two headers. The server, game assets and launcher require no changes.
+
+For testing in a window with a title bar, the Dev QA runtime reuses `SwgClientSetup_r.exe` from Windows runtime 0.1.16. Its final optional line in `oldflurry_2026.cfg` is `.include "oldflurry_display.cfg"`. Setup saves display choices on the player's machine. Leave that file out of packages and preserve it on upgrade. This source overlay excludes the separate Setup utility and all local settings.
+
+```text
+python -B test_dev_qa.py ../client --git
+python -B apply.py ../client --git --dev-qa --out ../client-qa-overlay
+```
+
+Omit `--git` to use clean source files on disk. To run the native checks, add `--compile` to the test command in an x64 Visual Studio developer prompt with C++17, the Windows SDK and DirectInput headers. The tests compile selected methods from your verified client tree against simulated UI and input devices in a temporary directory.
+
+- `SwgCuiToolbar.cpp` skips slot rebuilding during shutdown or while the UI root is absent. `CuiIconManager.cpp` checks the icon manager and root before six lookups, including cache hits.
+- `Os.cpp` checks the foreground window and minimized state before restoring focus. `Graphics.cpp` discards queued cursor moves across focus changes. `DirectInput.cpp` skips background input and clears pending Alt+Enter and menu state when releasing the keyboard.
+
+The three focus files matched the Dev QA build inputs after newline normalization. The two UI files apply the same edits to the pinned public source and omit prior private changes. The offline tests reproduced the earlier shutdown problem and checked icon caches, normal scene changes, delayed activation, 240 background frames, raw mouse input, cursor movement and Alt+Enter. Actual desktop switching and in-game behavior still need testing.
+
+For manual QA, fill toolbar slots with an item, a command and a macro. Travel and switch characters. Alt+Tab to a text editor, minimize and restore the game, and repeat with two game windows. Confirm only the foreground window accepts input. Check Enter alone and intentional Alt+Enter after returning. Close each game in turn and verify that icons and layout survive a restart. To revert just this trial, rebuild from a fresh checkout with the default overlay.
 
 ## Graphics integration
 

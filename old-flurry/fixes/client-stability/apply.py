@@ -27,20 +27,30 @@ def patch(path, data, spec):
                 and start <= position < offsets[line] and position + remove <= len(src)):
             raise ValueError(f"Invalid span in {path} at line {line}")
         result.extend(src[start:position])
+        if callable(text):
+            text = text(src)  # Move existing code from the verified local input.
         result.extend(text.encode("ascii"))
         start = position + remove
     result.extend(src[start:])
     return verify(path, bytes(result), new)
 
 
-def overlay(root, from_git=False):
+def read_source(root, path, from_git):
+    if from_git:
+        return subprocess.check_output(["git", "-C", str(root), "show", BASE + ":" + path])
+    return (root / path).read_bytes()
+
+
+def overlay(root, from_git=False, dev_qa=False):
     files = {}
-    for path, spec in UNITS.items():
-        if from_git:
-            data = subprocess.check_output(["git", "-C", str(root), "show", BASE + ":" + path])
-        else:
-            data = (root / path).read_bytes()
-        files[path] = patch(path, data, spec)
+    layers = [UNITS]
+    if dev_qa:
+        from dev_qa import QA_UNITS
+        layers.append(QA_UNITS)
+    for layer in layers:
+        for path, spec in layer.items():
+            data = files[path] if path in files else read_source(root, path, from_git)
+            files[path] = patch(path, data, spec)
     for path, digest in HEADERS.items():
         data = (HERE / Path(path).name).read_bytes().replace(b"\r\n", b"\n")
         files[path] = verify(path, data, digest)
@@ -60,12 +70,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Root containing src/")
     parser.add_argument("--git", action="store_true", help="Read the pinned local commit instead of files")
+    parser.add_argument("--dev-qa", action="store_true", help="Include experimental shutdown and focus fixes")
     parser.add_argument("--out", type=Path, help="Write to a new directory, otherwise check only")
     args = parser.parse_args()
-    files = overlay(args.source, args.git)
+    files = overlay(args.source, args.git, args.dev_qa)
     if args.out:
         write_new(args.out, files)
-    print(f"Verified {len(UNITS)} source files and {len(HEADERS)} new headers.")
+    print(f"Verified {len(files) - len(HEADERS)} source files and {len(HEADERS)} new headers.")
 
 
 if __name__ == "__main__":
