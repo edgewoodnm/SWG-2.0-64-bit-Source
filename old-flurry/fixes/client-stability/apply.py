@@ -41,20 +41,20 @@ def read_source(root, path, from_git):
     return (root / path).read_bytes()
 
 
-def overlay(root, from_git=False, dev_qa=False, *, live=False, controllers=False):
-    if sum(bool(flag) for flag in (live, dev_qa, controllers)) > 1:
+def overlay(root, from_git=False, dev_qa=False, *, live=False, controllers=False, live_controllers=False):
+    if sum(bool(flag) for flag in (live, dev_qa, controllers, live_controllers)) > 1:
         raise ValueError("Select only one client profile.")
     files = {}
     layers = [UNITS]
-    if live:
+    if live or live_controllers:
         from shutdown_focus import FOCUS_UNITS
         layers.append(FOCUS_UNITS)
     elif dev_qa or controllers:
         from dev_qa import QA_UNITS
         layers.append(QA_UNITS)
-        if controllers:
-            from controller_profile import CONTROLLER_UNITS
-            layers.append(CONTROLLER_UNITS)
+    if controllers or live_controllers:
+        from controller_profile import CONTROLLER_UNITS
+        layers.append(CONTROLLER_UNITS)
     for layer in layers:
         for path, spec in layer.items():
             data = files[path] if path in files else read_source(root, path, from_git)
@@ -81,11 +81,13 @@ def main():
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--live", action="store_true", help="Live 0.1.20 with shutdown and focus fixes")
     profile.add_argument("--dev-qa", action="store_true", help="Dev QA 0.1.27")
-    profile.add_argument("--controllers", action="store_true", help="Experimental gamepads on top of Dev QA 0.1.27")
+    profile.add_argument("--controllers", action="store_true", help="Dev QA 0.1.28 with gamepads")
+    profile.add_argument("--live-controllers", action="store_true", help="Live 0.1.21 with gamepads")
     parser.epilog = "Omit all profile flags for the original 0.1.19 overlay."
     parser.add_argument("--out", type=Path, help="Write to a new directory, otherwise check only")
     args = parser.parse_args()
-    files = overlay(args.source, args.git, args.dev_qa, live=args.live, controllers=args.controllers)
+    files = overlay(args.source, args.git, args.dev_qa, live=args.live,
+                    controllers=args.controllers, live_controllers=args.live_controllers)
     if args.out:
         write_new(args.out, files)
     print(f"Verified {len(files) - len(HEADERS)} source files and {len(HEADERS)} new headers.")

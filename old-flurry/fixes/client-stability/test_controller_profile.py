@@ -1,7 +1,8 @@
-"""Check the controller profile against a separately obtained Windows client source tree."""
+"""Check both controller profiles against a separately obtained Windows client source tree."""
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch as replace
 
 from apply import overlay, patch
 from controller_profile import CONTROLLER_UNITS
@@ -52,7 +53,12 @@ def main():
     args = parser.parse_args()
     qa = overlay(args.source, args.git, dev_qa=True)
     trial = overlay(args.source, args.git, controllers=True)
-    require(qa == overlay(args.source, args.git, live=True), "Previous QA and Live profiles diverged")
+    live = overlay(args.source, args.git, live=True)
+    require(qa == live, "Previous QA and Live profiles diverged")
+    # The profiles share controller edits. Live must never pull in a QA-only edit.
+    with replace("dev_qa.QA_UNITS", {}):
+        release = overlay(args.source, args.git, live_controllers=True)
+    require(release == trial, "Live 0.1.21 differs from the tested Dev QA 0.1.28 source")
     require(qa.keys() == trial.keys(), "Unexpected change in the controller output file set")
     changed = {key for key in trial if qa[key] != trial[key]}
     require(len(changed) == 2 and {Path(k).name for k in changed} == {
@@ -66,6 +72,9 @@ def main():
         reject(lambda: patch(key, trial[key], spec))
     reject(lambda: overlay(args.source, args.git, live=True, controllers=True))
     reject(lambda: overlay(args.source, args.git, dev_qa=True, controllers=True))
+    reject(lambda: overlay(args.source, args.git, live=True, live_controllers=True))
+    reject(lambda: overlay(args.source, args.git, dev_qa=True, live_controllers=True))
+    reject(lambda: overlay(args.source, args.git, controllers=True, live_controllers=True))
     names = ("Os.cpp", "Graphics.cpp", "DirectInput.cpp", "CuiIconManager.cpp", "SwgCuiToolbar.cpp")
     sources = {Path(k).name: v.decode("latin1") for k, v in trial.items() if Path(k).name in names}
     fixture = build_fixture(sources, device_stubs=PAD_STUBS)
@@ -76,7 +85,7 @@ def main():
             path = folder / "focus.cpp"
             path.write_text(fixture, encoding="latin1")
             compile_and_run(folder, path, "/W4", "/WX")
-    print("PASS. Controller-only changes, integrity checks and independent profiles.")
+    print("PASS. Live 0.1.21, Dev QA 0.1.28, controller-only changes and independent profile selection.")
 
 
 if __name__ == "__main__":

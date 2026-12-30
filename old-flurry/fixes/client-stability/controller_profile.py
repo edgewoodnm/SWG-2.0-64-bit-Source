@@ -1,4 +1,4 @@
-"""Experimental gamepad edits relative to the Dev QA 0.1.27 overlay."""
+"""Gamepad edits shared by Live 0.1.21 and Dev QA 0.1.28, relative to their previous overlays."""
 
 from edits import HERE
 
