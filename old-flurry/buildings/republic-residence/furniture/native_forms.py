@@ -80,8 +80,16 @@ def appearance(node):
         cyl=struct.unpack('<5f',take(take(extent,'0000'),'CYLN'))
         assert cyl[3]>0 and cyl[4]>0
     else:raise ValueError('Unregistered or unsupported top-level collision form '+tag)
+    names=set()
     for hp in payload(hardpoints,'HPTS'):
-        assert payload(hp,'HPNT')[48:]==b'hp_lens\0'
+        record=payload(hp,'HPNT')
+        name=record[48:]
+        assert name in (b'hp_lens\0',b'foot\0') and name not in names
+        names.add(name)
+        if name==b'foot\0':
+            m=struct.unpack('<12f',record[:48])
+            assert m[:3]==(-1.,0.,0.) and m[4:7]==(0.,1.,0.) and m[8:11]==(0.,0.,-1.)
+            assert m[3]==0 and 0<=m[7]<.2 and -1.8<m[11]<0
     assert take(payload(floor,'FLOR'),'DATA')==b'\0'
     return tag
 
@@ -128,6 +136,9 @@ def check(root):
     assert len(paths)==17 and len(meshes)==65
     compound={p.name for p in paths if lod(p.read_bytes())=='CMPT'}
     assert compound=={f'of_republic_f{i:02}.lod' for i in (2,4,5,6,7,8,9,16)}
+    chairs={p.name for p in paths if b'foot\0' in p.read_bytes()}
+    if chairs:
+        assert chairs=={f'of_republic_f{i:02}.lod' for i in (2,5,8,9,12,16)}
     for p in meshes:mesh(p.read_bytes())
     print('Native structure PASS: 17 DTLA, 8 CMPT, 65 MESH')
 

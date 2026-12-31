@@ -30,6 +30,27 @@ def check_extents():
         except (AssertionError,ValueError):pass
         else:raise AssertionError('malformed collision or missing floor accepted')
 
+def check_seats():
+    tool=runpy.run_path(str(here/'furniture/seating.py'))
+    parser=tool['nf']
+    assert set(tool['SEATS'])=={2,5,8,9,12,16}
+    for key in tool['SEATS']:
+        hp=tool['anchor'](key)
+        assert hp[48:]==b'foot\0'
+        m=struct.unpack('<12f',hp[:48])
+        assert m[:3]==(-1,0,0) and m[4:7]==(0,1,0) and m[8:11]==(0,0,-1)
+        assert m[3]==0 and 0<=m[7]<.10 and -1.6<m[11]<0
+        assert tool['pack'](parser.blocks(tool['pack']([('HPTS',[('HPNT',hp)])])))==tool['pack']([('HPTS',[('HPNT',hp)])])
+    f=tool['lower']
+    heights=[f(i/1000) for i in range(761)]
+    assert heights[0]==0 and abs(heights[-1]-.45)<1e-6
+    assert all(a<b for a,b in zip(heights,heights[1:]))
+    assert abs(f(.235)-.140)<1e-6 and abs(f(.76)-f(.635)-.125)<1e-6
+    point=lambda y:struct.pack('<8f',1,y,2,0,1,0,.125,.75)
+    moved=tool['vertices'](point(0)+point(.235)+point(.76),struct.pack('<IHHH',3,0,1,2))
+    for height,row in zip([0,.14,.45],struct.iter_unpack('<8f',moved)):
+        assert abs(row[1]-height)<1.e-6 and row[0]==1 and row[2:]==(2,0,1,0,.125,.75)
+
 def verify(doc):
     objs=doc['objects']
     paths=[t[k] for t in objs for k in ('object','shared')]
@@ -58,6 +79,7 @@ def verify(doc):
 if __name__=='__main__':
     assert __debug__
     check_extents()
+    check_seats()
     doc=json.loads((here/'bindings.json').read_bytes())
     verify(doc)
     doc['objects'][2]['projection']['offset'][1]*=2

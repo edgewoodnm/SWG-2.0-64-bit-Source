@@ -14,6 +14,14 @@ Use `bindings.json` as an additive integration specification. It lists the 18 te
 
 Compile the capacity script against your server API. Permanent storage requires **both** the template script and a guard equivalent to the supplied example. ExtendStorage.java is an incremental Java 11 ASM build step for the matching pre-existing warehouse guard only. It rejects other method shapes. Keep enhancements and removals disabled for the new fixed-capacity building across both mutation functions and all three terminal checks. Do not deploy the helper as a game script. Confirm the stock transfer rule on any building with increased storage.
 
+## Seating
+
+The optional seating pass uses the engine's ordinary **Sit** action. It adds one local `foot` hardpoint on each parent detail appearance for the crescent sofa, foot of the bed, dining chair, lounge chair, bar stool and sanitary unit. Each object offers one seat. Approach the intended piece in the same room, stand within two meters of its center and open the radial menu. Step closer to the intended seat than to neighboring chairs. Test standing, rotating the furniture and sitting again.
+
+After exporting the original unseated decorations, run `python -B furniture/seating.py /path/to/furniture/client /path/to/empty-delta`. Apply the resulting six LOD files and four stool meshes at identical relative paths to copies of the client and shared server resources. Keep the original output as the input for later builds. The stool changes from 76 cm to 45 cm. It keeps its width, seat thickness, existing textures and triangle counts. The collision cylinder and bounds follow the new height. The other five models keep their existing geometry.
+
+The six bindings already inherit the furniture object type. The seating pass changes no template names, object IDs, acquisition flow or CRC entries. It targets these fitted meshes only. The seat locations are experimental until checked on player characters of different heights.
+
 ## Tests and exclusions
 
 Every `.apt` must point to a non-APT target through `APT /0000/NAME`. The skyline and rug use a final invisible detail level. Generate its redirect with `off_appearance()` in `furniture/native_forms.py` and check that the base resources include `appearance/no_render.iff`. A bare `NRND` form in an `.apt` caused a fatal error while a client loaded furniture. The regression test rejects this case, nested redirects and truncated data.
