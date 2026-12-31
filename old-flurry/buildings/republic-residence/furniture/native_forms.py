@@ -26,6 +26,36 @@ def take(nodes,tag):
     node,=nodes
     return payload(node,tag)
 
+OFF='appearance/of_republic_decor_off.apt'
+NO_RENDER='appearance/no_render.iff'
+
+def redirect_target(raw):
+    data=take(take(take(blocks(raw),'APT '),'0000'),'NAME')
+    assert data.endswith(b'\0') and data.count(b'\0')==1 and 1<len(data)<260
+    path=data[:-1].decode('ascii')
+    assert path.startswith('appearance/') and '.apt' not in path.lower()
+    assert '..' not in path and '\\' not in path
+    return path
+
+def off_appearance():
+    # The native loader dispatches .apt paths as redirects before reading the tag.
+    def record(tag,data):
+        return tag+struct.pack('>I',len(data))+data
+    ref=record(b'NAME',NO_RENDER.encode('ascii')+b'\0')
+    return record(b'FORM',b'APT '+record(b'FORM',b'0000'+ref))
+
+def check_redirects(root):
+    paths=list((root/'appearance').glob('*.apt'))
+    assert len(paths)==18
+    for path in paths:
+        target=redirect_target(path.read_bytes())
+        if path.relative_to(root).as_posix()==OFF:
+            assert target==NO_RENDER
+        else:
+            assert target=='appearance/lod/'+path.stem+'.lod'
+            assert (root/target).is_file()
+    assert (root/OFF).read_bytes()==off_appearance()
+
 def box(node):
     sphere,limits=take(payload(node,'EXBX'),'0001')
     value=take(take(payload(sphere,'EXSP'),'0001'),'SPHR')
@@ -92,6 +122,7 @@ def mesh(raw):
         assert max(struct.unpack_from(f'<{nidx}H',data,4))<n
 
 def check(root):
+    check_redirects(root)
     paths=list(root.glob('appearance/lod/*.lod'))
     meshes=list(root.glob('appearance/mesh/*.msh'))
     assert len(paths)==17 and len(meshes)==65

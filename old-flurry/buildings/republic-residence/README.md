@@ -16,6 +16,8 @@ Compile the capacity script against your server API. Permanent storage requires 
 
 ## Tests and exclusions
 
+Every `.apt` must point to a non-APT target through `APT /0000/NAME`. The skyline and rug use a final invisible detail level. Generate its redirect with `off_appearance()` in `furniture/native_forms.py` and check that the base resources include `appearance/no_render.iff`. A bare `NRND` form in an `.apt` caused a fatal error while a client loaded furniture. The regression test rejects this case, nested redirects and truncated data.
+
 The native reader expects compound collision in `CMPT/0000/CPST/0000`. A bare `CPST` can produce an error at the following `FLOR` record even when the floor record exists. The offline binding test checks both failure cases using synthetic IFF data.
 
 With your own matching exports, run `python -B furniture/native_forms.py` against the 17 detail files and 65 meshes under `furniture/client`. Run `python -B house/audit_native.py` with your local `house/manifest.json` asset hashes and matching house client and server trees. These checks target this export layout. They do not exercise a live scene.

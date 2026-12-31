@@ -7,6 +7,13 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 def check_extents():
     parser=runpy.run_path(str(here/'furniture/native_forms.py'))
+    target=parser['redirect_target']
+    off=parser['off_appearance']()
+    assert target(off)=='appearance/no_render.iff'
+    for bad in (b'FORM\0\0\0\4NRND',off.replace(b'.iff',b'.apt'),off[:-1]):
+        try:target(bad)
+        except (AssertionError,ValueError,struct.error):pass
+        else:raise AssertionError('invalid appearance redirect accepted')
     make=lambda tag,body:tag+struct.pack('>I',len(body))+body
     form=lambda tag,*children:make(b'FORM',tag+b''.join(children))
     sphere=form(b'EXSP',form(b'0001',make(b'SPHR',struct.pack('<4f',0,0,0,2))))
