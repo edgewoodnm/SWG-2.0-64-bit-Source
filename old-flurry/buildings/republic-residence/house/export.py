@@ -116,6 +116,19 @@ def foundation(uv):
     yield face([(-2.4,c.LOW,c.TOE),(2.4,c.LOW,c.TOE),(2.4,c.BASEMENT,c.TOE),(-2.4,c.BASEMENT,c.TOE)],uv)
 
 
+def lift_window_trim(tag, mat, faces):
+    """Clear the interior wall by 25 mm, including the ends of the reveals."""
+    wall = {'31_Front_trim': (2, -5.6), '31_Rear_trim': (2, 5.6),
+            '31_West_trim': (0, -13.6), '31_East_trim': (0, 13.6)}.get(tag)
+    if wall is None or mat != 0:
+        return
+    axis, plane = wall
+    coord = faces[:, :, axis]
+    # The bevel backing 1 mm deeper is distinct. Move matching corners
+    # together before assigning triangles to the exterior and room cells.
+    coord[np.isclose(coord, plane, atol=1e-6, rtol=0)] = plane - np.copysign(0.025, plane)
+
+
 def collect(source,lod):
     groups=[defaultdict(list) for _ in c.ROOMS]
     def add(room,mat,poly):
@@ -128,6 +141,7 @@ def collect(source,lod):
             for room,chunk in route(poly):
                 add(room,mat,chunk)
     for tag,mat,faces in parts(source):
+        lift_window_trim(tag, mat, faces)
         if tag=='01_Plinth':
             for poly in foundation(faces[0,0,6:]):
                 add(0,0,poly)

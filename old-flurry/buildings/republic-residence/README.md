@@ -33,3 +33,12 @@ With your own matching exports, run `python -B furniture/native_forms.py` agains
 Run `python -B test_bindings.py` here and the repository verifier from the parent module. Check five lots deducted and restored, the 8,000-item target, sign, terminal, public and private doors, all passages, windows, sloped terrain, visible detail transitions and packed building persistence in a separate test environment. These values are test targets. Asset checks alone do not confirm gameplay.
 
 The original GLBs and study art, compiled resources, full tables, display and door donors, private test map, distribution, shop integration, database operations, overrides and server tools are omitted. This standalone module does not change the default content pack.
+
+## Interior window clearance
+
+The inset border shared a plane with the interior wall. The fitted exporter now brings its lip 25 mm into the room on all eleven openings, before it divides the triangles between rooms. The adjustment includes the matching ends of the side faces. It leaves glass, outer detailing and the independent distant silhouette in place.
+
+- Regenerate all four levels from the fitted source. The expected differences are the five interior meshes at levels 0 through 2 and the exterior meshes at levels 0 and 1. The latter include faces that join the frame across the wall thickness.
+- Run `python -I -B house/check_frames.py house/client/appearance/mesh` with Python 3.10 or newer. The readback checks all four edges of every frame at three levels, for 396 measurements. Use `--offset-mm 0` only on a previous export to reproduce the overlap.
+- The triangle counts, glass shader, floor, collision, door and portal data should stay identical. No gameplay or registry change is needed. Retain matching geometry for both shared trees when packaging.
+- Confirm the finish in game by looking along all four edges from the side, slowly walking backward and changing the viewing angle. Verify both the salon and side rooms. The offline checks do not exercise the game renderer.
