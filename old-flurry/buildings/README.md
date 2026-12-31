@@ -11,6 +11,10 @@ Source material for six player-placeable structures. Start with the column descr
 | [Imperial Guild Hall](imperial-guild-hall/) | Management terminal recovery and capacity script, local template adapter | Your compatible association hall layout, elevator and management fixtures, custom art and portal layout |
 | [City Cantina](city-cantina/) | Editable walls, windows, furnishings, counter, dome, terrain approach, Blender mesh and cell exporters and local template adapter | Custom shaders, textures, final dome seam and LOD tuning, city tables and sign |
 
+## Experimental exterior
+
+[Republic City Hall](republic-city-hall/) includes the exterior fitting and verification scripts. Supply authorized art separately. This preview has no placeable deed or city services.
+
 ## Start offline
 
 Use Python 3.10 or newer from this directory. Run with assertions enabled. Keep the entire folder in a disposable working copy. Some authoring scripts reset the active Blender scene and write adjacent output files. Run them in **fresh background processes** with no unsaved work.
