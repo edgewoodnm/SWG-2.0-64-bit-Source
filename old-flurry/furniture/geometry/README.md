@@ -29,3 +29,19 @@ The [binding manifest](bindings.json) maps 75 appearance files and their 75 deta
 | Mansion, Additions, Bath and Kitchen | 0–20 m | 20–100 m |
 
 The verification command above checks the mesh catalog. Verify descriptor hashes separately against `bindings.json`. Supply your own shader files and connect the appearance names in your local item templates. If you resize a mesh, update its detail bounds and review hardpoints. Test visibility transitions, seat interactions and collision before packaging.
+
+## Experimental stool height adjustment
+
+The catalog and bindings remain the original authoring inputs. To build the two Imperial stool overrides in a separate directory, run these commands from this directory with Python 3.10 or later.
+
+```sh
+python models.py verify
+python test_stools.py
+python fit_stools.py . ../chair-height --imperial-only
+```
+
+Use the two resulting detail descriptors and four meshes together in a higher-priority client layer. Preserve the original appearance redirects, shaders and shared furniture templates. No server script changes are needed for these existing chairs.
+
+The converter also handles the two Rebel designs if you have the original exports. Their geometry and materials are excluded here. Supply a folder with the original appearance/lod and appearance/mesh trees for all four designs, then run `python test_stools.py ORIGINAL_ROOT` and `python fit_stools.py ORIGINAL_ROOT NEW_OUTPUT_ROOT`. Run once against the unmodified source. The tool rejects previously fitted stool heights and existing destinations.
+
+Both detail levels target a 45 cm seat. A shorter pedestal keeps the base, seat and backrest proportions. The chair's foot origin moves to the floor. Test the Sit interaction, facing, leg clearance and standing up on several character sizes. Geometry checks alone do not confirm the in-game pose.
