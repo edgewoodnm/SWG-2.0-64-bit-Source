@@ -1,0 +1,108 @@
+{
+  "building": {
+    "base": "object/building/player/city/cityhall_tatooine.iff",
+    "object": "object/building/player/city/cityhall_of_republic.iff",
+    "shared": "object/building/player/city/shared_cityhall_of_republic.iff",
+    "script": "systems.city.city_hall",
+    "appearanceFilename": "appearance/of_republic_cityhall_entry.apt",
+    "portalLayoutFilename": "appearance/of_republic_cityhall.pob",
+    "structureFootprintFileName": "footprint/building/player/shared_cityhall_of_republic.sfp",
+    "clientDataFile": "",
+    "interiorLayoutFileName": "interiorlayout/of_republic_cityhall.ilf",
+    "displayKey": "hall"
+  },
+  "deed": {
+    "base": "object/tangible/deed/city_deed/cityhall_tatooine_deed.iff",
+    "object": "object/tangible/deed/city_deed/cityhall_of_republic_deed.iff",
+    "shared": "object/tangible/deed/city_deed/shared_cityhall_of_republic_deed.iff",
+    "script": "item.structure_deed.city_hall_deed",
+    "appearanceFilename": "appearance/eqp_tool_datapad.apt",
+    "player_structure.deed.template": "object/building/player/city/cityhall_of_republic.iff",
+    "player_structure.deed.buildtime": 10,
+    "player_structure.deed.scene": "corellia,dantooine,lok,naboo,rori,talus,tatooine",
+    "displayKey": "deed"
+  },
+  "text": {
+    "file": "string/en/of_republic_cityhall.stf",
+    "keys": {
+      "hall": "Republic City Hall",
+      "hall_d": "A civic building for a new player city.",
+      "deed": "Republic City Hall Deed",
+      "deed_d": "Found a new player city on Corellia, Dantooine, Lok, Naboo, Rori, Talus or Tatooine. Requires Novice Politician. This deed cannot be reclaimed."
+    }
+  },
+  "structure": {
+    "NO_LOT_REQUIREMENT": 1,
+    "CIVIC": 1,
+    "CITY_RANK": 0,
+    "CAN_RECLAIM": 0,
+    "HAS_SIGN": 1,
+    "SKILLMOD": "private_place_cityhall",
+    "SKILLMODVALUE": 100,
+    "VERSION": 4
+  },
+  "terminals": [
+    {
+      "object": "object/tangible/terminal/terminal_player_structure.iff",
+      "cell": "mayoroffice",
+      "xyz": [
+        19,
+        2,
+        1
+      ],
+      "heading": 0
+    },
+    {
+      "object": "object/tangible/terminal/terminal_city_vote.iff",
+      "cell": "grandhall",
+      "xyz": [
+        -4.8,
+        2,
+        4
+      ],
+      "heading": 180
+    },
+    {
+      "object": "object/tangible/terminal/terminal_city.iff",
+      "cell": "library",
+      "xyz": [
+        -19,
+        2,
+        1
+      ],
+      "heading": 0
+    }
+  ],
+  "sign": {
+    "object": "object/tangible/sign/municipal/municipal_sign_hanging_capitol.iff",
+    "xyz": [
+      8,
+      4,
+      18.3
+    ],
+    "heading": 180
+  },
+  "footprint": {
+    "size": [
+      9,
+      9
+    ],
+    "center": [
+      4,
+      4
+    ],
+    "tileMeters": 8,
+    "rows": [
+      "HHFFFFFHH",
+      "HHFFFFFHH",
+      "HFFFFFFFH",
+      "FFFFFFFFF",
+      "FFFFFFFFF",
+      "FFFFFFFFF",
+      "FFFFFFFFF",
+      "FFFFFFFFF",
+      "HHFFFFFHH"
+    ]
+  },
+  "doorStyle": "door_nboo_emp_s02_x2"
+}

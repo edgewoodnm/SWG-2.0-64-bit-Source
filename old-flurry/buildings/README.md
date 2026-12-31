@@ -11,9 +11,9 @@ Source material for six player-placeable structures. Start with the column descr
 | [Imperial Guild Hall](imperial-guild-hall/) | Management terminal recovery and capacity script, local template adapter | Your compatible association hall layout, elevator and management fixtures, custom art and portal layout |
 | [City Cantina](city-cantina/) | Editable walls, windows, furnishings, counter, dome, terrain approach, Blender mesh and cell exporters and local template adapter | Custom shaders, textures, final dome seam and LOD tuning, city tables and sign |
 
-## Experimental exterior
+## Experimental city hall
 
-[Republic City Hall](republic-city-hall/) includes the exterior fitting and verification scripts. Supply authorized art separately. This preview has no placeable deed or city services.
+The [Republic City Hall](republic-city-hall/) project includes an exterior study and a [founding experiment](republic-city-hall/founding/) with public template changes, geometry, floor paths, a door and stock decor references. Supply authorized inputs separately.
 
 ## Start offline
 

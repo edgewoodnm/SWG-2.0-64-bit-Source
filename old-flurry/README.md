@@ -10,7 +10,7 @@ Build individual features in your own SWG Source environment. Start with [the it
 | [Weapons](weapons/) | Two rifles, heavy Gatlin, deed, stat and crafting changes | Reconstruct recipes against local ingredient rows |
 | [Robes](robes/) | Seven statted rewards and two Cultist variants | Generate templates and rows against local donor tables |
 | [Vehicles](vehicles/) | Five ground vehicles with editable meshes, templates and table fragments | Supply rigs and materials. [Four further variants](contents/vehicles-extra.json) are references only |
-| [Buildings](buildings/) | Six player structures including the experimental [Republic Residence](buildings/republic-residence/), scripts and [updated stairs, terminal placement and cantina geometry](buildings/finishes/). Also includes a separate [Republic City Hall exterior preview](buildings/republic-city-hall/) | Integrate the floors, portals, fixtures, doors and housing tables |
+| [Buildings](buildings/) | Six player structures including the experimental [Republic Residence](buildings/republic-residence/), scripts and [updated stairs, terminal placement and cantina geometry](buildings/finishes/). Also includes a separate [Republic City Hall founding experiment](buildings/republic-city-hall/founding/) | Integrate the floors, portals, fixtures, doors and housing tables |
 | [Stair study](stairs/) | Stair profiles and smooth collision geometry | Test movement and clearance in your engine |
 | [Client updates](fixes/) | Final's running animation fix and Old Flurry's graphics, options and space flight updates | Start with the original client bundle and follow the tests in each folder |
 | [Optional source fixes](fixes/) | Five independent patches | Check each against your own branch |

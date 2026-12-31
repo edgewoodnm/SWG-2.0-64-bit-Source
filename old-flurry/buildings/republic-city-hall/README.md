@@ -1,4 +1,8 @@
-# Republic City Hall exterior
+# Republic City Hall
+
+See the [founding experiment](founding/) for the civic deed, 15 rooms, two levels, access geometry and furniture layout. The original standalone preview below remains available as a separate starting point.
+
+## Original exterior study
 
 Experimental work for a full-scale Dev preview. Concept by C1 Jerome SII [SWGR]. Original Old Flurry contributions are covered by the repository's noncommercial credit terms. Source artwork, donor materials and third-party tools retain their own terms.
 
