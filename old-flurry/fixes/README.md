@@ -11,6 +11,8 @@ Start with the [original SWG 2.0 client](../../client/) by Malakai (Final). The 
 
 Dev QA 0.1.31 adds an independent [HoloNet waypoint lookup](client-stability/holonet/) for local chat. The public example uses fictional destinations.
 
+See the experimental [Dev QA 0.1.32 client update](client-stability/dev-0.1.32/) for the next set of optional changes and tests.
+
 The repository preserves the upstream client bundle. These optional changes ship as source and tests. They do not install themselves when you fetch the bundle.
 
 ## Individual patches
