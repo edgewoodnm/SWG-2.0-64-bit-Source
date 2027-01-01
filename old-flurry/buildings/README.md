@@ -4,7 +4,7 @@ Source material for six player-placeable structures. Start with the column descr
 
 | Project | Included here | Still needed |
 | --- | --- | --- |
-| [Republic Officer’s Residence](republic-residence/) | Experimental room, portal and mesh export, reference bindings for 16 decorations, fixed storage and checks | Authorized art, shaders, native templates and housing integration |
+| [Republic Officer’s Residence](republic-residence/) | [Vanilla kit](republic-residence/vanilla/) with native art, 18 template pairs, seating, storage and integration tests | Complete SWG Source tree, stock game dependencies and a test galaxy |
 | [Crafting Warehouse](crafting-warehouse/) | Original fitted assembly, two animated doorway proxies, mesh and cell exporters, entrance and trim work, placement templates, and the five-station script | Engine door definitions, materials, integration of the supplied stair layer and housing table integration |
 | [Gothic Manor](gothic-manor/) or Goth Castle | Procedural Blender model with original materials, mesh exporter, building and deed templates, capacity script | Native floor, portals, final foundation and stair integration, shader conversion and fixture layout |
 | [Imperial Mansion](imperial-mansion/) | Procedural OBJ and material generator, placement anchors, draft house, deed and seat templates, capacity and fixture checks | Finished native cells, final roof and terrain revisions, furnishing assets and wiring for storage safety |

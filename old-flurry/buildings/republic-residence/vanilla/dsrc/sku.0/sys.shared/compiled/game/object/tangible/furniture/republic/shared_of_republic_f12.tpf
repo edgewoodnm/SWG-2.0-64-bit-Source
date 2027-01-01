@@ -1,0 +1,9 @@
+@base object/tangible/furniture/base/shared_furniture_base.iff
+@class tangible_object_template 10
+@class object_template 10
+objectName = "of_republic" "f12"
+detailedDescription = "of_republic" "f12_d"
+lookAtText = "of_republic" "f12_d"
+appearanceFilename = "appearance/of_republic_f12.apt"
+portalLayoutFilename = ""
+clientDataFile = ""

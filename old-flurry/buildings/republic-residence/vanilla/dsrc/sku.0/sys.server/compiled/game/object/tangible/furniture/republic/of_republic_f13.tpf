@@ -1,0 +1,4 @@
+@base object/tangible/furniture/base/furniture_base.iff
+@class tangible_object_template 4
+@class object_template 11
+sharedTemplate = "object/tangible/furniture/republic/shared_of_republic_f13.iff"
