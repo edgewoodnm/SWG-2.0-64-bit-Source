@@ -9,6 +9,8 @@ Start with the [original SWG 2.0 client](../../client/) by Malakai (Final). The 
   For [Xbox and PS5 controls](client-stability/Gamepads.md), choose `--live-controllers` for Live 0.1.21 or `--controllers` for Dev QA 0.1.28. DualSense support is experimental.
   Select `--craft-survey` for Dev QA 0.1.29 with [crafting and survey recovery](client-stability/CraftSurvey.md).
 
+Dev QA 0.1.31 adds an independent [HoloNet waypoint lookup](client-stability/holonet/) for local chat. The public example uses fictional destinations.
+
 The repository preserves the upstream client bundle. These optional changes ship as source and tests. They do not install themselves when you fetch the bundle.
 
 ## Individual patches

@@ -33,6 +33,10 @@ Without `--out`, the tool only checks the candidate in memory. It verifies SHA-2
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
 
+## Local waypoint lookup
+
+**Experimental, Dev QA 0.1.31.** The [HoloNet overlay](holonet/) adds a local `/holonet` command. It includes synthetic examples and separate tests. Apply it independently of the profiles above. The private destination list and diagnostics are omitted.
+
 ## Separate logs for each game window
 
 **Experimental, Dev QA 0.1.30.** This optional part of the update keeps two clients running in the same game folder from overwriting each other’s network and watchdog logs. It preserves the existing timestamps and messages inside each file. It cannot repair a lost connection or explain a stalled command on its own.
