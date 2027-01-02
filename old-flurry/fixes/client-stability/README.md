@@ -33,6 +33,10 @@ Without `--out`, the tool only checks the candidate in memory. It verifies SHA-2
 
 Rebuild the Windows x64 client and the affected libraries using your normal Release solution and native dependencies. Rebuild sharedFoundation, sharedUtility, clientDirectInput, clientGraphics, clientGame, clientUserInterface and swgClientUserInterface together. The two headers sit alongside their respective source files. The shared library changes use Windows APIs and are intended only for this client build.
 
+## Dev QA 0.1.33
+
+The [experimental login recovery overlay](dev-0.1.33/) includes the 0.1.32 toolbar edits and covers delayed disconnects, command queues, radial menus and restoring the selected action. Start with the pinned upstream source.
+
 ## Dev QA 0.1.32
 
 The [experimental module](dev-0.1.32/) includes [macro stop shortcuts](dev-0.1.32/dump/), [toolbar recovery after switching characters](dev-0.1.32/toolbar/) and a [searchable HoloNet window](dev-0.1.32/panel/). Review the separate instructions and tests before combining these updates with earlier profiles.

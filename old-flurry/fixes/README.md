@@ -13,6 +13,8 @@ Dev QA 0.1.31 adds an independent [HoloNet waypoint lookup](client-stability/hol
 
 See the experimental [Dev QA 0.1.32 client update](client-stability/dev-0.1.32/) for the next set of optional changes and tests.
 
+The [Dev QA 0.1.33 login recovery overlay](client-stability/dev-0.1.33/) extends the 0.1.32 toolbar fixes. It includes an offline replay for returning from character selection.
+
 The repository preserves the upstream client bundle. These optional changes ship as source and tests. They do not install themselves when you fetch the bundle.
 
 ## Individual patches
